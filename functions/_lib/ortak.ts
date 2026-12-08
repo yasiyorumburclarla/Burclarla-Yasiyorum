@@ -79,7 +79,7 @@ export async function gh(env: Env, yol: string, secenek: RequestInit = {}) {
   const r = await fetch(`https://api.github.com/repos/${ayarlar(env).repo}${yol}`, {
     ...secenek,
     headers: {
-      authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      authorization: `Bearer ${(env.GITHUB_TOKEN || "").trim()}`,
       accept: 'application/vnd.github+json',
       'user-agent': 'burclarlayasiyorum-admin',
       'x-github-api-version': '2022-11-28',
