@@ -1,0 +1,54 @@
+---
+// Yönetim paneli. Tasarım: koyu gece teması (sitenin devamı). Sunucu tarafı: /functions/api
+import '../../admin/admin.css';
+---
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Yönetim Paneli | Burçlarla Yaşıyorum</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="giris" class="giris" hidden>
+      <form class="kart" id="giris-form">
+        <div class="logo" style="padding:0 0 6px;font-size:24px">Burçlarla <span>Yaşıyorum</span></div>
+        <div class="etk" style="margin-bottom:12px">Yönetim paneli</div>
+        <label for="g-email">E-posta</label><input id="g-email" name="email" type="email" autocomplete="username" required />
+        <label for="g-sifre">Şifre</label><input id="g-sifre" name="sifre" type="password" autocomplete="current-password" required />
+        <button class="btn ana" style="width:100%;margin-top:20px;justify-content:center">Giriş yap</button>
+        <div class="mesaj" id="giris-mesaj" role="alert"></div>
+      </form>
+    </div>
+
+    <div id="panel" hidden>
+      <div class="mobil-ust"><span class="logo" style="padding:0">Burçlarla <span>Yaşıyorum</span></span><button id="menu-ac" aria-label="Menü">☰</button></div>
+      <div class="app">
+        <aside>
+          <a class="logo" href="#ozet">Burçlarla <span>Yaşıyorum</span></a>
+          <nav class="nav">
+            <a href="#ozet" data-b="ozet">🏠 Genel bakış</a>
+            <div class="grup">İÇERİK</div>
+            <a href="#haftalik" data-b="haftalik">✨ Haftalık yorumlar</a>
+            <a href="#blog" data-b="blog">📝 Blog yazıları</a>
+            <a href="#medya" data-b="medya">🖼️ Medya</a>
+            <div class="grup">SOSYAL MEDYA</div>
+            <a class="pasif">🎬 Video planı <span class="yakinda">yakında</span></a>
+            <a class="pasif">📈 Instagram <span class="yakinda">yakında</span></a>
+            <div class="grup">SİTE</div>
+            <a href="https://burclarla-yasiyorum.pages.dev" target="_blank" rel="noopener">🌐 Siteyi aç ↗</a>
+          </nav>
+          <div class="alt"><span id="kullanici"></span><button id="cikis">Çıkış yap</button></div>
+        </aside>
+        <main id="icerik"></main>
+      </div>
+    </div>
+    <div id="bildirim" hidden role="status"></div>
+    <script>import '../../admin/admin.ts';</script>
+  </body>
+</html>

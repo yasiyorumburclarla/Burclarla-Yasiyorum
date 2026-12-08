@@ -20,6 +20,7 @@ const haftalik = defineCollection({
     baslangic: z.coerce.date(),
     bitis: z.coerce.date(),
     ozet: z.string(),
+    taslak: z.boolean().default(false),
     burclar: z.object(Object.fromEntries(BURC_KEYS.map((k) => [k, burcYorumu])) as Record<(typeof BURC_KEYS)[number], typeof burcYorumu>),
   }),
 });
@@ -31,6 +32,7 @@ const blog = defineCollection({
     aciklama: z.string(),
     tarih: z.coerce.date(),
     etiketler: z.array(z.string()).default([]),
+    kapak: z.string().optional(),
     taslak: z.boolean().default(false),
   }),
 });

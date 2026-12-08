@@ -11,6 +11,12 @@
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
-    "astro": "^7.4.14"
+    "astro": "^7.4.14",
+    "marked": "^18.4.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "wrangler": "^4.172.0"
   }
 }

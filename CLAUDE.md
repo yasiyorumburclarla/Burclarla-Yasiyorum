@@ -14,3 +14,11 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 ## Kurallar
 - `.env` ve gizli anahtarları asla commit etme.
 - Yorumlar eğlence amaçlıdır; sağlık/finans tavsiyesi verme.
+
+## Yönetim paneli (/admin)
+- Arayüz: `src/pages/admin/index.astro`, `src/admin/admin.ts`, `src/admin/admin.css` (bağımlılık: `yaml`, `marked`).
+- Sunucu: Cloudflare Pages Functions `functions/api/*` (giriş, dosya oku/yaz/sil, liste, durum). Panel içerikleri GitHub API ile doğrudan repoya commit eder.
+- Cloudflare ortam değişkenleri (Secret): `ADMIN_PASSWORD`, `GITHUB_TOKEN` (yalnızca bu repo, Contents: Read and write). İsteğe bağlı: `ADMIN_EMAIL`, `SESSION_SECRET`, `GITHUB_REPO`, `GITHUB_BRANCH`.
+- Panelin yazabildiği yollar `functions/_lib/ortak.ts` içindeki `IZINLI_YOLLAR` listesinde. Yeni bölüm eklerken oraya ve `admin.ts` içindeki `BOLUMLER`'e ekle.
+- Yerel test: `.dev.vars` dosyası (commit etme) + `npx astro build && npx wrangler pages dev dist`.
+- Panelin yapılacaklar listesi: `admin-veri/yapilacaklar.json`.

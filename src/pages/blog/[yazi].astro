@@ -12,6 +12,7 @@ const { Content } = await render(y);
   <article class="yazi">
     <div class="soluk kucuk">{tarihYaz(y.data.tarih)}{y.data.etiketler.length ? ` · ${y.data.etiketler.join(', ')}` : ''}</div>
     <h1>{y.data.baslik}</h1>
+    {y.data.kapak && <img src={y.data.kapak} alt="" style="width:100%;border-radius:18px;margin:8px 0 24px" />}
     <Content />
   </article>
   <Instagram />
