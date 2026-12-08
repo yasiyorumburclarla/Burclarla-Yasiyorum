@@ -9,3 +9,6 @@ npm run build    # dist/ klasörüne üretir
 ```
 
 İçerik ekleme rehberi için `CLAUDE.md` dosyasına bak.
+
+## Yönetim paneli
+`/admin` adresinden giriş yapılır. Kurulum ve geliştirme notları `CLAUDE.md` içinde.
