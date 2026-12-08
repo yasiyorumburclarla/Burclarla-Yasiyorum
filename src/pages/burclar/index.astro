@@ -1,0 +1,19 @@
+---
+import Ana from '../../layouts/Ana.astro';
+import { BURCLAR } from '../../data/burclar';
+---
+<Ana baslik="Burçlar" aciklama="12 burcun özellikleri, elementleri, yönetici gezegenleri ve haftalık yorumları.">
+  <h1>12 Burç</h1>
+  <p class="soluk">Burcunu seç; özelliklerini ve bu haftanın yorumunu oku.</p>
+  <div class="izgara genis" style="margin-top:28px">
+    {BURCLAR.map((b) => (
+      <a class="kart" href={`/burclar/${b.slug}/`}>
+        <div style="display:flex;gap:14px;align-items:center">
+          <span style="font-size:2.2rem;color:var(--altin)">{b.sembol}</span>
+          <div><h3 style="margin:0">{b.ad}</h3><div class="soluk kucuk">{b.tarih} · {b.element}</div></div>
+        </div>
+        <p class="soluk" style="margin:12px 0 0">{b.tanim}</p>
+      </a>
+    ))}
+  </div>
+</Ana>

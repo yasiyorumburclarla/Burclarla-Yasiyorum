@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import { SITE } from '../site.config';
+interface Props { baslik?: string; aciklama?: string; }
+const { baslik, aciklama = SITE.slogan } = Astro.props;
+const tamBaslik = baslik ? `${baslik} | ${SITE.ad}` : `${SITE.ad} – Haftalık Burç Yorumları`;
+const yol = Astro.url.pathname;
+const menu = [
+  { href: '/haftalik/', ad: 'Haftalık Yorumlar' },
+  { href: '/burclar/', ad: 'Burçlar' },
+  { href: '/blog/', ad: 'Blog' },
+  { href: '/hakkimizda/', ad: 'Hakkımızda' },
+];
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tamBaslik}</title>
+    <meta name="description" content={aciklama} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={tamBaslik} />
+    <meta property="og:description" content={aciklama} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="tr_TR" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.ad} href="/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="ust">
+      <div class="kap">
+        <a href="/" class="logo">Burçlarla <span>Yaşıyorum</span></a>
+        <nav class="menu">
+          {menu.map((m) => <a href={m.href} aria-current={yol.startsWith(m.href) ? 'page' : undefined}>{m.ad}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main><div class="kap"><slot /></div></main>
+    <footer>
+      <div class="kap">
+        <span>© {new Date().getFullYear()} {SITE.ad}</span>
+        <span><a href={SITE.instagram} target="_blank" rel="noopener">Instagram</a> · <a href="/rss.xml">RSS</a></span>
+      </div>
+    </footer>
+  </body>
+</html>

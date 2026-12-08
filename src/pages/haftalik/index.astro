@@ -1,0 +1,19 @@
+---
+import Ana from '../../layouts/Ana.astro';
+import { aralikYaz } from '../../data/burclar';
+import { haftalar } from '../../data/icerik';
+const liste = await haftalar();
+---
+<Ana baslik="Haftalık Burç Yorumları" aciklama="Her hafta 12 burç için aşk, kariyer ve sağlık yorumları.">
+  <h1>Haftalık Burç Yorumları</h1>
+  <p class="soluk">Her pazartesi yenilenir.</p>
+  <div class="izgara genis" style="margin-top:28px">
+    {liste.map((h) => (
+      <a class="kart" href={`/haftalik/${h.id}/`}>
+        <span class="etiket">{aralikYaz(h.data.baslangic, h.data.bitis)}</span>
+        <h3>{h.data.baslik}</h3>
+        <p class="soluk" style="margin:0">{h.data.ozet}</p>
+      </a>
+    ))}
+  </div>
+</Ana>

@@ -1,0 +1,18 @@
+---
+import Ana from '../../layouts/Ana.astro';
+import Instagram from '../../components/Instagram.astro';
+import { render } from 'astro:content';
+import { tarihYaz } from '../../data/burclar';
+import { yazilar } from '../../data/icerik';
+export async function getStaticPaths() { return (await yazilar()).map((y) => ({ params: { yazi: y.id }, props: { y } })); }
+const { y } = Astro.props;
+const { Content } = await render(y);
+---
+<Ana baslik={y.data.baslik} aciklama={y.data.aciklama}>
+  <article class="yazi">
+    <div class="soluk kucuk">{tarihYaz(y.data.tarih)}{y.data.etiketler.length ? ` · ${y.data.etiketler.join(', ')}` : ''}</div>
+    <h1>{y.data.baslik}</h1>
+    <Content />
+  </article>
+  <Instagram />
+</Ana>

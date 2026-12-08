@@ -1,0 +1,30 @@
+---
+import Ana from '../../layouts/Ana.astro';
+import BurcYorum from '../../components/BurcYorum.astro';
+import Instagram from '../../components/Instagram.astro';
+import { BURCLAR, aralikYaz } from '../../data/burclar';
+import { haftalar } from '../../data/icerik';
+export function getStaticPaths() { return BURCLAR.map((b) => ({ params: { burc: b.slug }, props: { b } })); }
+const { b } = Astro.props;
+const [buHafta] = await haftalar();
+const y = buHafta?.data.burclar[b.slug as keyof typeof buHafta.data.burclar];
+---
+<Ana baslik={`${b.ad} Burcu Haftalık Yorum`} aciklama={`${b.ad} burcu haftalık yorumu ve özellikleri. ${b.tanim}`}>
+  <article class="yazi">
+    <div class="secici">{BURCLAR.map((x) => <a href={`/burclar/${x.slug}/`}>{x.sembol} {x.ad}</a>)}</div>
+    <div style="font-size:3.4rem;color:var(--altin);line-height:1">{b.sembol}</div>
+    <h1>{b.ad} Burcu</h1>
+    <div class="bilgi">
+      <span>{b.tarih}</span><span>Element: {b.element}</span><span>{b.nitelik}</span><span>Yönetici: {b.yonetici}</span>
+    </div>
+    <p>{b.tanim} Anahtar kelimeler: {b.anahtar.join(', ')}.</p>
+    {y && (
+      <section class="kart" style="margin-top:32px">
+        <span class="etiket">{aralikYaz(buHafta.data.baslangic, buHafta.data.bitis)}</span>
+        <h2>{b.ad} bu hafta</h2>
+        <BurcYorum y={y} />
+      </section>
+    )}
+  </article>
+  <Instagram />
+</Ana>

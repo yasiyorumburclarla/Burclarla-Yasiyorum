@@ -1,0 +1,19 @@
+---
+import Ana from '../../layouts/Ana.astro';
+import { tarihYaz } from '../../data/burclar';
+import { yazilar } from '../../data/icerik';
+const liste = await yazilar();
+---
+<Ana baslik="Blog" aciklama="Astroloji rehberleri, retrolar, burç uyumları ve daha fazlası.">
+  <h1>Blog</h1>
+  <p class="soluk">Astroloji rehberleri, gökyüzü olayları ve burçlar üzerine yazılar.</p>
+  <div class="izgara genis" style="margin-top:28px">
+    {liste.map((y) => (
+      <a class="kart" href={`/blog/${y.id}/`}>
+        <div class="soluk kucuk">{tarihYaz(y.data.tarih)}</div>
+        <h3>{y.data.baslik}</h3>
+        <p class="soluk" style="margin:0">{y.data.aciklama}</p>
+      </a>
+    ))}
+  </div>
+</Ana>

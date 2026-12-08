@@ -1,0 +1,26 @@
+---
+import Ana from '../../layouts/Ana.astro';
+import BurcYorum from '../../components/BurcYorum.astro';
+import Instagram from '../../components/Instagram.astro';
+import { render } from 'astro:content';
+import { BURCLAR, aralikYaz } from '../../data/burclar';
+import { haftalar } from '../../data/icerik';
+export async function getStaticPaths() { return (await haftalar()).map((h) => ({ params: { hafta: h.id }, props: { h } })); }
+const { h } = Astro.props;
+const { Content } = await render(h);
+---
+<Ana baslik={h.data.baslik} aciklama={h.data.ozet}>
+  <article class="yazi">
+    <span class="etiket">{aralikYaz(h.data.baslangic, h.data.bitis)}</span>
+    <h1>{h.data.baslik}</h1>
+    <Content />
+    <div class="secici">{BURCLAR.map((b) => <a href={`#${b.slug}`}>{b.sembol} {b.ad}</a>)}</div>
+    {BURCLAR.map((b) => (
+      <section class="kart" id={b.slug} style="margin-bottom:18px;scroll-margin-top:90px">
+        <h2 style="margin:0"><span style="color:var(--altin)">{b.sembol}</span> {b.ad} <span class="soluk kucuk" style="font-family:Inter,sans-serif">{b.tarih}</span></h2>
+        <BurcYorum y={h.data.burclar[b.slug as keyof typeof h.data.burclar]} />
+      </section>
+    ))}
+  </article>
+  <Instagram />
+</Ana>

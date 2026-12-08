@@ -1,0 +1,4 @@
+---
+const { puan } = Astro.props as { puan?: number };
+---
+{puan ? <span class="yildiz" aria-label={`5 üzerinden ${puan}`}>{'★'.repeat(puan)}{'☆'.repeat(5 - puan)}</span> : null}

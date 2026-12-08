@@ -1,0 +1,12 @@
+---
+import Yildizlar from './Yildizlar.astro';
+const { y } = Astro.props;
+---
+<div class="yorum">
+  <Yildizlar puan={y.puan} />
+  <h3>Genel</h3><p>{y.genel}</p>
+  <h3>Aşk</h3><p>{y.ask}</p>
+  <h3>Kariyer & Para</h3><p>{y.kariyer}</p>
+  <h3>Sağlık</h3><p>{y.saglik}</p>
+  {y.sansliGun && <><h3>Şanslı gün</h3><p>{y.sansliGun}</p></>}
+</div>

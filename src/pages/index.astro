@@ -1,0 +1,49 @@
+---
+import Ana from '../layouts/Ana.astro';
+import Instagram from '../components/Instagram.astro';
+import Yildizlar from '../components/Yildizlar.astro';
+import { BURCLAR, aralikYaz, tarihYaz } from '../data/burclar';
+import { haftalar, yazilar } from '../data/icerik';
+import { SITE } from '../site.config';
+const [buHafta] = await haftalar();
+const sonYazilar = (await yazilar()).slice(0, 3);
+---
+<Ana>
+  <section class="hero">
+    <span class="etiket">{buHafta ? aralikYaz(buHafta.data.baslangic, buHafta.data.bitis) : 'Haftalık burç yorumları'}</span>
+    <h1>Gökyüzü bu hafta<br />sana ne söylüyor?</h1>
+    <p>{buHafta?.data.ozet ?? SITE.slogan}</p>
+    {buHafta && <a class="dugme" href={`/haftalik/${buHafta.id}/`}>Bu haftanın yorumlarını oku</a>}
+  </section>
+
+  <section class="bolum">
+    <div class="bolum-ust"><h2>Burcunu seç</h2><p>Bu haftanın yorumu ve burç özellikleri</p></div>
+    <div class="izgara">
+      {BURCLAR.map((b) => (
+        <a class="kart burc-kart" href={`/burclar/${b.slug}/`}>
+          <div class="sembol">{b.sembol}</div>
+          <div class="ad">{b.ad}</div>
+          <div class="tarih">{b.tarih}</div>
+          {buHafta && <Yildizlar puan={buHafta.data.burclar[b.slug as keyof typeof buHafta.data.burclar].puan} />}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {sonYazilar.length > 0 && (
+    <section class="bolum">
+      <div class="bolum-ust"><h2>Blogdan</h2><a href="/blog/">Tüm yazılar →</a></div>
+      <div class="izgara genis">
+        {sonYazilar.map((y) => (
+          <a class="kart" href={`/blog/${y.id}/`}>
+            <div class="soluk kucuk">{tarihYaz(y.data.tarih)}</div>
+            <h3>{y.data.baslik}</h3>
+            <p class="soluk" style="margin:0">{y.data.aciklama}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <Instagram />
+</Ana>
