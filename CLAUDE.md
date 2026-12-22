@@ -22,6 +22,8 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Panelin yazabildiği yollar `functions/_lib/ortak.ts` içindeki `IZINLI_YOLLAR` listesinde. Yeni bölüm eklerken oraya ve `admin.ts` içindeki `BOLUMLER`'e ekle.
 - Yerel test: `.dev.vars` dosyası (commit etme) + `npx astro build && npx wrangler pages dev dist`.
 - Panelin yapılacaklar listesi: `admin-veri/yapilacaklar.json`.
+- Video planı (24 burç uyumu videosu): `admin-veri/video-plani.json`. `durum`: `sirada`, `ses`, `hazir`, `paylasildi`; `tarih` paylaşım günü ya da boş. Video üretilince `hazir` yap; `paylasildi` durumunu yalnızca kullanıcı işaretler. Kayıtlar `[CF-Pages-Skip]` ile siteyi yeniden yayınlatmaz.
+- Panelin Instagram bölümü: `functions/api/instagram.ts` (sitedeki videolar + bağlantı durumu).
 
 ## Instagram videoları (ana sayfa)
 - Bölüm: `src/components/Instagram.astro`. Sunucu: `functions/instagram/*` + `functions/_lib/instagram.ts` (herkese açık, `/api` girişinin dışında).

@@ -1,0 +1,148 @@
+{
+  "liste": [
+    {
+      "id": "koc-kadin",
+      "durum": "hazir",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "koc-erkek",
+      "durum": "hazir",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "boga-kadin",
+      "durum": "hazir",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "boga-erkek",
+      "durum": "hazir",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "ikizler-kadin",
+      "durum": "hazir",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "ikizler-erkek",
+      "durum": "sirada",
+      "tarih": "",
+      "not": "Karakter videosu eksik"
+    },
+    {
+      "id": "yengec-kadin",
+      "durum": "ses",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "yengec-erkek",
+      "durum": "ses",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "aslan-kadin",
+      "durum": "hazir",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "aslan-erkek",
+      "durum": "hazir",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "basak-kadin",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "basak-erkek",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "terazi-kadin",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "terazi-erkek",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "akrep-kadin",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "akrep-erkek",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "yay-kadin",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "yay-erkek",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "oglak-kadin",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "oglak-erkek",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "kova-kadin",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "kova-erkek",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "balik-kadin",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    },
+    {
+      "id": "balik-erkek",
+      "durum": "sirada",
+      "tarih": "",
+      "not": ""
+    }
+  ]
+}
