@@ -1,7 +1,7 @@
 ---
 // /sss/ sayfası. Yayında soru yokken hiç oluşmasın diye adresi buradan üretilir.
 import Ana from '../layouts/Ana.astro';
-import { SSS } from '../site.config';
+import { SSS } from '../data/sss';
 export const getStaticPaths = () => (SSS.length ? [{ params: { sss: 'sss' } }] : []);
 const bolumler = [...new Set(SSS.map((s) => s.bolum))];
 ---

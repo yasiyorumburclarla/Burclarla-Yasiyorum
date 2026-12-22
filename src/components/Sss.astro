@@ -1,0 +1,20 @@
+---
+// Ana sayfadaki sorular: paneldeki sıraya göre ilk altısı. Yayında soru yoksa bölüm hiç oluşmaz.
+import { SSS, SSS_ONIZLEME } from '../data/sss';
+const ilkler = SSS.slice(0, 6);
+---
+{ilkler.length > 0 && (
+  <section class="bant acik-lila" id="sss" aria-labelledby="sss-baslik">
+    <div class="kap sss-duzen">
+      <div>
+        <h2 id="sss-baslik">Sık sorulan sorular</h2>
+        <p class="soluk">Randevu almadan önce en çok merak edilenler.</p>
+        {SSS_ONIZLEME && ilkler.some((s) => !s.yayinda) && <p><span class="rozet altin">Taslak, yalnızca önizlemede görünür</span></p>}
+        <a class="dugme ikincil" href="/sss/">Tüm soruları gör</a>
+      </div>
+      <div class="sss sss-liste">
+        {ilkler.map((s) => <details><summary>{s.soru}</summary><p>{s.yanit}</p></details>)}
+      </div>
+    </div>
+  </section>
+)}

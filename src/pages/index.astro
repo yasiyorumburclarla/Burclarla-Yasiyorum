@@ -4,6 +4,7 @@ import Cark from '../components/Cark.astro';
 import Ikon from '../components/Ikon.astro';
 import Instagram from '../components/Instagram.astro';
 import Reklamlar from '../components/Reklamlar.astro';
+import Sss from '../components/Sss.astro';
 import Vitrin from '../components/Vitrin.astro';
 import Yildizlar from '../components/Yildizlar.astro';
 import { astrologlar } from '../data/astrologlar';
@@ -63,6 +64,10 @@ const adimlar = [
     </div>
   </section>
 
+  <Sss />
+
+  <div class="bant"><div class="kap"><Instagram /></div></div>
+
   <section class="bant krem" id="burclar">
     <div class="kap">
       <div class="bolum-ust"><div><h2>Haftalık burç yorumun</h2><p>{buHafta ? `${aralikYaz(buHafta.data.baslangic, buHafta.data.bitis)}. ` : ''}Okumak ücretsiz, burcuna dokun.</p></div><a href="/haftalik/">Tüm haftalar</a></div>
@@ -78,8 +83,6 @@ const adimlar = [
       </div>
     </div>
   </section>
-
-  <div class="kap"><Instagram /></div>
 
   {sonYazilar.length > 0 && (
     <section class="bant">

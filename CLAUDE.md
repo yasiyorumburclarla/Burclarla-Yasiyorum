@@ -26,7 +26,7 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Yönetici uçları doğum bilgisi, danışan notu ve yazışma döndürmez.
 - Astroloğa özel komisyon `astrolog_ayar` tablosunda durur ve randevu alınırken `randevular.komisyon` alanına yazılır; eski randevular değişmez.
 - Hesap silme kuralları `functions/_lib/hesap.ts` içinde; üye ve yönetici aynı kuralları kullanır.
-- SSS: `admin-veri/sss.json`. Yalnızca `yayinda: true` sorular görünür; hiçbiri yayında değilse `/sss/` sayfası oluşmaz. Metni kullanıcı onaylamadan yayına alma.
+- SSS: `admin-veri/sss.json`. Yalnızca `yayinda: true` sorular görünür; hiçbiri yayında değilse `/sss/` sayfası oluşmaz. Metni kullanıcı onaylamadan yayına alma. İlk altısı ana sayfada da görünür (`src/components/Sss.astro`). Cloudflare önizlemelerinde taslaklar da gösterilir.
 - Panelin yapılacaklar listesi: `admin-veri/yapilacaklar.json`.
 - Video planı (24 burç uyumu videosu): `admin-veri/video-plani.json`. `durum`: `sirada`, `ses`, `hazir`, `paylasildi`; `tarih` paylaşım günü ya da boş. Video üretilince `hazir` yap; `paylasildi` durumunu yalnızca kullanıcı işaretler. Kayıtlar `[CF-Pages-Skip]` ile siteyi yeniden yayınlatmaz.
 - Panelin Instagram bölümü: `functions/api/instagram.ts` (sitedeki videolar + bağlantı durumu).
@@ -37,6 +37,7 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Cloudflare: Secret `INSTAGRAM_TOKEN` + KV bağlantısı `INSTAGRAM_KV`. Anahtar Meta uygulama panelindeki "Birleşik giriş ile API kurulumu" sayfasında üretilir (graph.facebook.com; graph.instagram.com bu anahtarı kabul etmez).
 
 ## Görünüm ve astrolog vitrini
+- Ana sayfa sırası (kullanıcı belirledi): giriş, astrologlar, reklamlar, dört adım, SSS, Instagram, haftalık yorum, blog, "Astrolog musun?".
 - Tema: açık lila, mor ve altın; koyu/siyah zemin yok. Renkler `src/styles/global.css` ve `src/admin/admin.css` başındaki değişkenlerde. Yazı tipi: Red Hat Display (başlık) + Red Hat Text. İkon ve burç sembolleri: `src/data/ikonlar.ts` (`<Ikon ad="..." />`, `<Ikon burc="koc" />`); emoji kullanma.
 - Örnek astrologlar: `admin-veri/astrologlar.json`, görsel `public/images/astrologlar/<id>.jpg`. `goster: false` profili siteden kaldırır (panelde Astrologlar bölümü). `ornek: true` profiller etiketlidir, satın alınamaz; bunlara puan veya yorum yazma.
 
