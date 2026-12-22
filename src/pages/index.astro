@@ -5,6 +5,7 @@ import Ikon from '../components/Ikon.astro';
 import Instagram from '../components/Instagram.astro';
 import Reklamlar from '../components/Reklamlar.astro';
 import Sss from '../components/Sss.astro';
+import TanitimVideo from '../components/TanitimVideo.astro';
 import Vitrin from '../components/Vitrin.astro';
 import Yildizlar from '../components/Yildizlar.astro';
 import { astrologlar } from '../data/astrologlar';
@@ -36,6 +37,7 @@ const adimlar = [
           <a class="dugme" href="#astrologlar">Astrologları gör</a>
           <a class="dugme ikincil" href={buHafta ? `/haftalik/${buHafta.id}/` : '/haftalik/'}>Haftalık yorumunu oku</a>
         </div>
+        <a class="izle-bag" href="#nasil">Nasıl çalışır? 30 saniyede izle</a>
       </div>
       <div class="acilis-gorsel">
         <Cark />
@@ -57,10 +59,15 @@ const adimlar = [
 
   <Reklamlar />
 
-  <section class="bant">
-    <div class="kap">
-      <div class="bolum-ust"><div><h2>Randevudan görüşmeye dört adım</h2><p>Astroloğunu seçmekten değerlendirmeye kadar her şey site içinde.</p></div></div>
-      <ol class="adimlar">{adimlar.map(([b, m]) => <li><h3>{b}</h3><p>{m}</p></li>)}</ol>
+  <section class="bant" id="nasil">
+    <div class="kap tanitim-duzen">
+      <TanitimVideo ad="danisan" etiket="Danışanlar için tanıtım videosu" />
+      <div>
+        <h2>Randevudan görüşmeye dört adım</h2>
+        <p class="giris-yazi">Astroloğunu seçmekten değerlendirmeye kadar her şey site içinde.</p>
+        <ol class="adimlar ikili">{adimlar.map(([b, m]) => <li><h3>{b}</h3><p>{m}</p></li>)}</ol>
+        <a class="dugme" href="/astrologlar/">Astroloğunu seç</a>
+      </div>
     </div>
   </section>
 
@@ -101,10 +108,14 @@ const adimlar = [
     </section>
   )}
 
-  <section class="bant altin-bant">
-    <div class="kap cagri">
-      <div><h2>Astrolog musun?</h2><p>Belgelerini yükle, profilini hazırla. Başvurunu inceleyip sana döneriz.</p></div>
-      <a class="dugme" href="/astrolog-basvurusu/">Nasıl başvurulur?</a>
+  <section class="bant altin-bant" id="astrolog-ol">
+    <div class="kap tanitim-duzen ters">
+      <div>
+        <h2>Astrolog musun?</h2>
+        <p class="giris-yazi">Fiyatını ve saatlerini sen belirle. Tamamlanan her görüşmenin %75’i senin.</p>
+        <a class="dugme" href="/astrolog-basvurusu/">Nasıl başvurulur?</a>
+      </div>
+      <TanitimVideo ad="astrolog" etiket="Astrologlar için tanıtım videosu" />
     </div>
   </section>
 </Ana>

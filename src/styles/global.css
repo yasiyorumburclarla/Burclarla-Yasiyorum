@@ -88,7 +88,7 @@ a.kart:hover { color: var(--yazi); border-color: var(--cerceve); box-shadow: var
 .adimlar { list-style: none; counter-reset: a; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 28px; }
 .adimlar li { counter-increment: a; } .adimlar li::before { content: counter(a); display: block; font: 900 3.2rem/1 var(--baslik); color: var(--mor); margin-bottom: 8px; }
 .adimlar h3 { margin-bottom: 4px; } .adimlar p { margin: 0; color: var(--soluk); }
-.cagri { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; } .cagri h2 { margin-bottom: 6px; } .cagri p { margin: 0; }
+
 
 /* astrolog reklamları */
 .reklam-duzen { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 36px clamp(32px, 6vw, 80px); }
@@ -171,3 +171,10 @@ footer p { margin: 14px 0 0; } footer nav { display: flex; flex-direction: colum
 .sss-duzen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px 56px; align-items: start; }
 .sss-liste { display: grid; gap: 12px; } .sss-liste details { background: #fff; border: 1px solid var(--cizgi); border-radius: 16px; padding: 12px 20px; } .sss-liste details[open] { border-color: var(--cerceve); } .sss-liste summary::marker { color: var(--mor); }
 .bant > .kap > .insta { margin-top: 0; }
+
+/* tanıtım videoları */
+.tanitim-duzen { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: center; gap: 36px clamp(32px, 6vw, 88px); }
+.tanitim-duzen.ters { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); }
+.adimlar.ikili { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); margin-bottom: 32px; }
+.izle-bag { display: inline-block; margin-top: 18px; padding: 6px 0; font-weight: 700; }
+@media (max-width: 860px) { .tanitim-duzen, .tanitim-duzen.ters { grid-template-columns: minmax(0, 1fr); } }

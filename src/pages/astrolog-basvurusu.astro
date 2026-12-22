@@ -1,6 +1,7 @@
 ---
 import Ana from '../layouts/Ana.astro';
 import Ikon from '../components/Ikon.astro';
+import TanitimVideo from '../components/TanitimVideo.astro';
 const adimlar = [
   ['Üye ol', 'E-posta adresinle ücretsiz bir hesap aç.'],
   ['Başvurunu hazırla', 'Yarıda bırakabilirsin, taslağın hesabında durur.'],
@@ -15,11 +16,12 @@ const gerekenler = [
 ] as const;
 ---
 <Ana baslik="Astrolog başvurusu" aciklama="Burçlarla Yaşıyorum’da danışmanlık vermek için nasıl başvurulur?" genis>
-  <section class="bant lila"><div class="kap">
+  <section class="bant lila"><div class="kap tanitim-duzen ters"><div>
     <h1>Astrolog olarak katıl</h1>
     <p class="giris-yazi basvuru-giris">Üyelik ücretsiz. Profilini hazırla, fiyatını kendin belirle, belgelerini yükle. Onaylanan astrologlar vitrinde yer alır.</p>
     <div id="basvur" class="dugmeler"><a class="dugme" href="/uye-ol/?donus=/hesabim/%23basvuru">Başvuruya başla</a></div>
     <p id="kapali" hidden><strong>Başvurular yakında açılıyor.</strong> Belgelerini şimdiden hazırlayabilirsin.</p>
+    </div><TanitimVideo ad="astrolog" etiket="Astrologlar için tanıtım videosu" />
   </div></section>
   <section class="bant"><div class="kap">
     <h2>Nasıl ilerliyor?</h2>
