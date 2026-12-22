@@ -1,49 +1,106 @@
 ---
 import Ana from '../layouts/Ana.astro';
+import Cark from '../components/Cark.astro';
+import Ikon from '../components/Ikon.astro';
 import Instagram from '../components/Instagram.astro';
+import Vitrin from '../components/Vitrin.astro';
 import Yildizlar from '../components/Yildizlar.astro';
+import { astrologlar } from '../data/astrologlar';
 import { BURCLAR, aralikYaz, tarihYaz } from '../data/burclar';
 import { haftalar, yazilar } from '../data/icerik';
 import { SITE } from '../site.config';
 const [buHafta] = await haftalar();
-const sonYazilar = (await yazilar()).slice(0, 3);
+const sonYazilar = (await yazilar()).slice(0, 2);
+const guvence = [
+  ['belge', 'Belgeler incelenecek', 'Her astrolog başvurusunu yayına girmeden önce biz onaylayacağız.'],
+  ['kilit', 'Ödemen bekletilecek', 'Astrologa ödeme, hizmet tamamlanınca aktarılacak.'],
+  ['kamera', 'Görüşme sitede olacak', 'Zoom gerekmeyecek. Oda yalnızca ikinize açılacak, kayıt alınmayacak.'],
+  ['yildiz', 'Puan gerçek danışandan', 'Yalnızca hizmeti alan kişi değerlendirme yapabilecek.'],
+] as const;
+const adimlar = [
+  ['Astroloğunu seç', 'Uzmanlık, fiyat ve müsaitliğe bakarak karşılaştır.'],
+  ['Saatini ayır ve öde', 'Seçtiğin saat ödeme sırasında senin için tutulur.'],
+  ['Odaya gir', 'Görüşme saati gelince panelindeki düğme açılır.'],
+  ['Değerlendir', 'Görüşme bitince puanını ve yorumunu bırakırsın.'],
+];
 ---
-<Ana>
-  <section class="hero">
-    <span class="etiket">{buHafta ? aralikYaz(buHafta.data.baslangic, buHafta.data.bitis) : 'Haftalık burç yorumları'}</span>
-    <h1>Gökyüzü bu hafta<br />sana ne söylüyor?</h1>
-    <p>{buHafta?.data.ozet ?? SITE.slogan}</p>
-    {buHafta && <a class="dugme" href={`/haftalik/${buHafta.id}/`}>Bu haftanın yorumlarını oku</a>}
-  </section>
-
-  <section class="bolum">
-    <div class="bolum-ust"><h2>Burcunu seç</h2><p>Bu haftanın yorumu ve burç özellikleri</p></div>
-    <div class="izgara">
-      {BURCLAR.map((b) => (
-        <a class="kart burc-kart" href={`/burclar/${b.slug}/`}>
-          <div class="sembol">{b.sembol}</div>
-          <div class="ad">{b.ad}</div>
-          <div class="tarih">{b.tarih}</div>
-          {buHafta && <Yildizlar puan={buHafta.data.burclar[b.slug as keyof typeof buHafta.data.burclar].puan} />}
-        </a>
-      ))}
+<Ana genis>
+  <section class="bant lila acilis">
+    <div class="kap">
+      <div class="acilis-yazi">
+        <h1>Güvendiğin astrologla birebir görüş</h1>
+        <p>Belgesi incelenmiş astrologlar, baştan belli fiyatlar ve sitenin içinde sana özel bir görüşme odası. Çok yakında.</p>
+        <div class="dugmeler">
+          {astrologlar.length > 0 && <a class="dugme" href="#astrologlar">Astrologları gör</a>}
+          <a class="dugme ikincil" href={buHafta ? `/haftalik/${buHafta.id}/` : '/haftalik/'}>Haftalık yorumunu oku</a>
+        </div>
+      </div>
+      <div class="acilis-gorsel">
+        <Cark />
+        {astrologlar.slice(0, 4).map((a) => <img class="kemer" src={`/images/astrologlar/${a.id}.jpg`} alt={`${a.ad}${a.ornek ? ', örnek astrolog' : ''}`} width="620" height="731" />)}
+      </div>
     </div>
   </section>
 
-  {sonYazilar.length > 0 && (
-    <section class="bolum">
-      <div class="bolum-ust"><h2>Blogdan</h2><a href="/blog/">Tüm yazılar →</a></div>
-      <div class="izgara genis">
-        {sonYazilar.map((y) => (
-          <a class="kart" href={`/blog/${y.id}/`}>
-            <div class="soluk kucuk">{tarihYaz(y.data.tarih)}</div>
-            <h3>{y.data.baslik}</h3>
-            <p class="soluk" style="margin:0">{y.data.aciklama}</p>
-          </a>
-        ))}
+  <section class="guvence" aria-label="Randevular açıldığında">
+    <div class="kap">{guvence.map(([i, b, m]) => <div><span class="ikon-daire"><Ikon ad={i} /></span><div><h3>{b}</h3><p>{m}</p></div></div>)}</div>
+  </section>
+
+  {astrologlar.length > 0 && (
+    <section class="bant acik-lila" id="astrologlar">
+      <div class="kap">
+        <div class="bolum-ust"><div><h2>Astrologlar</h2><p>Uzmanlık alanına göre seç, profilini incele.</p></div></div>
+        <Vitrin />
       </div>
     </section>
   )}
 
-  <Instagram />
+  <section class="bant">
+    <div class="kap">
+      <div class="bolum-ust"><div><h2>Randevudan görüşmeye dört adım</h2><p>Randevular açıldığında böyle ilerleyecek.</p></div></div>
+      <ol class="adimlar">{adimlar.map(([b, m]) => <li><h3>{b}</h3><p>{m}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="bant krem" id="burclar">
+    <div class="kap">
+      <div class="bolum-ust"><div><h2>Haftalık burç yorumun</h2><p>{buHafta ? `${aralikYaz(buHafta.data.baslangic, buHafta.data.bitis)}. ` : ''}Okumak ücretsiz, burcuna dokun.</p></div><a href="/haftalik/">Tüm haftalar</a></div>
+      <div class="izgara">
+        {BURCLAR.map((b) => (
+          <a class="kart burc-kart" href={`/burclar/${b.slug}/`}>
+            <Ikon burc={b.slug} boy={40} />
+            <div class="ad">{b.ad}</div>
+            <div class="tarih">{b.tarih}</div>
+            {buHafta && <Yildizlar puan={buHafta.data.burclar[b.slug as keyof typeof buHafta.data.burclar].puan} />}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="kap"><Instagram /></div>
+
+  {sonYazilar.length > 0 && (
+    <section class="bant">
+      <div class="kap">
+        <div class="bolum-ust"><h2>Blogdan</h2><a href="/blog/">Tüm yazılar</a></div>
+        <div class="izgara genis">
+          {sonYazilar.map((y) => (
+            <a class="kart lila-kart" href={`/blog/${y.id}/`}>
+              <div class="soluk kucuk">{tarihYaz(y.data.tarih)}</div>
+              <h3>{y.data.baslik}</h3>
+              <p class="soluk">{y.data.aciklama}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="bant altin-bant">
+    <div class="kap cagri">
+      <div><h2>Astrolog musun?</h2><p>Başvurular yakında açılıyor. Açıldığında ilk duyuruyu Instagram’da yapacağız.</p></div>
+      <a class="dugme" href={SITE.instagram} target="_blank" rel="noopener">Instagram’da takip et</a>
+    </div>
+  </section>
 </Ana>

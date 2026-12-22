@@ -27,3 +27,7 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Bölüm: `src/components/Instagram.astro`. Sunucu: `functions/instagram/*` + `functions/_lib/instagram.ts` (herkese açık, `/api` girişinin dışında).
 - Son 10 video saatte bir Instagram API'den alınır. Ayar yoksa bölüm yalnızca takip çağrısı gösterir.
 - Cloudflare: Secret `INSTAGRAM_TOKEN` + KV bağlantısı `INSTAGRAM_KV`. Anahtar 60 günlüktür, ziyaret geldikçe haftada bir kendiliğinden yenilenir; yenisi KV'de durur.
+
+## Görünüm ve astrolog vitrini
+- Tema: açık lila, mor ve altın; koyu/siyah zemin yok. Renkler `src/styles/global.css` ve `src/admin/admin.css` başındaki değişkenlerde. Yazı tipi: Red Hat Display (başlık) + Red Hat Text. İkon ve burç sembolleri: `src/data/ikonlar.ts` (`<Ikon ad="..." />`, `<Ikon burc="koc" />`); emoji kullanma.
+- Astrologlar: `admin-veri/astrologlar.json`, görsel `public/images/astrologlar/<id>.jpg`. `goster: false` profili siteden kaldırır (panelde Astrologlar bölümü). `ornek: true` profiller etiketlidir, satın alınamaz; bunlara puan veya yorum yazma.

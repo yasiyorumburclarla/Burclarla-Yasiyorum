@@ -1,0 +1,10 @@
+---
+import Ana from '../../layouts/Ana.astro';
+import Vitrin from '../../components/Vitrin.astro';
+import { astrologlar } from '../../data/astrologlar';
+---
+<Ana baslik="Astrologlar" aciklama="Uzmanlık alanına göre astrologları incele. Randevular yakında açılıyor.">
+  <h1>Astrologlar</h1>
+  <p class="soluk giris-yazi">Uzmanlık alanına göre seç, profilini incele. Randevular yakında açılıyor.</p>
+  {astrologlar.length ? <Vitrin /> : <p>Astrolog profilleri yakında burada olacak.</p>}
+</Ana>

@@ -1,12 +1,13 @@
 ---
 import '../styles/global.css';
 import { SITE } from '../site.config';
-interface Props { baslik?: string; aciklama?: string; }
-const { baslik, aciklama = SITE.slogan } = Astro.props;
+interface Props { baslik?: string; aciklama?: string; genis?: boolean; noindex?: boolean }
+const { baslik, aciklama = SITE.slogan, genis = false, noindex = false } = Astro.props;
 const tamBaslik = baslik ? `${baslik} | ${SITE.ad}` : `${SITE.ad} – Haftalık Burç Yorumları`;
 const yol = Astro.url.pathname;
 const menu = [
-  { href: '/haftalik/', ad: 'Haftalık Yorumlar' },
+  { href: '/astrologlar/', ad: 'Astrologlar' },
+  { href: '/haftalik/', ad: 'Haftalık yorumlar' },
   { href: '/burclar/', ad: 'Burçlar' },
   { href: '/blog/', ad: 'Blog' },
   { href: '/hakkimizda/', ad: 'Hakkımızda' },
@@ -20,6 +21,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tamBaslik}</title>
     <meta name="description" content={aciklama} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={tamBaslik} />
     <meta property="og:description" content={aciklama} />
@@ -30,22 +32,33 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="alternate" type="application/rss+xml" title={SITE.ad} href="/rss.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet" />
   </head>
   <body>
     <header class="ust">
       <div class="kap">
-        <a href="/" class="logo">Burçlarla <span>Yaşıyorum</span></a>
-        <nav class="menu">
+        <a href="/" class="logo"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#7650c4"/><path d="M22.5 24.5A10 10 0 1 1 22.5 9.5A8 8 0 1 0 22.5 24.5" fill="#f6d486"/><circle cx="23" cy="17" r="2.2" fill="#fff"/></svg>{SITE.ad}</a>
+        <nav class="menu" aria-label="Ana menü">
           {menu.map((m) => <a href={m.href} aria-current={yol.startsWith(m.href) ? 'page' : undefined}>{m.ad}</a>)}
         </nav>
+        <details class="menu-dar">
+          <summary>Menü</summary>
+          <nav class="menu" aria-label="Ana menü">
+            {menu.map((m) => <a href={m.href} aria-current={yol.startsWith(m.href) ? 'page' : undefined}>{m.ad}</a>)}
+          </nav>
+        </details>
       </div>
     </header>
-    <main><div class="kap"><slot /></div></main>
+    {genis ? <main><slot /></main> : <main class="dar"><div class="kap"><slot /></div></main>}
     <footer>
       <div class="kap">
-        <span>© {new Date().getFullYear()} {SITE.ad}</span>
-        <span><a href={SITE.instagram} target="_blank" rel="noopener">Instagram</a> · <a href="/rss.xml">RSS</a></span>
+        <div>
+          <a href="/" class="logo"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#7650c4"/><path d="M22.5 24.5A10 10 0 1 1 22.5 9.5A8 8 0 1 0 22.5 24.5" fill="#f6d486"/><circle cx="23" cy="17" r="2.2" fill="#fff"/></svg>{SITE.ad}</a>
+          <p>Yorumlar eğlence ve kişisel farkındalık içindir. Sağlık, hukuk veya yatırım tavsiyesi değildir.</p>
+          <p>© {new Date().getFullYear()} {SITE.ad}</p>
+        </div>
+        <nav aria-label="Sayfalar">{menu.map((m) => <a href={m.href}>{m.ad}</a>)}</nav>
+        <nav aria-label="Bizi takip et"><a href={SITE.instagram} target="_blank" rel="noopener">Instagram</a><a href="/rss.xml">RSS</a></nav>
       </div>
     </footer>
   </body>

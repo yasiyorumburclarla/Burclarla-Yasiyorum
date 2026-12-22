@@ -1,0 +1,13 @@
+---
+// Ana sayfadaki burç çarkı
+import { SEMBOL } from '../data/ikonlar';
+const nokta = (r: number, derece: number) => [300 + r * Math.cos((derece * Math.PI) / 180), 300 + r * Math.sin((derece * Math.PI) / 180)];
+const dilimler = Object.values(SEMBOL).map((d, i) => ({ d, a: nokta(232, i * 30), b: nokta(292, i * 30), m: nokta(262, i * 30 + 15) }));
+---
+<svg class="cark" aria-hidden="true" viewBox="0 0 600 600" fill="none" stroke-width="2">
+  <circle cx="300" cy="300" r="292" /><circle cx="300" cy="300" r="232" />
+  {dilimler.map(({ d, a, b, m }) => <>
+    <path d={`M${a.join(' ')}L${b.join(' ')}`} />
+    <path class="cark-burc" transform={`translate(${m[0] - 16} ${m[1] - 16}) scale(1.35)`} d={d} />
+  </>)}
+</svg>

@@ -92,7 +92,7 @@ $('#menu-ac').addEventListener('click', () => $('aside').classList.toggle('acik'
 // ---------- yönlendirme ----------
 const ana = () => $('#icerik');
 const BOLUMLER: Record<string, (param: string) => Promise<void>> = {
-  ozet: genelBakis, haftalik: haftalikListe, hafta: haftaDuzenle, blog: blogListe, yazi: yaziDuzenle, medya: medya,
+  ozet: genelBakis, haftalik: haftalikListe, hafta: haftaDuzenle, blog: blogListe, yazi: yaziDuzenle, medya: medya, astrologlar: astrologListe,
 };
 async function yonlendir() {
   if (degisti && !confirm('Kaydedilmemiş değişiklikler var. Çıkılsın mı?')) { history.back(); return; }
@@ -103,7 +103,7 @@ async function yonlendir() {
   $('aside').classList.remove('acik');
   ana().innerHTML = '<div class="yukleme">Yükleniyor…</div>';
   try { await fn(decodeURIComponent(geri.join('/'))); }
-  catch (err) { ana().innerHTML = `<div class="kart">⚠️ ${kacis((err as Error).message)}</div>`; }
+  catch (err) { ana().innerHTML = `<div class="kart">${kacis((err as Error).message)}</div>`; }
 }
 window.addEventListener('hashchange', yonlendir);
 
@@ -178,7 +178,7 @@ async function haftaDuzenle(id: string) {
     <div class="ust"><div><h1>${kacis(haftaAraligi(veri.baslangic))}</h1><div class="etk">Haftalık burç yorumları · <span class="rozet ${veri.taslak ? 'taslak">Taslak' : 'yayinda">Yayında'}</span></div></div>
       <div class="dugmeler">${!yeni && !veri.taslak ? `<a class="btn ikinci" href="${SITE}/haftalik/${kacis(id)}/" target="_blank" rel="noopener">Sitede gör ↗</a>` : ''}
       <button class="btn ikinci" id="taslak-kaydet">Taslak kaydet</button><button class="btn ana" id="yayinla">Yayınla</button></div></div>
-    ${veri.taslak ? '<div class="bilgi">🤖 <div>Bu hafta taslak halinde. Okuyup düzenle, hazır olunca <b>Yayınla</b>.</div></div>' : ''}
+    ${veri.taslak ? '<div class="bilgi"><div>Bu hafta taslak halinde. Okuyup düzenle, hazır olunca <b>Yayınla</b>.</div></div>' : ''}
     <div class="kart" style="margin-bottom:16px">
       <div class="satir2"><div><label style="margin-top:0" for="f-bas">Hafta başlangıcı (Pazartesi)</label><input type="date" id="f-bas" value="${kacis(veri.baslangic)}" ${yeni ? '' : 'disabled'}></div>
       <div><label style="margin-top:0" for="f-baslik">Başlık</label><input id="f-baslik" value="${kacis(veri.baslik)}"></div></div>
@@ -262,7 +262,7 @@ async function yaziDuzenle(id: string) {
         <button data-s="**|**" title="Kalın"><b>K</b></button><button data-s="*|*" title="İtalik"><i>İ</i></button>
         <button data-s="\n## |" title="Ara başlık">H2</button><button data-s="\n### |" title="Küçük başlık">H3</button>
         <button data-s="\n- |" title="Liste">• Liste</button><button data-s="\n> |" title="Alıntı">“ Alıntı</button>
-        <button data-s="[|](https://)" title="Bağlantı">🔗</button><button id="gorsel-ekle" title="Görsel ekle">🖼️</button>
+        <button data-s="[|](https://)" title="Bağlantı">Bağlantı</button><button id="gorsel-ekle" title="Görsel ekle">Görsel</button>
         <button class="sag" id="onizle-dugme">Önizleme</button></div>
       <textarea class="metin" id="y-govde" placeholder="Yazını buraya yaz… (## ile ara başlık)">${kacis(govde)}</textarea>
       <div class="onizleme" id="y-onizleme" hidden></div>
@@ -338,6 +338,35 @@ async function yaziDuzenle(id: string) {
     try { await sil(`${KLASOR.blog}/${id}.md`, sha!); degisti = false; siteIcerik = null; bildir('Yazı silindi.'); location.hash = 'blog'; }
     catch (err) { bildir((err as Error).message, true); }
   });
+}
+
+// ---------- astrologlar ----------
+type AstrologKaydi = { id: string; ad: string; alan: string; ornek: boolean; goster: boolean };
+async function astrologListe() {
+  const yol = 'admin-veri/astrologlar.json';
+  const dosya = await oku(yol); let sha = dosya.sha;
+  let liste: AstrologKaydi[] = JSON.parse(dosya.icerik).liste;
+  const ciz = () => {
+    const acik = liste.some((a) => a.ornek && a.goster);
+    ana().innerHTML = `<div class="ust"><div><h1>Astrologlar</h1><div class="etk">Vitrinde ${liste.filter((a) => a.goster).length} profil görünüyor. Değişiklik 1–2 dakika içinde siteye yansır.</div></div>
+      <button class="btn ikinci" id="ornekler">${acik ? 'Tüm örnekleri gizle' : 'Tüm örnekleri göster'}</button></div>
+      <div class="astro-izgara">${liste.map((a) => `<div class="kart ${a.goster ? '' : 'gizli'}"><img src="/images/astrologlar/${kacis(a.id)}.jpg" alt=""><div class="ic">
+        <div><h2>${kacis(a.ad)}</h2><div class="etk">${kacis(a.alan)}</div></div>
+        <div class="dugmeler"><span class="rozet ${a.goster ? 'yayinda">Vitrinde' : 'taslak">Gizli'}</span>${a.ornek ? '<span class="rozet taslak">Örnek</span>' : ''}</div>
+        <button class="btn ikinci" data-id="${kacis(a.id)}" aria-label="${kacis(a.ad)} profilini ${a.goster ? 'gizle' : 'göster'}">${a.goster ? 'Vitrinden gizle' : 'Vitrinde göster'}</button></div></div>`).join('')}</div>`;
+    $('#ornekler').addEventListener('click', (e) => kaydet(e.currentTarget as HTMLButtonElement, liste.map((a) => (a.ornek ? { ...a, goster: !acik } : a)), acik ? 'örnek profiller gizlendi' : 'örnek profiller gösterildi'));
+    $$<HTMLButtonElement>('[data-id]', ana()).forEach((d) => d.addEventListener('click', () => {
+      const a = liste.find((x) => x.id === d.dataset.id)!;
+      kaydet(d, liste.map((x) => (x === a ? { ...x, goster: !x.goster } : x)), `${a.ad} ${a.goster ? 'gizlendi' : 'gösterildi'}`);
+    }));
+  };
+  const kaydet = (dugme: HTMLButtonElement, yeniListe: AstrologKaydi[], mesaj: string) => meşgul(dugme, async () => {
+    try {
+      sha = (await yaz(yol, JSON.stringify({ liste: yeniListe }, null, 2) + '\n', sha, `Panel: ${mesaj}`)).sha;
+      liste = yeniListe; ciz(); bildir('Kaydedildi. 1–2 dakika içinde sitede görünür.');
+    } catch (err) { bildir((err as Error).message, true); }
+  });
+  ciz();
 }
 
 // ---------- medya ----------

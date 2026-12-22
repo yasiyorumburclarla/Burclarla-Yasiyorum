@@ -1,0 +1,21 @@
+---
+import AstrologKart from './AstrologKart.astro';
+import { astrologlar } from '../data/astrologlar';
+const kategoriler = [...new Set(astrologlar.map((a) => a.kategori))];
+---
+<div class="vitrin">
+  <div class="filtre" role="group" aria-label="Uzmanlık alanı">
+    {['Tümü', ...kategoriler].map((k, i) => <button type="button" data-filtre={i ? k : ''} aria-pressed={i ? 'false' : 'true'}>{k}</button>)}
+  </div>
+  <div class="astrologlar">{astrologlar.map((a) => <AstrologKart a={a} />)}</div>
+  {astrologlar.some((a) => a.ornek) && <p class="soluk kucuk">Örnek profiller tanıtım içindir, satın alınamaz; fiyatları da örnektir. Gerçek astrologlar katıldıkça kaldırılacaktır.</p>}
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.vitrin').forEach((v) => {
+    const dugmeler = v.querySelectorAll<HTMLButtonElement>('[data-filtre]');
+    dugmeler.forEach((d) => d.addEventListener('click', () => {
+      dugmeler.forEach((x) => x.setAttribute('aria-pressed', String(x === d)));
+      v.querySelectorAll<HTMLElement>('.astrolog').forEach((k) => (k.hidden = !!d.dataset.filtre && k.dataset.kategori !== d.dataset.filtre));
+    }));
+  });
+</script>
