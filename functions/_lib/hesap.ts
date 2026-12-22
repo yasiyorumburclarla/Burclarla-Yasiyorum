@@ -13,6 +13,7 @@ export async function hesapSil(env: UyeEnv, id: string, kim: string): Promise<st
   await Promise.all((await belgeleriAl(env, id)).map((b) => env.BELGELER.delete(b.id)));
   await env.DB.batch([
     ...['belgeler', 'profiller', 'basvurular', 'takvimler', 'oturumlar', 'jetonlar', 'ibanlar', 'astrolog_ayar', 'dondurulan'].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE uye_id = ?`).bind(id)),
+    env.DB.prepare(`DELETE FROM sinyaller WHERE randevu_id IN (SELECT id FROM randevular WHERE danisan_id = ?1 OR astrolog_id = ?1)`).bind(id),
     env.DB.prepare(`DELETE FROM mesajlar WHERE randevu_id IN (SELECT id FROM randevular WHERE danisan_id = ?1 OR astrolog_id = ?1)`).bind(id),
     env.DB.prepare('DELETE FROM sorun_yanit WHERE randevu_id IN (SELECT id FROM randevular WHERE danisan_id = ?1 OR astrolog_id = ?1)').bind(id),
     env.DB.prepare('DELETE FROM yorumlar WHERE danisan_id = ?1 OR astrolog_id = ?1').bind(id),

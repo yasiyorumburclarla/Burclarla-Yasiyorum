@@ -4,7 +4,7 @@ import { EPOSTA_KALIBI, type Kurallar, VARSAYILAN_KURALLAR } from '../../src/uye
 import { ayarlar as panelAyarlari, type Env, esitMi, hata } from './ortak';
 import { semaHazirla } from './sema';
 
-export interface UyeEnv extends Env { DB: D1Database; BELGELER: KVNamespace; RESEND_API_KEY?: string; EPOSTA_GONDEREN?: string }
+export interface UyeEnv extends Env { DB: D1Database; BELGELER: KVNamespace; RESEND_API_KEY?: string; EPOSTA_GONDEREN?: string; TURN_KEY_ID?: string; TURN_API_TOKEN?: string }
 export type Uye = {
   id: string; email: string; ad: string; tuz: string; sifre: string; dogrulandi: number; rol: 'danisan' | 'astrolog';
   dogum_tarihi: string | null; dogum_saati: string | null; dogum_yeri: string | null; metin_surumu: string; olusturma: number;

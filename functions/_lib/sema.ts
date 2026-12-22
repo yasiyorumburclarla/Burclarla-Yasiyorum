@@ -65,6 +65,9 @@ const SURUMLER: string[][] = [[
   `CREATE INDEX IF NOT EXISTS havale_durum ON havaleler (durum, olusturma)`,
   `CREATE INDEX IF NOT EXISTS havale_uye ON havaleler (uye_id)`,
   `CREATE TABLE IF NOT EXISTS ibanlar (uye_id TEXT PRIMARY KEY, iban TEXT NOT NULL, ad TEXT NOT NULL, zaman INTEGER NOT NULL, onceki TEXT NOT NULL DEFAULT '')`,
+], [
+  // Görüntülü görüşmede her tarafın son bağlantı notu. Görüşme bitince silinir.
+  `CREATE TABLE IF NOT EXISTS sinyaller (randevu_id TEXT NOT NULL, kim TEXT NOT NULL, oturum TEXT NOT NULL, metin TEXT NOT NULL, surum INTEGER NOT NULL, PRIMARY KEY (randevu_id, kim))`,
 ]];
 // Yönetim panelinin tabloları. Ayrı numaralanır; böylece üyelik tarafıyla aynı anda geliştirilirken adımlar çakışmaz.
 const PANEL: string[][] = [[
