@@ -30,7 +30,8 @@ export const json = (veri: unknown, durum = 200, basliklar: Record<string, strin
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...basliklar },
   });
 
-export const hata = (mesaj: string, durum = 400) => json({ hata: mesaj }, durum);
+// Cloudflare 502 ve 504 yanıtlarının içeriğini kendi hata sayfasıyla değiştirir; açıklama kaybolmasın diye 424 döner.
+export const hata = (mesaj: string, durum = 400) => json({ hata: mesaj }, durum === 502 || durum === 504 ? 424 : durum);
 
 const kodla = new TextEncoder();
 const b64url = (buf: ArrayBuffer | Uint8Array) =>
