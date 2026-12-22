@@ -1,0 +1,34 @@
+---
+import AstrologCagri from '../../components/AstrologCagri.astro';
+import Cark from '../../components/Cark.astro';
+import Ikon from '../../components/Ikon.astro';
+import Ana from '../../layouts/Ana.astro';
+import { HIZMETLER } from '../../data/hizmet-sayfalari';
+export const getStaticPaths = () => HIZMETLER.map((h) => ({ params: { hizmet: h.slug }, props: { h } }));
+const { h } = Astro.props;
+const adimlar = [
+  ['Bilgilerini girersin', 'Doğum tarihin, saatin ve yerin. Bunları yalnızca randevu aldığın astrolog görür.'],
+  ['Astrolog hazırlanır', h.adim],
+  ['Birlikte konuşursunuz', 'Görüntülü ya da yazışmalı, sitenin içinde. Görüşme kaydedilmez.'],
+];
+const sss = [...h.sss, ['Ücreti ne kadar?', 'Ücreti her astrolog kendisi belirler, randevu almadan önce görürsün.'], ['Gelecekte ne olacağını söyler mi?', 'Hayır. Yorumlar eğlence ve kişisel farkındalık içindir, kesin sonuç vermez.']];
+---
+<Ana baslik={h.ad} aciklama={h.giris} genis>
+  <section class="lila sayfa-ust"><div class="kap">
+    <nav class="sayfa-yolu" aria-label="Sayfa yolu"><a href="/hizmetler/">Hizmetler</a> / {h.ad}</nav>
+    <div class="hizmet-ust">
+      <div><h1>{h.baslik}</h1><p class="slogan">{h.giris}</p><a class="dugme" href={`/astrologlar/${h.alan ? `?alan=${encodeURIComponent(h.alan)}` : ''}`}>{h.alan ? 'Bu konuda çalışan astrologlar' : 'Astrologları gör'}</a></div>
+      <Cark />
+    </div>
+  </div></section>
+  <div class="kap iki-sutun">
+    <div>
+      <section><h2>Nelere bakılır?</h2>{h.anlatim.map((m) => <p>{m}</p>)}</section>
+      <section><h2>Hangi soruları sorabilirsin?</h2><ul class="soru-ornek">{h.sorular.map((x) => <li>{x}</li>)}</ul></section>
+      <section><h2>Görüşme nasıl geçer?</h2><ol class="adimlar">{adimlar.map(([b, m]) => <li><h3>{b}</h3><p>{m}</p></li>)}</ol></section>
+      <section><h2>Merak edilenler</h2>{sss.map(([s, y]) => <details><summary>{s}</summary><p>{y}</p></details>)}</section>
+      <section><h2>Diğer konular</h2><div class="renkli-kartlar">{HIZMETLER.filter((x) => x !== h).map((x) => <a href={`/hizmetler/${x.slug}/`}><Ikon ad={x.ikon} boy={28} /><h3>{x.ad}</h3><p>{x.kisa}</p></a>)}</div></section>
+    </div>
+    <div><AstrologCagri baslik="Kiminle konuşacaksın?" metin="Profilleri incele, sana yakın gelen astroloğu seç." alan={h.alan} /></div>
+  </div>
+</Ana>

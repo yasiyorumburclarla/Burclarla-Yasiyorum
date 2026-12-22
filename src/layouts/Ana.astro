@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/dolgun.css';
 import { SSS } from '../data/sss';
 import { DUYURU, SITE } from '../site.config';
 interface Props { baslik?: string; aciklama?: string; genis?: boolean; noindex?: boolean }
@@ -10,9 +11,10 @@ const menu = [
   { href: '/astrologlar/', ad: 'Astrologlar' },
   { href: '/haftalik/', ad: 'Haftalık yorumlar' },
   { href: '/burclar/', ad: 'Burçlar' },
+  { href: '/burc-uyumu/', ad: 'Burç uyumu' },
   { href: '/blog/', ad: 'Blog' },
-  { href: '/hakkimizda/', ad: 'Hakkımızda' },
 ];
+const altMenu = [...menu, { href: '/hizmetler/', ad: 'Hizmetler' }, { href: '/hakkimizda/', ad: 'Hakkımızda' }, { href: '/reklam-ver/', ad: 'Reklam ver' }];
 const hesapSayfasi = ['/giris/', '/uye-ol/'].includes(yol);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -62,7 +64,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           <p>Yorumlar eğlence ve kişisel farkındalık içindir. Sağlık, hukuk veya yatırım tavsiyesi değildir.</p>
           <p>© {new Date().getFullYear()} {SITE.ad}</p>
         </div>
-        <nav aria-label="Sayfalar">{menu.map((m) => <a href={m.href}>{m.ad}</a>)}</nav>
+        <nav aria-label="Sayfalar">{altMenu.map((m) => <a href={m.href}>{m.ad}</a>)}</nav>
         <nav aria-label="Üyelik"><a href="/astrolog-basvurusu/">Astrolog başvurusu</a><a href="/uyelik-kosullari/">Üyelik koşulları</a><a href="/kvkk/">Kişisel veriler</a></nav>
         <nav aria-label="İletişim">
           <a href="/iletisim/">İletişim</a>

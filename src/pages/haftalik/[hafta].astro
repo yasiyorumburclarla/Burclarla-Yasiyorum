@@ -3,6 +3,7 @@ import Ikon from '../../components/Ikon.astro';
 import Ana from '../../layouts/Ana.astro';
 import BurcYorum from '../../components/BurcYorum.astro';
 import Instagram from '../../components/Instagram.astro';
+import Mecra from '../../components/Mecra.astro';
 import { render } from 'astro:content';
 import { BURCLAR, aralikYaz } from '../../data/burclar';
 import { haftalar } from '../../data/icerik';
@@ -16,12 +17,13 @@ const { Content } = await render(h);
     <h1>{h.data.baslik}</h1>
     <Content />
     <div class="secici">{BURCLAR.map((b) => <a href={`#${b.slug}`}><Ikon burc={b.slug} boy={18} />{b.ad}</a>)}</div>
-    {BURCLAR.map((b) => (
+    {BURCLAR.map((b, i) => (<>
+      {i === 4 && <Mecra yer="haftalik" />}
       <section class="kart yorum-kart" id={b.slug}>
         <h2><Ikon burc={b.slug} boy={32} />{b.ad} <span class="soluk">{b.tarih}</span></h2>
         <BurcYorum y={h.data.burclar[b.slug as keyof typeof h.data.burclar]} />
       </section>
-    ))}
+    </>))}
   </article>
   <Instagram />
 </Ana>

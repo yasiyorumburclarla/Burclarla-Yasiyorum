@@ -1,0 +1,49 @@
+---
+import AstrologCagri from '../../components/AstrologCagri.astro';
+import Ikon from '../../components/Ikon.astro';
+import Mecra from '../../components/Mecra.astro';
+import Ana from '../../layouts/Ana.astro';
+import { BILGI } from '../../data/burc-bilgi';
+import { BURCLAR } from '../../data/burclar';
+import { aciBul, elementUyumu, ikiliAdi, UYUM } from '../../data/uyum';
+export function getStaticPaths() {
+  return BURCLAR.flatMap((_, i) => BURCLAR.slice(i).map((_, k) => ({ params: { ikili: ikiliAdi(i, i + k) }, props: { i, j: i + k } })));
+}
+const { i, j } = Astro.props;
+const a = BURCLAR[i], b = BURCLAR[j], aci = aciBul(i, j), ikili = ikiliAdi(i, j);
+const [ozet, ask, oneri] = UYUM[ikili], [arkadas, is] = elementUyumu(a, b);
+const ad = `${a.ad} ve ${b.ad}`;
+---
+<Ana baslik={`${ad} Uyumu`} aciklama={`${ad} burç uyumu: aşkta, arkadaşlıkta ve işte. ${ozet}`} genis>
+  <section class="lila sayfa-ust uyum-ust"><div class="kap">
+    <nav class="sayfa-yolu" aria-label="Sayfa yolu"><a href="/burc-uyumu/">Burç uyumu</a> / {ad}</nav>
+    <div class="uyum-cizgi"><div class="burc-daire ben"><Ikon burc={a.slug} boy={72} /></div><i></i><strong>{aci.ad}</strong><i></i><div class="burc-daire o"><Ikon burc={b.slug} boy={72} /></div></div>
+    <h1><span class="uyum-ad" style="display:block;font:700 1.1rem var(--metin);letter-spacing:0;margin-bottom:8px">{ad} uyumu</span>{aci.baslik}</h1>
+    <p class="slogan">{ozet}</p>
+  </div></section>
+  <div class="kap iki-sutun">
+    <div>
+      <div class="renkli-kartlar uclu">
+        <div><Ikon ad="yildiz" boy={28} /><h3>Aşkta</h3><p>{ask}</p></div>
+        <div><Ikon ad="kisi" boy={28} /><h3>Arkadaşlıkta</h3><p>{arkadas}</p></div>
+        <div><Ikon ad="grafik" boy={28} /><h3>İşte</h3><p>{is}</p></div>
+      </div>
+      <section class="kart" style="background:var(--krem);border-color:var(--krem)"><h2>Birbirinize küçük bir öneri</h2><p>{oneri}</p></section>
+      <div class="renkli-kartlar">
+        {(i === j ? [a] : [a, b]).map((x) => <div><h3>{x.ad} ne katar?</h3><ul>{BILGI[x.slug].guclu.map((m) => <li>{m}</li>)}</ul><p style="margin-top:14px"><a href={`/burclar/${x.slug}/`}>{x.ad} burcunu oku</a></p></div>)}
+      </div>
+      <section>
+        <h2>Bu uyumun tamamı değil</h2>
+        <p>Burada yalnızca iki Güneş burcuna baktık. Gerçek bir uyum yorumu iki doğum haritasını yan yana koyar: Ay, Venüs, Mars ve yükselen de söz alır.</p>
+        <a class="dugme ikincil" href="/hizmetler/iliski-uyumu/">İlişki uyumuna nasıl bakılır?</a>
+      </section>
+      {(i === j ? [i] : [i, j]).map((s) => (
+        <section><h2>{BURCLAR[s].ad} başka kiminle?</h2><div class="burc-cipler">{BURCLAR.map((x, k) => <a href={`/burc-uyumu/${ikiliAdi(s, k)}/`} aria-label={`${BURCLAR[s].ad} ve ${x.ad} uyumu`} aria-current={ikiliAdi(s, k) === ikili ? 'page' : undefined}><Ikon burc={x.slug} />{x.ad}</a>)}</div></section>
+      ))}
+    </div>
+    <div>
+      <AstrologCagri baslik="Asıl hikâye iki haritada" metin="İlişki uyumu çalışan bir astrologla ikinizin haritasına birlikte bakın." alan="İlişki" />
+      <Mecra yer="burc" kutu />
+    </div>
+  </div>
+</Ana>

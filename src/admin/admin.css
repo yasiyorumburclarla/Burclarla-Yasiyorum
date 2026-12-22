@@ -138,3 +138,5 @@ body:has(.v-cubuk:not([hidden])) #bildirim{bottom:96px}
 }
 @media(max-width:560px){.tablo-kap table{min-width:560px}.is{flex-wrap:wrap}.is .is-yazi{flex-basis:calc(100% - 60px)}.is .btn{margin-left:auto}.is .rozet{margin-left:50px}.kart{padding:18px}.cubuk b{font-size:11px}}
 @media(min-width:901px){.nav a{min-height:38px}.grup{padding:10px 12px 2px}aside{padding-top:16px}}
+/* Reklam alanları: sitedeki kartın önizlemesi (kutu biçimi) */
+.mecra{border-radius:18px;overflow:hidden;background:var(--krem)}.mecra-gorsel{aspect-ratio:3/2;background:var(--altin)}.mecra-gorsel img{display:block;width:100%;height:100%;object-fit:cover}.mecra-bilgi{padding:18px;display:grid;gap:14px;overflow-wrap:anywhere}.mecra-bilgi .rozet{background:#fff}.mecra-bilgi strong{display:block;margin-top:8px;font-size:20px}.mecra-bilgi p{margin:2px 0 0}.mecra-bilgi .dugme{display:grid;place-items:center;min-height:44px;border:1.5px solid var(--cerceve);border-radius:12px;background:#fff;color:var(--mor);font-weight:700;text-decoration:none}

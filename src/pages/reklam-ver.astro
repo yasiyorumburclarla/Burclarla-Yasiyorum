@@ -1,0 +1,24 @@
+---
+import Ana from '../layouts/Ana.astro';
+import { MECRA_YER } from '../data/mecra';
+import { SITE } from '../site.config';
+const adimlar = [['Yerini ve tarihini seç', 'Boş tarihleri ve fiyatı sana yazarız.'], ['Görselini gönder', 'Yayından önce biz kontrol ederiz.'], ['Sonucu gör', 'Süre bitince gösterim ve tıklama sayısını paylaşırız.']];
+---
+<Ana baslik="Reklam Ver" aciklama="Burçlarla Yaşıyorum reklam alanları: ana sayfa, burç sayfaları, haftalık yorum ve blog." genis>
+  <section class="altin-bant sayfa-ust" style="padding:60px 0"><div class="kap">
+    <h1 style="max-width:900px">Markan burcunu arayanların karşısına çıksın</h1>
+    <p class="slogan">Her reklam açıkça etiketlenir. Aynı yerde aynı anda tek marka görünür.</p>
+    {SITE.eposta ? <a class="dugme" href={`mailto:${SITE.eposta}?subject=Reklam%20bilgisi`}>Bilgi ve fiyat iste</a> : <a class="dugme" href="/iletisim/">Bilgi ve fiyat iste</a>}
+  </div></section>
+  <section class="bant"><div class="kap">
+    <h2>Dört reklam yeri</h2>
+    <div class="renkli-kartlar" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))">
+      {Object.values(MECRA_YER).map(([ad, aciklama, sira]) => <div class="alan-kart"><div class="alan-mini" aria-hidden="true">{[0, 1, 2, 3].map((i) => <i class:list={[i === sira && 'dolu']}></i>)}</div><div><h3>{ad}</h3><p>{aciklama}</p></div></div>)}
+    </div>
+    <p class="soluk" style="margin:20px 0 0">Tek görsel yeter: 1200 × 800 piksel, JPG, PNG ya da WebP. Yanında marka adın, kısa bir yazı ve bağlantın yer alır.</p>
+  </div></section>
+  <section class="bant krem"><div class="kap sss-duzen">
+    <div><h2>Nasıl ilerler?</h2><ol class="adimlar" style="grid-template-columns:1fr">{adimlar.map(([b, m]) => <li><h3>{b}</h3><p>{m}</p></li>)}</ol></div>
+    <div><h2>Kabul etmediklerimiz</h2><p>Bahis ve kumar, sağlık vaadi, yanıltıcı kampanya ve yasaya aykırı ürünler.</p></div>
+  </div></section>
+</Ana>

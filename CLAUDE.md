@@ -37,7 +37,7 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Cloudflare: Secret `INSTAGRAM_TOKEN` + KV bağlantısı `INSTAGRAM_KV`. Anahtar Meta uygulama panelindeki "Birleşik giriş ile API kurulumu" sayfasında üretilir (graph.facebook.com; graph.instagram.com bu anahtarı kabul etmez).
 
 ## Görünüm ve astrolog vitrini
-- Ana sayfa sırası (kullanıcı belirledi): giriş, astrologlar, reklamlar, dört adım, SSS, Instagram, haftalık yorum, blog, "Astrolog musun?".
+- Ana sayfa sırası (kullanıcı belirledi): giriş (burç çarkı), astrologlar, reklamlar, dört adım, SSS, Instagram, satılık reklam alanı, haftalık yorum, blog, "Astrolog musun?".
 - Tema: açık lila, mor ve altın; koyu/siyah zemin yok. Renkler `src/styles/global.css` ve `src/admin/admin.css` başındaki değişkenlerde. Yazı tipi: Red Hat Display (başlık) + Red Hat Text. İkon ve burç sembolleri: `src/data/ikonlar.ts` (`<Ikon ad="..." />`, `<Ikon burc="koc" />`); emoji kullanma.
 - Örnek astrologlar: `admin-veri/astrologlar.json`, görsel `public/images/astrologlar/<id>.jpg`. `goster: false` profili siteden kaldırır (panelde Astrologlar bölümü). `ornek: true` profiller etiketlidir, satın alınamaz; bunlara puan veya yorum yazma.
 
@@ -78,3 +78,13 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 
 ## Tanıtım videoları
 - `src/components/TanitimVideo.astro` (`ad="danisan"` ya da `"astrolog"`), dosyalar `public/videolar/{danisan,astrolog}.{mp4,jpg}` (720x900, 30 sn). Ana sayfada `#nasil` ve `#astrolog-ol`, ayrıca `/astrolog-basvurusu/`. Komisyon, süre veya ödeme kuralı değişirse videolar da yenilenmeli.
+
+## Burç, uyum ve hizmet sayfaları
+- Giriş çarkı: `src/components/UyumCarki.astro` (başlık ve açıklama panelden, `site-metinleri.json`). Stiller `src/styles/dolgun.css`.
+- 12 burcun kalıcı metni `src/data/burc-bilgi.ts`; 78 ikilinin metni `src/data/uyum.ts` (anahtar her zaman zodyak sırasıyla, ör. `koc-aslan`); sayfalar `/burc-uyumu/<ikili>/`. Hizmet sayfaları `src/data/hizmet-sayfalari.ts`.
+- `/astrologlar/?alan=<kategori>` ilgili uzmanlık filtresini açar.
+
+## Satılık reklam alanları (marka görselleri)
+- Astrologların video reklamından ayrıdır. Yerler `src/data/mecra.ts` (`MECRA_YER`: ana, burc, haftalik, blog), bileşen `src/components/Mecra.astro`. Yayında reklam yoksa alan hiç görünmez; yalnızca Cloudflare önizlemesinde örnek kart çıkar.
+- Tablo `mecralar`, görsel KV `BELGELER` içinde `mecra:<kimlik>`. Sunucu: `functions/api/{alanlar,alan/[id]}`, `functions/vitrin/alan/*` (gösterim ve tıklama sayacı). Panel: `src/admin/alanlar.ts`. Aynı yerde aynı günlerde tek reklam; tek burca verilen reklam genelden önce gelir.
+- Adres ve sınıf adlarında "reklam" kullanma: reklam engelleyiciler gizler. Kartta "Reklam" etiketi hep kalır. `/reklam-ver/` sayfasında fiyat yazmaz.

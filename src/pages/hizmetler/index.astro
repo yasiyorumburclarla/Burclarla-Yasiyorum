@@ -1,0 +1,10 @@
+---
+import Ikon from '../../components/Ikon.astro';
+import Ana from '../../layouts/Ana.astro';
+import { HIZMETLER } from '../../data/hizmet-sayfalari';
+---
+<Ana baslik="Hizmetler" aciklama="Doğum haritası, ilişki uyumu, kariyer, yıllık öngörü ve numeroloji görüşmelerinde neler konuşulur?">
+  <h1>Bir astrologla neyi konuşabilirsin?</h1>
+  <p class="soluk giris-yazi">Konunu seç, görüşmede nelere bakıldığını oku.</p>
+  <div class="renkli-kartlar uclu">{HIZMETLER.map((h) => <a href={`/hizmetler/${h.slug}/`}><Ikon ad={h.ikon} boy={30} /><h2 style="font-size:1.4rem;margin:0 0 6px">{h.ad}</h2><p>{h.kisa}</p></a>)}</div>
+</Ana>
