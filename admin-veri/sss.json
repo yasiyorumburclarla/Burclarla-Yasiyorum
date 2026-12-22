@@ -36,17 +36,17 @@
       "yayinda": false
     },
     {
-      "id": "sure-fiyat",
-      "soru": "Görüşme ne kadar sürüyor, fiyatı kim belirliyor?",
-      "bolum": "Görüşmeler",
-      "yanit": "Görüşmeler 30 veya 45 dakika sürer. Fiyatı her astrolog kendisi belirler, randevu almadan önce açıkça görürsün.",
-      "yayinda": false
-    },
-    {
       "id": "katilim",
       "soru": "Astrolog olarak nasıl katılırım?",
       "bolum": "Astrologlar",
       "yanit": "Üye olup başvuru formunu doldurur, belgelerini yüklersin. Başvurunu inceleyip sonucu sana bildiririz. Üyelik ücretsizdir.",
+      "yayinda": false
+    },
+    {
+      "id": "sure-fiyat",
+      "soru": "Görüşme ne kadar sürüyor, fiyatı kim belirliyor?",
+      "bolum": "Görüşmeler",
+      "yanit": "Görüşmeler 30 veya 45 dakika sürer. Fiyatı her astrolog kendisi belirler, randevu almadan önce açıkça görürsün.",
       "yayinda": false
     },
     {
