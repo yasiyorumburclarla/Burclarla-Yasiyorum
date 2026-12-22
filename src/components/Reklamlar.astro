@@ -1,17 +1,31 @@
 ---
-// Astrologların ücretli tanıtım videoları. Şimdilik yalnızca örnek reklam var (src/data/reklam.ts).
+// Astrologların ücretli tanıtım videoları. Örnek reklam src/data/reklam.ts içinde; gerçekler /vitrin/reklamlar ucundan gelir.
 import { ORNEK_REKLAMLAR, reklamHtml } from '../data/reklam';
 ---
-{ORNEK_REKLAMLAR.length > 0 && (
-  <section class="bant krem" id="reklamlar" aria-labelledby="reklam-baslik">
+  <section class="bant krem" id="reklamlar" hidden={!ORNEK_REKLAMLAR.length} aria-labelledby="reklam-baslik">
     <div class="kap reklam-duzen">
       <div class="reklamlar" set:html={ORNEK_REKLAMLAR.map(reklamHtml).join('')} />
       <div class="reklam-cagri">
         <h2 id="reklam-baslik">Astrologsan kendi tanıtımını yap</h2>
-        <p>Çok yakında 1 dakikalık videonu, sosyal medya hesaplarını ve web siteni burada gösterebileceksin.</p>
-        <p><strong>Tek ücret 1.500 TL, komisyon yok.</strong></p>
-        <p class="soluk kucuk">Ayşe örnek bir profildir, bağlantıları bu yüzden kapalı.</p>
+        <p id="reklam-metin">Çok yakında 1 dakikalık videonu, sosyal medya hesaplarını ve web siteni burada gösterebileceksin.</p>
+        <p><strong id="reklam-ucret">Tek ücret 1.500 TL, komisyon yok.</strong></p>
+        <p id="reklam-ver" hidden><a class="dugme" href="/hesabim/#reklam">Videonu ekle</a></p>
+        {ORNEK_REKLAMLAR.length > 0 && <p class="soluk kucuk">Ayşe örnek bir profildir, bağlantıları bu yüzden kapalı.</p>}
       </div>
     </div>
   </section>
-)}
+<script>
+  import { reklamHtml, type ReklamVerisi } from '../data/reklam';
+  const bolum = document.querySelector<HTMLElement>('#reklamlar')!;
+  type Veri = { acik: boolean; fiyat: number; liste: ReklamVerisi[] };
+  const v: Veri | null = await fetch('/vitrin/reklamlar').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (v?.liste.length) {
+    bolum.querySelector('.reklamlar')!.insertAdjacentHTML('afterbegin', v.liste.map(reklamHtml).join(''));
+    bolum.hidden = false;
+  }
+  if (v?.acik) {
+    bolum.querySelector('#reklam-metin')!.textContent = '1 dakikalık videonu, sosyal medya hesaplarını ve web siteni burada göster. Astrolog profili onaylı olanlar ekleyebilir.';
+    bolum.querySelector('#reklam-ucret')!.textContent = `Tek ücret ${v.fiyat.toLocaleString('tr-TR')} TL, komisyon yok.`;
+    bolum.querySelector<HTMLElement>('#reklam-ver')!.hidden = bolum.hidden = false;
+  }
+</script>

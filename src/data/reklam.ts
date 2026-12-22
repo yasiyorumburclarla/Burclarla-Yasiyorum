@@ -19,7 +19,7 @@ export const reklamHtml = (r: ReklamVerisi) => {
   <video controls playsinline preload="none" poster="${k(r.foto)}" width="720" height="1280" aria-label="${k(r.ad)}, tanıtım videosu"><source src="${k(r.video)}" type="video/mp4"></video>
   <div class="reklam-bilgi">
     <div class="reklam-etiket"><span class="rozet">Reklam</span>${r.ornek ? '<span class="rozet altin">Örnek profil</span>' : ''}</div>
-    <h3>${k(r.ad)}</h3>
+    <h3>${r.ornek ? k(r.ad) : `<a href="/astrologlar/${encodeURIComponent(r.id)}/">${k(r.ad)}</a>`}</h3>
     <p>${k(r.alan)}</p>
     <ul>${baglar}</ul>
   </div>

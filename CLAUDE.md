@@ -59,5 +59,5 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - E-posta, şehir ve Instagram `src/site.config.ts` içinde; alt bilgi ve `/iletisim/` oradan okur. Alan adına ait e-posta alınınca yalnızca `eposta` değişir.
 
 ## Reklam bölümü (ana sayfa)
-- `src/components/Reklamlar.astro` + `src/data/reklam.ts` (`reklamHtml`). Videolar `public/videolar/`. Örnek reklamı kaldırmak için `ORNEK_REKLAMLAR` listesini boşalt.
+- `src/components/Reklamlar.astro` + `src/data/reklam.ts` (`reklamHtml`). Videolar `public/videolar/`. Örnek reklamı kaldırmak için `ORNEK_REKLAMLAR` listesini boşalt. Gerçek reklamlar tarayıcıda `GET /vitrin/reklamlar` ucundan eklenir.
 - Her kartta "Reklam" etiketi olur; gerçek olmayan kişiler ayrıca "Örnek profil" etiketi taşır ve bağlantıları kapalıdır.

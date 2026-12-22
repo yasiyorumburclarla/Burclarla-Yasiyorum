@@ -94,7 +94,7 @@ a.kart:hover { color: var(--yazi); border-color: var(--cerceve); box-shadow: var
 .reklam-duzen { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 36px clamp(32px, 6vw, 80px); }
 .reklamlar { display: grid; gap: 28px; }
 .reklam { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: center; gap: 24px 32px; }
-.reklam video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border: 5px solid #fff; border-radius: 26px; background: var(--lila); box-shadow: 0 10px 24px #40207a33; }
+.reklam video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border: 5px solid #fff; border-radius: 26px; background: var(--lila); box-shadow: 0 10px 24px #40207a33; }
 .reklam-etiket { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; } .krem .rozet.altin { background: #fff; }
 .reklam h3 { font-size: 1.7rem; margin-bottom: 6px; } .reklam p { margin: 0 0 20px; }
 .reklam ul { list-style: none; margin: 0; padding: 0; display: grid; justify-items: start; gap: 12px; }

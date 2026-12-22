@@ -1,4 +1,4 @@
-import { baglantilariTemizle, METIN_SURUMU, siteOku } from '../../../src/uye/ortak';
+import { BAGLANTILAR, type BaglantiTuru, baglantilariTemizle, METIN_SURUMU, siteOku } from '../../../src/uye/ortak';
 import { TUTMA_SURESI } from '../../../src/uye/randevu';
 import { hata, json } from '../../_lib/ortak';
 import { type Reklam, reklamTazele, YER_TUTAN } from '../../_lib/reklam';
@@ -30,6 +30,8 @@ export const onRequestPost: UyeIslev = async ({ request, env, data }) => {
   if (g.fiyat !== k.reklamFiyat) return hata('Ücret bu arada değişti. Sayfayı yenileyip tekrar bak.', 409);
   const site = siteOku(g.site);
   if (site === null) return hata('Web sitesi adresi geçersiz. WhatsApp ve Telegram bağlantısı eklenemez.');
+  const baglantilar = baglantilariTemizle(g.baglantilar);
+  for (const [t, [ad]] of Object.entries(BAGLANTILAR)) if (g.baglantilar?.[t] && !baglantilar[t as BaglantiTuru]) return hata(`${ad} bağlantısı geçersiz`);
   if (!(await env.DB.prepare(`SELECT 1 FROM belgeler WHERE id = ? AND uye_id = ? AND tur = 'reklam'`).bind(String(g.video), uye.id).first())) return hata('Önce videonu yükle');
   await env.DB.prepare(`UPDATE reklamlar SET durum = 'suresi_doldu', surum = surum + 1 WHERE uye_id = ? AND durum = 'odeme_bekliyor'`).bind(uye.id).run();
   const id = crypto.randomUUID();
@@ -37,7 +39,7 @@ export const onRequestPost: UyeIslev = async ({ request, env, data }) => {
   const r = await env.DB.prepare(`INSERT INTO reklamlar (id, uye_id, ad, video, site, baglantilar, durum, tutma, tutar, gun, beyan, olusturma)
     SELECT ?2, ?3, ?4, ?5, ?6, ?7, 'odeme_bekliyor', ?8, ?9, ?10, ?11, ?1
     WHERE (SELECT COUNT(*) FROM reklamlar WHERE ${YER_TUTAN}) < ?12 AND NOT EXISTS (SELECT 1 FROM reklamlar WHERE uye_id = ?3 AND ${YER_TUTAN})`)
-    .bind(t, id, uye.id, p.ad, String(g.video), site, JSON.stringify(baglantilariTemizle(g.baglantilar)), t + TUTMA_SURESI, k.reklamFiyat * 100, k.reklamGun, METIN_SURUMU, k.reklamEnCok).run();
+    .bind(t, id, uye.id, p.ad, String(g.video), site, JSON.stringify(baglantilar), t + TUTMA_SURESI, k.reklamFiyat * 100, k.reklamGun, METIN_SURUMU, k.reklamEnCok).run();
   if (!r.meta.changes) return hata('Şu an yer yok ya da zaten bir reklamın var.', 409);
   return json({ id }, 201);
 };

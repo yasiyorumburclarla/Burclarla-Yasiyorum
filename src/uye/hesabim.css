@@ -36,3 +36,4 @@ form .kart+.kart,form+.kart,.kart+form{margin-top:16px}
 .mesaj-satir.ben{align-self:flex-end}.mesaj-satir.ben p{background:var(--mor);border-color:var(--mor);color:#fff;border-radius:16px 4px 16px 16px}.mesaj-satir.ben time{text-align:right}
 #yaz{display:flex;gap:10px;align-items:flex-end;padding:14px;border-top:1px solid var(--cizgi)}#yaz textarea{min-height:46px;height:46px;resize:none}#yaz .btn{flex:none}
 .sayac-kutu{text-align:right}.sayac-kutu b{display:block;font:800 28px var(--baslik);font-variant-numeric:tabular-nums}.sayac-kutu.az b{color:var(--kirmizi)}
+.satir-bilgi>.rozet{flex:none;align-self:center}
