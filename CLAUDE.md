@@ -22,3 +22,8 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Panelin yazabildiği yollar `functions/_lib/ortak.ts` içindeki `IZINLI_YOLLAR` listesinde. Yeni bölüm eklerken oraya ve `admin.ts` içindeki `BOLUMLER`'e ekle.
 - Yerel test: `.dev.vars` dosyası (commit etme) + `npx astro build && npx wrangler pages dev dist`.
 - Panelin yapılacaklar listesi: `admin-veri/yapilacaklar.json`.
+
+## Instagram videoları (ana sayfa)
+- Bölüm: `src/components/Instagram.astro`. Sunucu: `functions/instagram/*` + `functions/_lib/instagram.ts` (herkese açık, `/api` girişinin dışında).
+- Son 10 video saatte bir Instagram API'den alınır. Ayar yoksa bölüm yalnızca takip çağrısı gösterir.
+- Cloudflare: Secret `INSTAGRAM_TOKEN` + KV bağlantısı `INSTAGRAM_KV`. Anahtar 60 günlüktür, ziyaret geldikçe haftada bir kendiliğinden yenilenir; yenisi KV'de durur.

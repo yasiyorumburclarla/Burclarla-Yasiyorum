@@ -70,9 +70,6 @@ a.kart:hover { transform: translateY(-3px); border-color: #e9c46a66; text-decora
 .yorum p { margin: 0; }
 .bilgi { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 24px; }
 .bilgi span { background: var(--kart); border: 1px solid var(--kart-cizgi); padding: 4px 12px; border-radius: 99px; font-size: .85rem; color: var(--soluk); }
-.insta { margin-top: 72px; text-align: center; padding: 44px 24px; border-radius: 24px;
-  background: linear-gradient(135deg, #833ab433, #fd1d1d22, #fcb04533); border: 1px solid var(--kart-cizgi); }
-.insta p { color: var(--soluk); max-width: 560px; margin: 0 auto 20px; }
 footer { border-top: 1px solid var(--kart-cizgi); padding: 30px 0; color: var(--soluk); font-size: .9rem; }
 footer .kap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .secici { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 28px; }
