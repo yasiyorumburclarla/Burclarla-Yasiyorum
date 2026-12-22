@@ -66,6 +66,16 @@ const SURUMLER: string[][] = [[
   `CREATE INDEX IF NOT EXISTS havale_uye ON havaleler (uye_id)`,
   `CREATE TABLE IF NOT EXISTS ibanlar (uye_id TEXT PRIMARY KEY, iban TEXT NOT NULL, ad TEXT NOT NULL, zaman INTEGER NOT NULL, onceki TEXT NOT NULL DEFAULT '')`,
 ]];
+// Yönetim panelinin tabloları. Ayrı numaralanır; böylece üyelik tarafıyla aynı anda geliştirilirken adımlar çakışmaz.
+const PANEL: string[][] = [[
+  // Yöneticinin astroloğa özel ayarları. komisyon boşsa genel oran geçerlidir.
+  `CREATE TABLE IF NOT EXISTS astrolog_ayar (uye_id TEXT PRIMARY KEY, one_cikan INTEGER NOT NULL DEFAULT 0, randevu INTEGER NOT NULL DEFAULT 1, komisyon INTEGER)`,
+  // Girişi kapatılan üyeler
+  `CREATE TABLE IF NOT EXISTS dondurulan (uye_id TEXT PRIMARY KEY, neden TEXT NOT NULL, zaman INTEGER NOT NULL)`,
+  // Sorun bildirimine karşı tarafın yanıtı
+  `CREATE TABLE IF NOT EXISTS sorun_yanit (randevu_id TEXT PRIMARY KEY, metin TEXT NOT NULL, zaman INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS randevu_sorun ON randevular (sorun_durum)`,
+]];
 
 let hazir: Promise<void> | null = null;
 export function semaHazirla(db: D1Database) {
@@ -73,14 +83,15 @@ export function semaHazirla(db: D1Database) {
   return hazir;
 }
 async function kur(db: D1Database) {
-  const surum = await db.prepare(`SELECT deger FROM ayarlar WHERE anahtar = 'sema'`).first<{ deger: string }>().catch((e) => {
+  const kayit = await db.prepare(`SELECT anahtar, deger FROM ayarlar WHERE anahtar IN ('sema', 'sema_panel')`).all<{ anahtar: string; deger: string }>().catch((e) => {
     if (/no such table/i.test(String(e))) return null;
     throw e;
   });
-  const su = Number(surum?.deger || 0);
-  if (su >= SURUMLER.length) return;
-  await db.batch([
-    ...SURUMLER.slice(su).flat().map((s) => db.prepare(s)),
-    db.prepare(`INSERT INTO ayarlar VALUES ('sema', ?1) ON CONFLICT (anahtar) DO UPDATE SET deger = ?1`).bind(String(SURUMLER.length)),
-  ]);
+  const isler: D1PreparedStatement[] = [];
+  for (const [anahtar, adimlar] of [['sema', SURUMLER], ['sema_panel', PANEL]] as const) {
+    const su = Number(kayit?.results.find((x) => x.anahtar === anahtar)?.deger || 0);
+    if (su >= adimlar.length) continue;
+    isler.push(...adimlar.slice(su).flat().map((s) => db.prepare(s)), db.prepare('INSERT INTO ayarlar VALUES (?1, ?2) ON CONFLICT (anahtar) DO UPDATE SET deger = ?2').bind(anahtar, String(adimlar.length)));
+  }
+  if (isler.length) await db.batch(isler);
 }

@@ -163,5 +163,8 @@ footer p { margin: 14px 0 0; } footer nav { display: flex; flex-direction: colum
 .taslak-uyari { background: var(--krem); border-color: var(--altin); } .doldur { background: var(--krem); color: var(--altin-yazi); }
 .tablo-kap { overflow-x: auto; } .tablo-kap table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: .95rem; } .tablo-kap :is(th, td) { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--cizgi); }
 .iletisim { margin: 24px 0 0; display: grid; gap: 20px; } .iletisim dt { color: var(--soluk); font-size: .95rem; } .iletisim dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+
+.duyuru { background: var(--altin); color: var(--yazi); text-align: center; padding: 10px 20px; font-weight: 700; } .duyuru a { color: inherit; }
+.sss summary { font-weight: 700; cursor: pointer; padding: 6px 0; } .sss details p { margin: 8px 0 0; white-space: pre-line; }
 .danisan-yorumu + .danisan-yorumu { margin-top: 14px; } .danisan-yorumu p { margin: 10px 0 0; white-space: pre-line; overflow-wrap: anywhere; } .yorum-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .yanit { margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--acik-lila); } .yanit p { margin-top: 4px; }

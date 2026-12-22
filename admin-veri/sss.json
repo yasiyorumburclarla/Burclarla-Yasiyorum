@@ -1,0 +1,60 @@
+{
+  "liste": [
+    {
+      "id": "gorusme-nerede",
+      "soru": "Görüşme nerede yapılıyor?",
+      "bolum": "Görüşmeler",
+      "yanit": "Görüşmeler sitenin içinde, yalnızca sana ve astroloğuna açılan özel bir odada yapılır. Program indirmen gerekmez. Randevu saatine 10 dakika kala panelindeki “Görüşmeye katıl” düğmesi açılır.",
+      "yayinda": false
+    },
+    {
+      "id": "kayit",
+      "soru": "Görüşmeler kaydediliyor mu?",
+      "bolum": "Görüşmeler",
+      "yanit": "Hayır. Görüntülü görüşmeler kaydedilmez. Yazışmalar da sorun bildirme süresi dolunca kalıcı olarak silinir.",
+      "yayinda": false
+    },
+    {
+      "id": "sure-fiyat",
+      "soru": "Görüşme ne kadar sürüyor, fiyatı kim belirliyor?",
+      "bolum": "Görüşmeler",
+      "yanit": "Görüşmeler 30 veya 45 dakika sürer. Fiyatı her astrolog kendisi belirler, randevu almadan önce açıkça görürsün.",
+      "yayinda": false
+    },
+    {
+      "id": "dogum-bilgisi",
+      "soru": "Doğum bilgilerimi kim görüyor?",
+      "bolum": "Görüşmeler",
+      "yanit": "Yalnızca randevu aldığın astrolog, görüşmeye hazırlanmak için görür.",
+      "yayinda": false
+    },
+    {
+      "id": "iptal",
+      "soru": "Randevumu iptal edersem ne olur?",
+      "bolum": "İptal ve iade",
+      "yanit": "Görüşmeye 24 saat veya daha fazla varsa ücretin tamamı iade edilir. 24 saatten az kaldıysa yarısı iade edilir. Görüşmeye katılmazsan iade yapılmaz.",
+      "yayinda": false
+    },
+    {
+      "id": "astrolog-gelmezse",
+      "soru": "Astrolog gelmezse ne olur?",
+      "bolum": "İptal ve iade",
+      "yanit": "Randevu sayfandan sorunu bildirirsin. Ücretin tamamı iade edilir ya da istersen sana yeni bir saat verilir.",
+      "yayinda": false
+    },
+    {
+      "id": "yorum",
+      "soru": "Kimler yorum yazabilir?",
+      "bolum": "Puan ve yorum",
+      "yanit": "Yalnızca görüşmesini tamamlayan danışanlar, her görüşme için bir kez puan ve yorum bırakabilir.",
+      "yayinda": false
+    },
+    {
+      "id": "katilim",
+      "soru": "Astrolog olarak nasıl katılırım?",
+      "bolum": "Astrologlar",
+      "yanit": "Üye olup başvuru formunu doldurur, belgelerini yüklersin. Başvurunu inceleyip sonucu sana bildiririz. Üyelik ücretsizdir.",
+      "yayinda": false
+    }
+  ]
+}

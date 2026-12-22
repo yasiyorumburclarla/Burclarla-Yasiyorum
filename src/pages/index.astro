@@ -9,6 +9,7 @@ import Yildizlar from '../components/Yildizlar.astro';
 import { astrologlar } from '../data/astrologlar';
 import { BURCLAR, aralikYaz, tarihYaz } from '../data/burclar';
 import { haftalar, yazilar } from '../data/icerik';
+import { ANA_SAYFA } from '../site.config';
 const [buHafta] = await haftalar();
 const sonYazilar = (await yazilar()).slice(0, 2);
 const guvence = [
@@ -28,8 +29,8 @@ const adimlar = [
   <section class="bant lila acilis">
     <div class="kap">
       <div class="acilis-yazi">
-        <h1>Güvendiğin astrologla birebir görüş</h1>
-        <p>Belgesi incelenmiş astrologlar, baştan belli fiyatlar ve sitenin içinde sana özel bir görüşme odası. Çok yakında.</p>
+        <h1>{ANA_SAYFA.baslik}</h1>
+        <p>{ANA_SAYFA.aciklama}</p>
         <div class="dugmeler">
           <a class="dugme" href="#astrologlar">Astrologları gör</a>
           <a class="dugme ikincil" href={buHafta ? `/haftalik/${buHafta.id}/` : '/haftalik/'}>Haftalık yorumunu oku</a>
