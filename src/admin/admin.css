@@ -82,3 +82,12 @@ textarea{min-height:80px;resize:vertical}
 .astro-izgara .kart{padding:0;overflow:hidden}.astro-izgara img{display:block;width:100%;aspect-ratio:1.15;object-fit:cover;object-position:50% 25%}
 .astro-izgara .gizli img{opacity:.4}
 .astro-izgara .ic{padding:16px;display:grid;gap:10px;justify-items:start}.astro-izgara h2{margin:0}
+.sayac{margin-left:auto;font-size:14px;font-weight:700;background:var(--altin);color:var(--yazi);padding:1px 9px;border-radius:8px}
+.basvuru-izgara{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:16px;align-items:start}.basvuru-izgara>div{display:grid;gap:16px}
+.bilgi-liste{margin:0;display:grid;gap:12px}.bilgi-liste dt{color:var(--soluk);font-size:14px}.bilgi-liste dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.basvuru-foto{width:130px;height:160px;object-fit:cover;border-radius:65px 65px 14px 14px;background:var(--side)}
+.basvuru-video{width:160px;aspect-ratio:9/16;border-radius:14px;background:var(--side);object-fit:cover;margin-left:16px}
+.onay{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:15px;margin:10px 0}.onay input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--mor)}
+.basvuru-izgara .btn{justify-content:center}.islemler{display:grid;gap:8px;margin-top:14px}
+.tablo-kap{overflow-x:auto}
+@media(max-width:900px){.basvuru-izgara{grid-template-columns:1fr}}

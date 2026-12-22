@@ -8,7 +8,6 @@ import Yildizlar from '../components/Yildizlar.astro';
 import { astrologlar } from '../data/astrologlar';
 import { BURCLAR, aralikYaz, tarihYaz } from '../data/burclar';
 import { haftalar, yazilar } from '../data/icerik';
-import { SITE } from '../site.config';
 const [buHafta] = await haftalar();
 const sonYazilar = (await yazilar()).slice(0, 2);
 const guvence = [
@@ -31,7 +30,7 @@ const adimlar = [
         <h1>Güvendiğin astrologla birebir görüş</h1>
         <p>Belgesi incelenmiş astrologlar, baştan belli fiyatlar ve sitenin içinde sana özel bir görüşme odası. Çok yakında.</p>
         <div class="dugmeler">
-          {astrologlar.length > 0 && <a class="dugme" href="#astrologlar">Astrologları gör</a>}
+          <a class="dugme" href="#astrologlar">Astrologları gör</a>
           <a class="dugme ikincil" href={buHafta ? `/haftalik/${buHafta.id}/` : '/haftalik/'}>Haftalık yorumunu oku</a>
         </div>
       </div>
@@ -46,14 +45,12 @@ const adimlar = [
     <div class="kap">{guvence.map(([i, b, m]) => <div><span class="ikon-daire"><Ikon ad={i} /></span><div><h3>{b}</h3><p>{m}</p></div></div>)}</div>
   </section>
 
-  {astrologlar.length > 0 && (
-    <section class="bant acik-lila" id="astrologlar">
-      <div class="kap">
-        <div class="bolum-ust"><div><h2>Astrologlar</h2><p>Uzmanlık alanına göre seç, profilini incele.</p></div></div>
-        <Vitrin />
-      </div>
-    </section>
-  )}
+  <section class="bant acik-lila" id="astrologlar">
+    <div class="kap">
+      <div class="bolum-ust"><div><h2>Astrologlar</h2><p>Uzmanlık alanına göre seç, profilini incele.</p></div></div>
+      <Vitrin />
+    </div>
+  </section>
 
   <section class="bant">
     <div class="kap">
@@ -99,8 +96,8 @@ const adimlar = [
 
   <section class="bant altin-bant">
     <div class="kap cagri">
-      <div><h2>Astrolog musun?</h2><p>Başvurular yakında açılıyor. Açıldığında ilk duyuruyu Instagram’da yapacağız.</p></div>
-      <a class="dugme" href={SITE.instagram} target="_blank" rel="noopener">Instagram’da takip et</a>
+      <div><h2>Astrolog musun?</h2><p>Belgelerini yükle, profilini hazırla. Başvurunu inceleyip sana döneriz.</p></div>
+      <a class="dugme" href="/astrolog-basvurusu/">Nasıl başvurulur?</a>
     </div>
   </section>
 </Ana>

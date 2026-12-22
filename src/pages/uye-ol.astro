@@ -1,0 +1,52 @@
+---
+import Form from '../layouts/Form.astro';
+import { SIFRE_EN_AZ } from '../uye/ortak';
+---
+<Form baslik="Üye ol">
+  <div id="kapali" hidden>
+    <p>Üyelik yakında açılıyor. O zamana kadar haftalık yorumunu okuyabilirsin.</p>
+    <a class="dugme" href="/haftalik/">Haftalık yorumlar</a>
+  </div>
+  <form id="form" method="post">
+    <fieldset class="secim"><legend>Nasıl katılıyorsun?</legend>
+      <label><input type="radio" name="rol" value="danisan" checked /><span>Danışan</span></label>
+      <label><input type="radio" name="rol" value="astrolog" /><span>Astrolog</span></label>
+    </fieldset>
+    <label for="ad">Adın</label><input id="ad" name="ad" autocomplete="given-name" maxlength="60" required />
+    <label for="email">E-posta</label><input id="email" name="email" type="email" autocomplete="username" required />
+    <label for="sifre">Şifre</label><input id="sifre" name="sifre" type="password" autocomplete="new-password" minlength={SIFRE_EN_AZ} aria-describedby="sifre-not" required />
+    <p class="kucuk soluk" id="sifre-not">En az {SIFRE_EN_AZ} karakter. Başka yerde kullanmadığın bir şifre seç.</p>
+    <fieldset id="dogum"><legend>Doğum bilgilerin</legend>
+      <p class="kucuk soluk">Astroloğun görüşmeye hazırlanabilmesi için gerekli.</p>
+      <label for="dt">Doğum tarihi</label><input id="dt" name="dogumTarihi" type="date" min="1900-01-01" autocomplete="bday" required />
+      <label for="ds">Doğum saati</label><input id="ds" name="dogumSaati" type="time" required />
+      <label class="kutu"><input type="checkbox" name="saatBilinmiyor" id="saat-yok" /><span>Doğum saatimi bilmiyorum.</span></label>
+      <label for="dy">Doğum yeri</label><input id="dy" name="dogumYeri" maxlength="80" placeholder="İl ve ilçe" required />
+    </fieldset>
+    <label class="kutu"><input type="checkbox" name="yetiskin" required /><span>18 yaşından büyüğüm.</span></label>
+    <label class="kutu"><input type="checkbox" name="kosullar" required /><span><a href="/uyelik-kosullari/" target="_blank">Üyelik koşullarını</a> kabul ediyorum.</span></label>
+    <label class="kutu"><input type="checkbox" name="aydinlatma" required /><span><a href="/kvkk/" target="_blank">Kişisel veri aydınlatma metnini</a> okudum ve anladım.</span></label>
+    <button class="dugme">Hesabımı aç</button>
+    <p class="form-hata" role="alert"></p>
+  </form>
+  <p class="form-alt">Hesabın var mı? <a href="/giris/" id="diger">Giriş yap</a></p>
+</Form>
+<script>
+  import { anahtarTuret, api, donus, formBagla } from '../uye/istemci';
+  const form = document.querySelector<HTMLFormElement>('#form')!;
+  document.querySelector<HTMLAnchorElement>('#diger')!.href += location.search;
+  api('durum').then((d) => {
+    if (d.uye) location.replace(donus());
+    else if (!d.uyelikAcik) { form.hidden = true; document.querySelector<HTMLElement>('#kapali')!.hidden = false; }
+  }).catch(() => {});
+  const dogum = form.querySelector<HTMLFieldSetElement>('#dogum')!, saat = form.querySelector<HTMLInputElement>('#ds')!, saatYok = form.querySelector<HTMLInputElement>('#saat-yok')!;
+  // Devre dışı alanlar gönderilmez ve zorunlu sayılmaz.
+  const guncelle = () => { dogum.hidden = dogum.disabled = form.querySelector<HTMLInputElement>('[name=rol]:checked')!.value === 'astrolog'; saat.disabled = saatYok.checked; };
+  if (donus().endsWith('#basvuru')) form.querySelector<HTMLInputElement>('[value=astrolog]')!.checked = true;
+  form.addEventListener('change', guncelle); guncelle();
+  formBagla(form, async (v) => {
+    const email = String(v.get('email'));
+    await api('kayit', 'POST', { ...Object.fromEntries(v), sifre: undefined, saatBilinmiyor: v.has('saatBilinmiyor'), email, anahtar: await anahtarTuret(email, String(v.get('sifre'))), yetiskin: v.has('yetiskin'), kosullar: v.has('kosullar'), aydinlatma: v.has('aydinlatma') });
+    location.assign(v.get('rol') === 'astrolog' ? '/hesabim/#basvuru' : donus());
+  });
+</script>

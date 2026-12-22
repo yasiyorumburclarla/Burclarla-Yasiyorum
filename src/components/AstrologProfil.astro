@@ -1,0 +1,46 @@
+---
+// data-p alanları, onaylı astrologlarda functions/astrologlar/[id].ts tarafından doldurulur.
+import Ikon from './Ikon.astro';
+import type { Astrolog } from '../data/astrologlar';
+import { enDusuk, hizmetSatiri, tl } from '../data/hizmetler';
+const { a, foto } = Astro.props as { a: Astrolog; foto: string };
+const sorular = [
+  ['Görüşme nerede yapılacak?', 'Sitenin içindeki özel odada. Program kurman gerekmeyecek, görüşme kaydedilmeyecek.'],
+  ['Bağlantı kopar, görüşme yarım kalırsa?', 'Önce süre tamamlanacak ya da yeni saat verilecek. Olmazsa kalan süre iade edilecek.'],
+  ['Doğum saatimi bilmiyorum, olur mu?', 'Olur. Üye olurken belirtirsin, astrolog buna göre hazırlanır.'],
+];
+---
+<section class="bant lila">
+    <div class="kap profil-ust">
+      <img class="kemer" data-p="foto" src={foto} alt={a.ad} width="620" height="731" />
+      <div class="profil-ad">
+        {a.ornek && <span class="rozet altin">Örnek profil</span>}
+        <h1 data-p="ad">{a.ad}</h1>
+        <p data-p="alan">{a.alan}</p>
+        <div class="etiketler" data-p="etiketler">{a.etiketler.map((e) => <span class="rozet beyaz">{e}</span>)}</div>
+        <div class="satir-ikon altin-ikon"><Ikon ad="yildiz" boy={22} /> Henüz değerlendirme yok</div>
+        <a class="dugme" href="#hizmetler">Hizmetleri gör</a>
+      </div>
+      <dl class="profil-kutu">
+        <div><Ikon ad="takvim" /><div><dt>Randevular</dt><dd>Yakında açılıyor</dd></div></div>
+        <div><Ikon ad="cuzdan" /><div><dt>Başlangıç fiyatı</dt><dd data-p="fiyat">{tl(enDusuk(a.hizmetler))}{a.ornek && ' (örnek)'}</dd></div></div>
+        {!a.ornek && <div><Ikon ad="yildiz" /><div><dt>Deneyim</dt><dd data-p="deneyim"></dd></div></div>}
+        <div><Ikon ad="kamera" /><div><dt>Görüşme</dt><dd>Sitenin içinde, özel odada</dd></div></div>
+      </dl>
+    </div>
+  </section>
+  <div class="kap profil-govde">
+    <div class="profil-sol">
+      <section><h2>Hakkında</h2>
+        <div class="hakkinda" data-p="hakkinda"><p>Bu alanda astrolog kendini, eğitimini ve çalışma yaklaşımını anlatır. {a.ad} örnek bir profildir; gerçek astrologlar bu metni kendileri yazacak.</p></div>{!a.ornek && <div class="dugmeler" data-p="baglantilar"></div>}</section>
+      {!a.ornek && <section data-p="video"></section>}
+      <section><h2>Danışan değerlendirmeleri</h2>
+        <div class="kart lila-kart"><h3>İlk değerlendirme henüz gelmedi</h3><p class="soluk">Yalnızca görüşmesi tamamlanan danışan puan ve yorum bırakabilecek. Astrolog yorumu silemeyecek, ama yanıt yazabilecek.</p></div></section>
+      <section><h2>Bilmen gerekenler</h2>{sorular.map(([s, c]) => <details><summary>{s}</summary><p>{c}</p></details>)}</section>
+    </div>
+    <section class="kart hizmet-kutu" id="hizmetler">
+      <h2>Hizmetler</h2>
+      <ul data-p="hizmetler" set:html={a.hizmetler.map((h) => hizmetSatiri(h)).join('')} />
+      <button class="dugme" type="button" disabled>{a.ornek ? 'Örnek profil, satın alınamaz' : 'Randevular yakında'}</button>
+    </section>
+  </div>

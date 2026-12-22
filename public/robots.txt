@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /hesabim
 Sitemap: https://burclarlayasiyorum.com/sitemap-index.xml

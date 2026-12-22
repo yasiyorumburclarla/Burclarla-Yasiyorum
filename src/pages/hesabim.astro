@@ -1,0 +1,41 @@
+---
+// Üye paneli (danışan ve astrolog). Görünüm yönetim paneliyle ortaktır. Sunucu: functions/uye
+import '../admin/admin.css';
+import '../uye/hesabim.css';
+import Ikon from '../components/Ikon.astro';
+---
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Hesabım | Burçlarla Yaşıyorum</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="bekle" class="yukleme">Yükleniyor…</div>
+    <div id="panel" hidden>
+      <div class="mobil-ust"><a class="logo" href="/" style="padding:0"><img src="/favicon.svg" width="34" height="34" alt="">Burçlarla Yaşıyorum</a><button id="menu-ac" aria-expanded="false" aria-controls="yan">Menü</button></div>
+      <div class="app">
+        <aside id="yan">
+          <a class="logo" href="/"><img src="/favicon.svg" width="34" height="34" alt="">Burçlarla Yaşıyorum</a>
+          <nav class="nav" aria-label="Hesap">
+            <a href="#genel" data-b="genel"><Ikon ad="ev" boy={20} />Genel bakış</a>
+            <a href="#dogum" data-b="dogum"><Ikon ad="kisi" boy={20} />Bilgilerim</a>
+            <a href="#basvuru" data-b="basvuru"><Ikon ad="belge" boy={20} /><span id="basvuru-ad">Astrolog başvurusu</span></a>
+            <a href="#guvenlik" data-b="guvenlik"><Ikon ad="kilit" boy={20} />Güvenlik ve gizlilik</a>
+            <a href="/astrologlar/"><Ikon ad="yildiz" boy={20} />Astrologlar</a>
+          </nav>
+          <div class="alt"><span id="kullanici"></span><button id="cikis">Çıkış yap</button></div>
+        </aside>
+        <main id="icerik"></main>
+      </div>
+    </div>
+    <div id="bildirim" hidden role="status"></div>
+    <script>import '../uye/hesabim.ts';</script>
+  </body>
+</html>

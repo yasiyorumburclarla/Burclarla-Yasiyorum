@@ -1,0 +1,40 @@
+---
+import Ana from '../layouts/Ana.astro';
+import Ikon from '../components/Ikon.astro';
+const adimlar = [
+  ['Üye ol', 'E-posta adresinle ücretsiz bir hesap aç.'],
+  ['Başvurunu hazırla', 'Yarıda bırakabilirsin, taslağın hesabında durur.'],
+  ['İnceleyelim', 'Belgelerine bakar, tanışmak için seni ararız.'],
+  ['Vitrine çık', 'Onaylanınca profilin sitede yayınlanır.'],
+];
+const gerekenler = [
+  ['belge', 'Eğitim belgen', 'Astroloji eğitimine ait en az bir sertifika ya da diploma. PDF veya fotoğraf olabilir.'],
+  ['resim', 'Profil fotoğrafın', 'Yüzünün net göründüğü, yalnız senin olduğun bir fotoğraf.'],
+  ['yazi', 'Kendini anlatan bir yazı', 'Nasıl çalıştığını ve hangi konularda iyi olduğunu anlat.'],
+  ['kamera', 'Tanıtım videosu (isteğe bağlı)', 'En fazla 1 dakikalık dikey bir video. Paylaştıysan Instagram, YouTube veya TikTok bağlantısını da ekleyebilirsin.'],
+] as const;
+---
+<Ana baslik="Astrolog başvurusu" aciklama="Burçlarla Yaşıyorum’da danışmanlık vermek için nasıl başvurulur?" genis>
+  <section class="bant lila"><div class="kap">
+    <h1>Astrolog olarak katıl</h1>
+    <p class="giris-yazi basvuru-giris">Üyelik ücretsiz. Profilini hazırla, fiyatını kendin belirle, belgelerini yükle. Onaylanan astrologlar vitrinde yer alır.</p>
+    <div id="basvur" class="dugmeler"><a class="dugme" href="/uye-ol/?donus=/hesabim/%23basvuru">Başvuruya başla</a></div>
+    <p id="kapali" hidden><strong>Başvurular yakında açılıyor.</strong> Belgelerini şimdiden hazırlayabilirsin.</p>
+  </div></section>
+  <section class="bant"><div class="kap">
+    <h2>Nasıl ilerliyor?</h2>
+    <ol class="adimlar">{adimlar.map(([b, m]) => <li><h3>{b}</h3><p>{m}</p></li>)}</ol>
+  </div></section>
+  <section class="bant krem"><div class="kap">
+    <h2>Yanında bulunsun</h2>
+    <div class="izgara genis dortlu">{gerekenler.map(([i, b, m]) => <div class="kart"><Ikon ad={i} boy={30} /><h3>{b}</h3><p class="soluk">{m}</p></div>)}</div>
+    <p class="soluk">Kimlik fotokopisi istemiyoruz. Belgelerini yalnızca site yönetimi görür, sitede yayınlanmaz.</p>
+  </div></section>
+</Ana>
+<script>
+  import { api } from '../uye/istemci';
+  api('durum').then((d) => {
+    if (d.uye) document.querySelector<HTMLAnchorElement>('#basvur a')!.href = '/hesabim/#basvuru';
+    if (!d.basvuruAcik) { document.querySelector<HTMLElement>('#basvur')!.hidden = true; document.querySelector<HTMLElement>('#kapali')!.hidden = false; }
+  }).catch(() => {});
+</script>

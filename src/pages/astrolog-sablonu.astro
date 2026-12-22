@@ -1,0 +1,8 @@
+---
+// Onaylı astrolog sayfasının boş şablonu. İçini functions/astrologlar/[id].ts doldurur; doğrudan ziyaret için değildir.
+import Ana from '../layouts/Ana.astro';
+import AstrologProfil from '../components/AstrologProfil.astro';
+import type { Astrolog } from '../data/astrologlar';
+const a: Astrolog = { id: '', ad: 'Astrolog', alan: '', kategori: '', etiketler: [], ornek: false, goster: true, hizmetler: [{ tur: 'goruntulu', sure: 30, fiyat: 0 }] };
+---
+<Ana baslik="Astrolog" genis noindex><AstrologProfil a={a} foto="/favicon.svg" /></Ana>

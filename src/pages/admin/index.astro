@@ -36,7 +36,7 @@ import Ikon from '../../components/Ikon.astro';
             <a href="#ozet" data-b="ozet"><Ikon ad="ev" boy={20} />Genel bakış</a>
             <div class="grup">Pazaryeri</div>
             <a href="#astrologlar" data-b="astrologlar"><Ikon ad="kisi" boy={20} />Astrologlar</a>
-            <a class="pasif"><Ikon ad="belge" boy={20} />Başvurular <span class="yakinda">yakında</span></a>
+            <a href="#basvurular" data-b="basvurular"><Ikon ad="belge" boy={20} />Başvurular <span class="sayac" id="basvuru-sayac" hidden></span></a>
             <a class="pasif"><Ikon ad="takvim" boy={20} />Randevular <span class="yakinda">yakında</span></a>
             <a class="pasif"><Ikon ad="cuzdan" boy={20} />Ödemeler <span class="yakinda">yakında</span></a>
             <div class="grup">İçerik</div>
@@ -47,6 +47,7 @@ import Ikon from '../../components/Ikon.astro';
             <a class="pasif"><Ikon ad="kamera" boy={20} />Video planı <span class="yakinda">yakında</span></a>
             <a class="pasif"><Ikon ad="grafik" boy={20} />Instagram <span class="yakinda">yakında</span></a>
             <div class="grup">Site</div>
+            <a href="#ayarlar" data-b="ayarlar"><Ikon ad="ayar" boy={20} />Kurallar ve ayarlar</a>
             <a href="https://burclarla-yasiyorum.pages.dev" target="_blank" rel="noopener"><Ikon ad="ev" boy={20} />Siteyi aç ↗</a>
           </nav>
           <div class="alt"><span id="kullanici"></span><button id="cikis">Çıkış yap</button></div>

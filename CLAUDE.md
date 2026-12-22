@@ -30,4 +30,13 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 
 ## Görünüm ve astrolog vitrini
 - Tema: açık lila, mor ve altın; koyu/siyah zemin yok. Renkler `src/styles/global.css` ve `src/admin/admin.css` başındaki değişkenlerde. Yazı tipi: Red Hat Display (başlık) + Red Hat Text. İkon ve burç sembolleri: `src/data/ikonlar.ts` (`<Ikon ad="..." />`, `<Ikon burc="koc" />`); emoji kullanma.
-- Astrologlar: `admin-veri/astrologlar.json`, görsel `public/images/astrologlar/<id>.jpg`. `goster: false` profili siteden kaldırır (panelde Astrologlar bölümü). `ornek: true` profiller etiketlidir, satın alınamaz; bunlara puan veya yorum yazma.
+- Örnek astrologlar: `admin-veri/astrologlar.json`, görsel `public/images/astrologlar/<id>.jpg`. `goster: false` profili siteden kaldırır (panelde Astrologlar bölümü). `ornek: true` profiller etiketlidir, satın alınamaz; bunlara puan veya yorum yazma.
+
+## Üyelik ve astrolog başvurusu
+- Kişisel veri ve belgeler ASLA repoya yazılmaz. Veri Cloudflare D1'de (`DB`), dosyalar özel KV'de (`BELGELER`). İkisi de ücretsiz planda.
+- Üye sunucusu `functions/uye/*`, herkese açık vitrin `functions/vitrin/*` ve `functions/astrologlar/[id].ts`, yönetici uçları `functions/api/{basvurular,basvuru,belge,ayarlar}`. Tablolar `functions/_lib/sema.ts` içinde, ilk istekte kendiliğinden kurulur; yayınlanmış adımı değiştirme, sona yeni adım ekle.
+- Ortak kurallar ve doğrulama: `src/uye/ortak.ts`. Üye paneli: `src/pages/hesabim.astro` + `src/uye/hesabim.ts`.
+- Şifre tarayıcıda türetilir (PBKDF2, 600.000 tur); sunucuya düz şifre gelmez. Türetmeyi değiştirmek var olan şifreleri bozar.
+- Üyelik ve başvurular panelden açılır (Kurallar ve ayarlar), varsayılan kapalıdır. Hizmet türü, süre, fiyat aralığı ve komisyon da oradadır.
+- İsteğe bağlı Secret: `RESEND_API_KEY` (doğrulama, şifre yenileme ve sonuç e-postaları). Metinler (`/kvkk`, `/uyelik-kosullari`) değişince `METIN_SURUMU`'nu güncelle.
+- Yerel test: `npx wrangler pages dev dist --d1 DB --kv BELGELER --kv INSTAGRAM_KV`.

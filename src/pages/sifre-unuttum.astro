@@ -1,0 +1,17 @@
+---
+import Form from '../layouts/Form.astro';
+---
+<Form baslik="Şifreni yenile" giris="E-posta adresini yaz, sana yeni şifre belirleyebileceğin bir bağlantı gönderelim.">
+  <form id="form" method="post">
+    <label for="email">E-posta</label><input id="email" name="email" type="email" autocomplete="username" required />
+    <button class="dugme">Bağlantı gönder</button>
+    <p class="form-hata" role="alert"></p>
+  </form>
+  <p id="tamam" role="status" hidden>Bu adresle bir hesap varsa bağlantı yola çıktı. Gelen kutunu ve gereksiz klasörünü kontrol et.</p>
+  <p class="form-alt"><a href="/giris/">Girişe dön</a></p>
+</Form>
+<script>
+  import { api, formBagla } from '../uye/istemci';
+  const form = document.querySelector<HTMLFormElement>('#form')!;
+  formBagla(form, async (v) => { await api('sifre-unuttum', 'POST', { email: v.get('email') }); form.hidden = true; document.querySelector<HTMLElement>('#tamam')!.hidden = false; });
+</script>
