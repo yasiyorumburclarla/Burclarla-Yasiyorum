@@ -12,10 +12,21 @@ export async function aktarmaAl(env: UyeEnv, sure: number): Promise<unknown[]> {
     method: 'POST', headers: { authorization: `Bearer ${env.TURN_API_TOKEN!.trim()}`, 'content-type': 'application/json' },
     body: JSON.stringify({ ttl: Math.max(300, sure) }), signal: AbortSignal.timeout(5000),
   });
-  if (!r.ok) throw new Error(`durum ${r.status}`);
+  if (!r.ok) throw new Error(`Cloudflare yanıtı: ${r.status}`);
   const { iceServers } = await r.json<{ iceServers: unknown[] }>();
   if (!Array.isArray(iceServers) || !iceServers.length) throw new Error('boş yanıt');
   return iceServers;
+}
+
+// Reddedilen anahtarda sorunun hangi kayıtta olduğunu söyler. Değerlerin kendisi yazılmaz, yalnızca biçimine bakılır.
+export function anahtarSorunu(env: UyeEnv) {
+  const KIMLIK = /^[0-9a-f]{32}$/i, GIZLI = /^(k1[\w-]{60,}|[0-9a-f]{64})$/i; // Gizli anahtarın yeni biçimi "k1" ile başlar.
+  const id = env.TURN_KEY_ID!.trim(), gizli = env.TURN_API_TOKEN!.trim();
+  if (GIZLI.test(id) && KIMLIK.test(gizli)) return 'İki değer yer değiştirmiş.';
+  if (id === gizli) return 'İki kayda da aynı değer yazılmış.';
+  const yanlis = [!KIMLIK.test(id) && 'TURN_KEY_ID', !GIZLI.test(gizli) && 'TURN_API_TOKEN'].filter(Boolean);
+  if (yanlis.length) return `${yanlis.join(' ve ')} değeri eksik ya da yanlış yapıştırılmış görünüyor.`;
+  return 'Biçimleri doğru, ama iki değer aynı anahtara ait olmayabilir ya da anahtar silinmiş olabilir.';
 }
 
 // Doğrudan bağlanamayanlar aktarma sunucusunu kullanır. Anahtar yoksa ya da yanıt gelmezse yalnızca doğrudan bağlantı denenir.
