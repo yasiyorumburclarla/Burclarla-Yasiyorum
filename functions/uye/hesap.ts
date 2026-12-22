@@ -44,6 +44,7 @@ export const onRequestDelete: UyeIslev = async ({ request, env, data }) => {
   await Promise.all((await belgeleriAl(env, id)).map((b) => env.BELGELER.delete(b.id)));
   await env.DB.batch([
     ...['belgeler', 'profiller', 'basvurular', 'takvimler', 'oturumlar', 'jetonlar', 'ibanlar'].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE uye_id = ?`).bind(id)),
+    env.DB.prepare(`DELETE FROM sinyaller WHERE randevu_id IN (SELECT id FROM randevular WHERE danisan_id = ?1 OR astrolog_id = ?1)`).bind(id),
     env.DB.prepare(`DELETE FROM mesajlar WHERE randevu_id IN (SELECT id FROM randevular WHERE danisan_id = ?1 OR astrolog_id = ?1)`).bind(id),
     env.DB.prepare('DELETE FROM yorumlar WHERE danisan_id = ?1 OR astrolog_id = ?1').bind(id),
     env.DB.prepare(`UPDATE reklamlar SET durum = CASE WHEN durum IN ('odeme_bekliyor', 'incelemede', 'yayinda') THEN 'kaldirildi' ELSE durum END, uye_id = 'silindi', ad = 'Silinmiş astrolog', site = '', baglantilar = '{}', surum = surum + 1 WHERE uye_id = ?`).bind(id),

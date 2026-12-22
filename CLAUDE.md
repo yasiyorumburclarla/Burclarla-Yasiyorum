@@ -51,7 +51,8 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Astrolog payı: görüşme bitip sorun bildirme süresi dolunca hazır olur. Astroloğun IBAN'ı `ibanlar` tablosunda, yalnızca kendisi (`functions/uye/kazanc.ts`, `src/uye/odemelerim.ts`) ve yönetici görür. Site para göndermez, yalnızca "gönderildi" kaydı tutar.
 - Danışanın doğum bilgisi ve notu yönetici uçlarından dönmez, yalnızca randevunun astroloğuna gider.
 - Randevu alma varsayılan kapalıdır (Kurallar ve ayarlar).
-- Görüşme odası: `src/uye/oda.ts` + `functions/uye/oda/[id].ts`. Randevudan 10 dakika önce açılır, süre dolunca kapanır. Yazışma 3 saniyede bir yoklanır, sorun bildirme süresi dolunca silinir, yöneticiye hiçbir uçtan dönmez. Görüntülü altyapı henüz seçilmedi.
+- Görüşme odası: `src/uye/oda.ts` + `functions/uye/oda/[id].ts`. Randevudan 10 dakika önce açılır, süre dolunca kapanır. Yazışma 3 saniyede bir yoklanır, sorun bildirme süresi dolunca silinir, yöneticiye hiçbir uçtan dönmez.
+- Görüntülü görüşme: `src/uye/goruntu.ts`, `functions/uye/oda/sinyal/[id].ts`, `functions/_lib/goruntu.ts`. İki tarayıcı arasında doğrudan WebRTC; teklifi astrolog yapar, bağlantı notları `sinyaller` tablosu ve oda yoklamasıyla taşınır, görüşme bitince silinir. Kayıt yok. İsteğe bağlı Cloudflare TURN (zor ağlar için, ödeme kartı ister): Secret `TURN_KEY_ID` + `TURN_API_TOKEN`; yoksa yalnızca ücretsiz STUN kullanılır.
 
 ## Değerlendirmeler
 - Tablo `yorumlar`, ortak SQL `functions/_lib/yorum.ts`. Tamamlanan randevunun danışanı 14 gün içinde bir kez 1–5 yıldız + yorum yazar; astrolog bir kez yanıtlar, silemez. Yönetici yalnızca gerekçeyle gizler (`functions/api/yorumlar.ts`).

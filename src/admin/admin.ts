@@ -705,7 +705,7 @@ async function yorumListe() {
 
 // ---------- kurallar ve ayarlar ----------
 async function ayarlarSayfasi() {
-  const v = await api<{ bagli: boolean; eposta: boolean; uyelikAcik: boolean; basvuruAcik: boolean; randevuAcik: boolean; reklamAcik: boolean; kurallar: Kurallar; havale: HavaleAyari }>('/api/ayarlar');
+  const v = await api<{ bagli: boolean; eposta: boolean; aktarma: boolean; uyelikAcik: boolean; basvuruAcik: boolean; randevuAcik: boolean; reklamAcik: boolean; kurallar: Kurallar; havale: HavaleAyari }>('/api/ayarlar');
   if (!v.bagli) { ana().innerHTML = '<div class="ust"><h1>Kurallar ve ayarlar</h1></div><div class="kart">Veritabanı henüz bağlanmadı.</div>'; return; }
   const k = v.kurallar;
   const alan = (ad: string, etiket: string, deger: unknown, ek = 'type="number" min="0"') => `<div><label for="k-${ad}">${etiket}</label><input id="k-${ad}" name="${ad}" value="${kacis(deger)}" ${ek} required></div>`;
@@ -714,7 +714,7 @@ async function ayarlarSayfasi() {
   ana().innerHTML = `<div class="ust"><h1>Kurallar ve ayarlar</h1></div>${eksik.length ? `<div class="bilgi"><div><b>Gerçek üyelere açmadan önce</b><br>${eksik.join('<br>')}</div></div>` : ''}
     <form id="ayar-form" style="display:grid;gap:16px;max-width:760px">
       <div class="kart"><h2>Üyelik</h2>${kutu('uyelikAcik', 'Üyelik açık', 'Kapalıyken yeni hesap açılamaz, var olan üyeler girebilir.', v.uyelikAcik)}${kutu('basvuruAcik', 'Astrolog başvuruları açık', 'Üyelik de açık olmalı.', v.basvuruAcik)}</div>
-      <div class="kart"><h2>Randevu</h2>${kutu('randevuAcik', 'Randevu alma açık', 'Ödeme havale iledir. Görüntülü görüşme bağlanana kadar yalnızca denemek için aç.', v.randevuAcik)}</div>
+      <div class="kart"><h2>Randevu</h2>${kutu('randevuAcik', 'Randevu alma açık', `Ödeme havale iledir. ${v.aktarma ? 'Görüntülü görüşmede Cloudflare aktarma sunucusu bağlı.' : 'Görüntülü görüşme doğrudan bağlanır; bazı ağlarda görüntü kurulamayabilir, o zaman yazışma kullanılır.'}`, v.randevuAcik)}</div>
       <div class="kart"><h2>Havale hesabı</h2>${kutu('havaleDeneme', 'Deneme: örnek hesap göster', 'Açıkken üyeler gerçek IBAN’ı görmez ve para göndermemeleri yazılır. Kapatınca aşağıdaki hesap, yalnızca siparişi olan üyeye gösterilir.', v.havale.deneme)}
         <label for="k-iban">IBAN</label><input id="k-iban" name="iban" autocomplete="off" maxlength="40" value="${kacis(ibanYaz(v.havale.iban))}">
         <div class="satir2"><div><label for="k-alici">Alıcı adı soyadı</label><input id="k-alici" name="alici" autocomplete="off" maxlength="100" value="${kacis(v.havale.ad)}"></div><div><label for="k-banka">Banka</label><input id="k-banka" name="banka" maxlength="60" value="${kacis(v.havale.banka)}"></div>${alan('havaleSaat', 'Ödeme için süre (saat)', v.havale.saat, 'type="number" min="1" max="72"')}</div></div>

@@ -35,6 +35,11 @@ form .kart+.kart,form+.kart,.kart+form{margin-top:16px}
 .mesaj-satir{max-width:min(78%,560px);align-self:flex-start}.mesaj-satir p{margin:0;padding:10px 14px;background:#fff;border:1px solid var(--cizgi);border-radius:4px 16px 16px;white-space:pre-line;overflow-wrap:anywhere}.mesaj-satir time{display:block;margin-top:3px;font-size:13px;color:var(--soluk)}
 .mesaj-satir.ben{align-self:flex-end}.mesaj-satir.ben p{background:var(--mor);border-color:var(--mor);color:#fff;border-radius:16px 4px 16px 16px}.mesaj-satir.ben time{text-align:right}
 #yaz{display:flex;gap:10px;align-items:flex-end;padding:14px;border-top:1px solid var(--cizgi)}#yaz textarea{min-height:46px;height:46px;resize:none}#yaz .btn{flex:none}
+.goruntu{padding:0;overflow:hidden;margin-bottom:16px}.sahne{position:relative;display:grid;place-items:center;height:min(58vh,520px);min-height:260px;background:var(--lila)}
+.sahne video[hidden]{display:none}#uzak{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#yerel{position:absolute;right:12px;bottom:12px;width:min(28%,190px);max-height:40%;object-fit:cover;border-radius:14px;border:3px solid #fff;transform:scaleX(-1)}
+#g-durum{position:relative;max-width:44ch;margin:16px;padding:10px 16px;border-radius:14px;background:#fff;text-align:center}#g-durum:empty{display:none}#uzak:not([hidden])~#g-durum{align-self:start}
+.kumanda{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px}.goruntu~.sohbet #mesajlar{height:min(36vh,320px)}
+@media(max-width:560px){.sahne{height:46vh}}
 .sayac-kutu{text-align:right}.sayac-kutu b{display:block;font:800 28px var(--baslik);font-variant-numeric:tabular-nums}.sayac-kutu.az b{color:var(--kirmizi)}
 .satir-bilgi>.rozet{flex:none;align-self:center}
 .yildiz{color:var(--altin-yazi);letter-spacing:2px;font-size:20px}

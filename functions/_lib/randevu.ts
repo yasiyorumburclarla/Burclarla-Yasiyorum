@@ -28,6 +28,7 @@ export async function randevuTazele(env: UyeEnv) {
     env.DB.prepare(`UPDATE randevular SET konu = '' WHERE konu <> '' AND bitis < ?`).bind(t - KONU_SAKLAMA_GUN * 86400),
     // Yazışma, sorun bildirme süresi dolunca kalıcı olarak silinir.
     env.DB.prepare(`DELETE FROM mesajlar WHERE randevu_id IN (SELECT m.randevu_id FROM (SELECT DISTINCT randevu_id FROM mesajlar) m JOIN randevular r ON r.id = m.randevu_id WHERE r.bitis + r.itiraz_gun * 86400 < ?)`).bind(t),
+    env.DB.prepare(`DELETE FROM sinyaller WHERE randevu_id IN (SELECT s.randevu_id FROM sinyaller s JOIN randevular r ON r.id = s.randevu_id WHERE r.bitis <= ?)`).bind(t),
   ]);
 }
 export async function takvimAl(env: UyeEnv, uyeId: string): Promise<Takvim | null> {
