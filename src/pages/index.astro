@@ -14,10 +14,10 @@ import { ANA_SAYFA } from '../site.config';
 const [buHafta] = await haftalar();
 const sonYazilar = (await yazilar()).slice(0, 2);
 const guvence = [
-  ['belge', 'Belgeler incelenecek', 'Her astrolog başvurusunu yayına girmeden önce biz onaylayacağız.'],
-  ['kilit', 'Ödemen bekletilecek', 'Astrologa ödeme, hizmet tamamlanınca aktarılacak.'],
-  ['kamera', 'Görüşme sitede olacak', 'Zoom gerekmeyecek. Oda yalnızca ikinize açılacak, kayıt alınmayacak.'],
-  ['yildiz', 'Puan gerçek danışandan', 'Yalnızca hizmeti alan kişi değerlendirme yapabilecek.'],
+  ['belge', 'Belgeler incelenir', 'Her astrolog başvurusunu yayına girmeden önce biz onaylarız.'],
+  ['kilit', 'Ödemen bekletilir', 'Astrologa ödeme, hizmet tamamlanınca aktarılır.'],
+  ['kamera', 'Görüşme site içinde', 'Zoom gerekmez. Oda yalnızca ikinize açılır, kayıt alınmaz.'],
+  ['yildiz', 'Puan gerçek danışandan', 'Yalnızca hizmeti alan kişi değerlendirme yapabilir.'],
 ] as const;
 const adimlar = [
   ['Astroloğunu seç', 'Uzmanlık, fiyat ve müsaitliğe bakarak karşılaştır.'],
@@ -44,7 +44,7 @@ const adimlar = [
     </div>
   </section>
 
-  <section class="guvence" aria-label="Randevular açıldığında">
+  <section class="guvence" aria-label="Nasıl çalışıyoruz">
     <div class="kap">{guvence.map(([i, b, m]) => <div><span class="ikon-daire"><Ikon ad={i} /></span><div><h3>{b}</h3><p>{m}</p></div></div>)}</div>
   </section>
 
@@ -59,7 +59,7 @@ const adimlar = [
 
   <section class="bant">
     <div class="kap">
-      <div class="bolum-ust"><div><h2>Randevudan görüşmeye dört adım</h2><p>Randevular açıldığında böyle ilerleyecek.</p></div></div>
+      <div class="bolum-ust"><div><h2>Randevudan görüşmeye dört adım</h2><p>Astroloğunu seçmekten değerlendirmeye kadar her şey site içinde.</p></div></div>
       <ol class="adimlar">{adimlar.map(([b, m]) => <li><h3>{b}</h3><p>{m}</p></li>)}</ol>
     </div>
   </section>

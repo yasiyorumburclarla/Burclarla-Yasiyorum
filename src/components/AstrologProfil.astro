@@ -5,8 +5,8 @@ import type { Astrolog } from '../data/astrologlar';
 import { enDusuk, hizmetSatiri, tl } from '../data/hizmetler';
 const { a, foto } = Astro.props as { a: Astrolog; foto: string };
 const sorular = [
-  ['Görüşme nerede yapılacak?', 'Sitenin içindeki özel odada. Program kurman gerekmeyecek, görüşme kaydedilmeyecek.'],
-  ['Bağlantı kopar, görüşme yarım kalırsa?', 'Önce süre tamamlanacak ya da yeni saat verilecek. Olmazsa kalan süre iade edilecek.'],
+  ['Görüşme nerede yapılıyor?', 'Sitenin içindeki özel odada. Program kurman gerekmez, görüşme kaydedilmez.'],
+  ['Bağlantı kopar, görüşme yarım kalırsa?', 'Önce süre tamamlanır ya da yeni saat verilir. Olmazsa kalan süre iade edilir.'],
   ['Doğum saatimi bilmiyorum, olur mu?', 'Olur. Üye olurken belirtirsin, astrolog buna göre hazırlanır.'],
 ];
 ---
@@ -22,7 +22,7 @@ const sorular = [
         <a class="dugme" href="#hizmetler">Hizmetleri gör</a>
       </div>
       <dl class="profil-kutu">
-        <div><Ikon ad="takvim" /><div><dt>Randevular</dt><dd data-p="randevu-durum">Yakında açılıyor</dd></div></div>
+        <div><Ikon ad="takvim" /><div><dt>Randevular</dt><dd data-p="randevu-durum">{a.ornek ? 'Örnek profilde kapalı' : 'Yakında açılıyor'}</dd></div></div>
         <div><Ikon ad="cuzdan" /><div><dt>Başlangıç fiyatı</dt><dd data-p="fiyat">{tl(enDusuk(a.hizmetler))}{a.ornek && ' (örnek)'}</dd></div></div>
         {!a.ornek && <div><Ikon ad="yildiz" /><div><dt>Deneyim</dt><dd data-p="deneyim"></dd></div></div>}
         <div><Ikon ad="kamera" /><div><dt>Görüşme</dt><dd>Sitenin içinde, özel odada</dd></div></div>
@@ -32,10 +32,10 @@ const sorular = [
   <div class="kap profil-govde">
     <div class="profil-sol">
       <section><h2>Hakkında</h2>
-        <div class="hakkinda" data-p="hakkinda"><p>Bu alanda astrolog kendini, eğitimini ve çalışma yaklaşımını anlatır. {a.ad} örnek bir profildir; gerçek astrologlar bu metni kendileri yazacak.</p></div>{!a.ornek && <div class="dugmeler" data-p="baglantilar"></div>}</section>
+        <div class="hakkinda" data-p="hakkinda"><p>Bu alanda astrolog kendini, eğitimini ve çalışma yaklaşımını anlatır. {a.ad} örnek bir profildir; gerçek astrologlar bu metni kendileri yazar.</p></div>{!a.ornek && <div class="dugmeler" data-p="baglantilar"></div>}</section>
       {!a.ornek && <section data-p="video"></section>}
       <section id="degerlendirmeler"><h2>Danışan değerlendirmeleri</h2>
-        <div data-p="yorumlar"><div class="kart lila-kart"><h3>İlk değerlendirme henüz gelmedi</h3><p class="soluk">Yalnızca görüşmesi tamamlanan danışan puan ve yorum bırakabilecek. Astrolog yorumu silemeyecek, ama yanıt yazabilecek.</p></div></div></section>
+        <div data-p="yorumlar"><div class="kart lila-kart"><h3>İlk değerlendirme henüz gelmedi</h3><p class="soluk">Yalnızca görüşmesi tamamlanan danışan puan ve yorum bırakabilir. Astrolog yorumu silemez, ama yanıt yazabilir.</p></div></div></section>
       <section><h2>Bilmen gerekenler</h2>{sorular.map(([s, c]) => <details><summary>{s}</summary><p>{c}</p></details>)}</section>
     </div>
     <section class="kart hizmet-kutu" id="hizmetler">
