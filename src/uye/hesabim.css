@@ -31,3 +31,8 @@ fieldset:disabled{opacity:.75}
 .aralik{display:flex;align-items:center;gap:8px}.aralik select{width:auto;min-height:44px}.aralik button{background:none;border:0;color:var(--kirmizi);font:700 15px var(--metin);cursor:pointer;min-height:44px}
 form .kart+.kart,form+.kart,.kart+form{margin-top:16px}
 @media(max-width:560px){.gun{grid-template-columns:1fr auto}.araliklar{grid-column:1/-1;order:3}.randevu{align-items:flex-start;flex-direction:column;gap:8px}}
+.sohbet{padding:0;overflow:hidden}#mesajlar{height:min(56vh,560px);overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px;background:var(--side)}#mesajlar .bos{margin:auto;text-align:center}
+.mesaj-satir{max-width:min(78%,560px);align-self:flex-start}.mesaj-satir p{margin:0;padding:10px 14px;background:#fff;border:1px solid var(--cizgi);border-radius:4px 16px 16px;white-space:pre-line;overflow-wrap:anywhere}.mesaj-satir time{display:block;margin-top:3px;font-size:13px;color:var(--soluk)}
+.mesaj-satir.ben{align-self:flex-end}.mesaj-satir.ben p{background:var(--mor);border-color:var(--mor);color:#fff;border-radius:16px 4px 16px 16px}.mesaj-satir.ben time{text-align:right}
+#yaz{display:flex;gap:10px;align-items:flex-end;padding:14px;border-top:1px solid var(--cizgi)}#yaz textarea{min-height:46px;height:46px;resize:none}#yaz .btn{flex:none}
+.sayac-kutu{text-align:right}.sayac-kutu b{display:block;font:800 28px var(--baslik);font-variant-numeric:tabular-nums}.sayac-kutu.az b{color:var(--kirmizi)}

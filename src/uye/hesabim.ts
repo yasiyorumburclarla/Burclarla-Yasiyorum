@@ -2,6 +2,7 @@
 import { HIZMET } from '../data/hizmetler';
 import { videoHazirla } from './video';
 import { $, $$, ana, bildir, form as durumu, hataBildir, kacis, tarih } from './arayuz';
+import { odaSayfasi } from './oda';
 import { randevuDetay, randevuListesi, takvimSayfasi, yaklasanKarti } from './randevularim';
 import { anahtarTuret, api, ApiHatasi, type DurumBilgi, formBagla } from './istemci';
 import { type BaglantiTuru, BAGLANTILAR, type BasvuruAlanlari, type Durum, DURUMLAR, DUZENLENEBILIR, enBuyuk, ETIKETLER, HIZMET_TURLERI, KATEGORILER, SAAT_BILINMIYOR, SIFRE_EN_AZ, TEK_DOSYA } from './ortak';
@@ -197,14 +198,14 @@ function guvenlik() {
 }
 
 // ---------- yönlendirme ----------
-const BOLUMLER: Record<string, (param: string) => void | Promise<void>> = { genel, dogum, randevular: randevuListesi, randevu: randevuDetay, takvim: takvimSayfasi, basvuru: basvuruSayfasi, guvenlik };
+const BOLUMLER: Record<string, (param: string) => void | Promise<void>> = { genel, dogum, randevular: randevuListesi, randevu: randevuDetay, oda: odaSayfasi, takvim: takvimSayfasi, basvuru: basvuruSayfasi, guvenlik };
 let onceki = '', oncekiAdres = '';
 async function yonlendir() {
   const [b, jeton] = location.hash.slice(1).split('/');
   if (b === 'dogrula' && jeton) return dogrula(jeton);
   if (durumu.degisti && !confirm('Kaydedilmemiş değişiklikler var. Çıkılsın mı?')) { history.replaceState(null, '', `#${oncekiAdres}`); return; }
   durumu.degisti = false; onceki = Object.hasOwn(BOLUMLER, b) ? b : 'genel'; oncekiAdres = location.hash.slice(1);
-  $$('.nav a').forEach((a) => { const s = a.dataset.b === (onceki === 'randevu' ? 'randevular' : onceki); a.classList.toggle('aktif', s); s ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  $$('.nav a').forEach((a) => { const s = a.dataset.b === (onceki === 'randevu' || onceki === 'oda' ? 'randevular' : onceki); a.classList.toggle('aktif', s); s ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   $('#yan').classList.remove('acik'); $('#menu-ac').setAttribute('aria-expanded', 'false');
   try { await BOLUMLER[onceki](jeton || ''); } catch (e) { hataBildir(e); }
 }

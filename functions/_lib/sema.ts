@@ -38,6 +38,11 @@ const SURUMLER: string[][] = [[
   `CREATE INDEX IF NOT EXISTS randevu_astrolog ON randevular (astrolog_id, baslangic)`,
   `CREATE INDEX IF NOT EXISTS randevu_danisan ON randevular (danisan_id, baslangic)`,
   `CREATE INDEX IF NOT EXISTS randevu_durum ON randevular (durum, bitis)`,
+], [
+  `CREATE TABLE IF NOT EXISTS mesajlar (id INTEGER PRIMARY KEY AUTOINCREMENT, randevu_id TEXT NOT NULL, kim TEXT NOT NULL, metin TEXT NOT NULL, zaman INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS mesaj_randevu ON mesajlar (randevu_id, id)`,
+  // Görüşme odasına kim, ne zaman girdi; son: en son ne zaman oradaydı
+  `CREATE TABLE IF NOT EXISTS katilimlar (randevu_id TEXT NOT NULL, kim TEXT NOT NULL, giris INTEGER NOT NULL, son INTEGER NOT NULL, PRIMARY KEY (randevu_id, kim))`,
 ]];
 
 let hazir: Promise<void> | null = null;

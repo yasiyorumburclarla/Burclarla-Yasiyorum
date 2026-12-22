@@ -46,7 +46,8 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Bir randevu bir ödemedir; tutarlar kuruş. Komisyon ve iptal kuralı randevu anındaki hâliyle saklanır. Güncellemeler `surum` koşuluyla yapılır.
 - Ödeme yalnızca DENEMEDİR (`deneme = 1`), para çekilmez. Gerçek ödeme şirket kurulunca `functions/uye/randevu/[id].ts` içindeki `ode` adımına bağlanır; kart bilgisi hiçbir zaman bu sunucudan geçmemeli.
 - Danışanın doğum bilgisi ve notu yönetici uçlarından dönmez, yalnızca randevunun astroloğuna gider.
-- Randevu alma varsayılan kapalıdır (Kurallar ve ayarlar). Görüşme odası henüz yok.
+- Randevu alma varsayılan kapalıdır (Kurallar ve ayarlar).
+- Görüşme odası: `src/uye/oda.ts` + `functions/uye/oda/[id].ts`. Randevudan 10 dakika önce açılır, süre dolunca kapanır. Yazışma 3 saniyede bir yoklanır, sorun bildirme süresi dolunca silinir, yöneticiye hiçbir uçtan dönmez. Görüntülü altyapı henüz seçilmedi.
 
 ## İletişim bilgileri
 - E-posta, şehir ve Instagram `src/site.config.ts` içinde; alt bilgi ve `/iletisim/` oradan okur. Alan adına ait e-posta alınınca yalnızca `eposta` değişir.

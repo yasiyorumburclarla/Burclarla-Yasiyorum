@@ -10,6 +10,8 @@ export const TUTMA_SURESI = 15 * 60; // Ödeme tamamlanana kadar saat bu kadar s
 export const EN_ERKEN = 3 * 3600; // Randevu en geç 3 saat önceden alınır.
 export const ACIK_GUN = 28; // Takvim bugünden itibaren kaç gün ileriyi gösterir.
 export const ADIM = 30; // dakika
+export const ODA_ERKEN = 10 * 60; // Görüşme odası randevudan bu kadar saniye önce açılır.
+export const MESAJ_EN_UZUN = 2000;
 export const KONU_SAKLAMA_GUN = 30; // Danışanın notu görüşmeden bu kadar gün sonra silinir.
 export const GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 

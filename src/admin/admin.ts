@@ -485,7 +485,7 @@ async function randevuListe() {
 }
 type RandevuDetayi = RandevuSatiri & {
   danisan_email: string; astrolog_email: string; komisyon: number; iptal_saat: number; gec_iade: number; itiraz_gun: number; odeme_zaman: number | null; aktarim: number | null;
-  aciklama: string; sorun: string; sorun_kim: string; surum: number; kayitlar: { zaman: number; kim: string; eylem: string }[];
+  aciklama: string; sorun: string; sorun_kim: string; surum: number; kayitlar: { zaman: number; kim: string; eylem: string }[]; katilim: { kim: string; giris: number; son: number }[];
 };
 async function randevuDetay(id: string) {
   const r = await api<RandevuDetayi>(`/api/randevu/${encodeURIComponent(id)}`), basladi = r.baslangic * 1000 <= Date.now(), degisir = !r.aktarim;
@@ -502,7 +502,7 @@ async function randevuDetay(id: string) {
   ana().innerHTML = `<div class="ust"><div><a href="#randevular">Tüm randevular</a><h1>${kacis(r.danisan_ad)} ve ${kacis(r.astrolog_ad)}</h1><div class="etk" style="margin-top:8px">${randevuRozeti(r)} ${zaman(r.baslangic)}</div></div></div>
     <div class="basvuru-izgara"><div>
       ${r.sorun ? `<div class="kart"><h2>${r.sorun_kim === 'astrolog' ? 'Astroloğun' : 'Danışanın'} bildirdiği sorun</h2><p style="white-space:pre-line;margin:0">${kacis(r.sorun)}</p></div>` : ''}
-      <div class="kart"><h2>Randevu</h2><dl class="bilgi-liste">${satir('Hizmet', `${HIZMET[r.tur].ad}, ${r.sure} dakika`)}${satir('Danışan', `${kacis(r.danisan_ad)} ${kacis(r.danisan_email)}`)}${satir('Astrolog', `${kacis(r.astrolog_ad)} ${kacis(r.astrolog_email)}`)}${satir('Son açıklama', kacis(r.aciklama))}</dl><p class="etk" style="margin-bottom:0">Danışanın doğum bilgilerini ve notunu yalnızca astroloğu görür.</p></div>
+      <div class="kart"><h2>Randevu</h2><dl class="bilgi-liste">${satir('Hizmet', `${HIZMET[r.tur].ad}, ${r.sure} dakika`)}${satir('Danışan', `${kacis(r.danisan_ad)} ${kacis(r.danisan_email)}`)}${satir('Astrolog', `${kacis(r.astrolog_ad)} ${kacis(r.astrolog_email)}`)}${r.baslangic * 1000 - 600_000 <= Date.now() && ['onaylandi', 'tamamlandi', 'gelmedi_danisan', 'gelmedi_astrolog'].includes(r.durum) ? satir('Odaya giriş', [['danisan', 'Danışan'], ['astrolog', 'Astrolog']].map(([k, ad]) => { const g = r.katilim.find((x) => x.kim === k); return `${ad}: ${g ? `${zaman(g.giris)}, son görülme ${zaman(g.son)}` : 'girmedi'}`; }).join('\n')) : ''}${satir('Son açıklama', kacis(r.aciklama))}</dl><p class="etk" style="margin-bottom:0">Doğum bilgilerini, danışanın notunu ve yazışmayı sen görmezsin; yalnızca danışan ile astroloğu görür.</p></div>
       <div class="kart"><h2>Ücret</h2><dl class="bilgi-liste">${satir('Ödeme', r.odeme_zaman ? `${para(r.tutar)}${r.deneme ? ' (deneme, para çekilmedi)' : ''}` : 'Henüz yapılmadı')}${satir('İade', r.iade ? para(r.iade) : '')}${r.odeme_zaman ? satir('Platform payı', `${para(pay)} (%${r.komisyon})`) + satir('Astroloğa kalan', para(r.tutar - r.iade - pay)) + satir('Aktarım', r.aktarim ? zaman(r.aktarim) : 'Yapılmadı') : ''}${satir('İptal kuralı', `${r.iptal_saat} saat öncesine kadar tam iade, sonra %${r.gec_iade}`)}</dl></div>
     </div><div>
       ${islemler ? `<div class="kart"><h2>İşlem</h2><label for="r-mesaj" style="margin-top:0">Açıklama</label><textarea id="r-mesaj" maxlength="1000" placeholder="Zorunlu. Danışan ve astrolog görür."></textarea><div class="islemler">${islemler}</div></div>` : ''}
@@ -553,7 +553,7 @@ async function ayarlarSayfasi() {
   ana().innerHTML = `<div class="ust"><h1>Kurallar ve ayarlar</h1></div>${eksik.length ? `<div class="bilgi"><div><b>Gerçek üyelere açmadan önce</b><br>${eksik.join('<br>')}</div></div>` : ''}
     <form id="ayar-form" style="display:grid;gap:16px;max-width:760px">
       <div class="kart"><h2>Üyelik</h2>${kutu('uyelikAcik', 'Üyelik açık', 'Kapalıyken yeni hesap açılamaz, var olan üyeler girebilir.', v.uyelikAcik)}${kutu('basvuruAcik', 'Astrolog başvuruları açık', 'Üyelik de açık olmalı.', v.basvuruAcik)}</div>
-      <div class="kart"><h2>Randevu</h2>${kutu('randevuAcik', 'Randevu alma açık (deneme ödemesi)', 'Üyeler gerçek saat ayırır ama para ödenmez. Görüşme odası hazır olana kadar yalnızca denemek için aç.', v.randevuAcik)}</div>
+      <div class="kart"><h2>Randevu</h2>${kutu('randevuAcik', 'Randevu alma açık (deneme ödemesi)', 'Üyeler gerçek saat ayırır ama para ödenmez. Görüntülü görüşme bağlanana kadar yalnızca denemek için aç.', v.randevuAcik)}</div>
       <div class="kart"><h2>Hizmetler</h2>${HIZMET_TURLERI.map((t) => kutu(`t-${t}`, HIZMET[t].ad, '', k.acikHizmetler.includes(t))).join('')}
         ${alan('sureler', 'Süre seçenekleri (dakika, virgülle ayır)', k.sureler.join(', '), 'inputmode="numeric"')}<p class="etk">Astrolog her süre için ayrı fiyat yazar. Bir süreyi değiştirirsen astrologların yeni süreye fiyat vermesi gerekir.</p>
         <div class="satir2">${alan('fiyatMin', 'En düşük fiyat (TL)', k.fiyatMin)}${alan('fiyatMax', 'En yüksek fiyat (TL)', k.fiyatMax)}</div></div>
@@ -564,7 +564,7 @@ async function ayarlarSayfasi() {
     e.preventDefault();
     const d = new FormData(f), acik = d.has('uyelikAcik');
     if (acik && !v.uyelikAcik && !confirm(`Üyelik herkese açılsın mı?${eksik.length ? `\n\n${eksik.join('\n')}` : ''}`)) return;
-    if (d.has('randevuAcik') && !v.randevuAcik && !confirm('Randevu alma açılsın mı? Ödemeler deneme olur ve görüşme odası henüz yok.')) return;
+    if (d.has('randevuAcik') && !v.randevuAcik && !confirm('Randevu alma açılsın mı? Ödemeler deneme olur ve görüntülü görüşme henüz bağlı değil.')) return;
     await meşgul($<HTMLButtonElement>('button', f), async () => {
       try {
         await api('/api/ayarlar', { method: 'PUT', body: JSON.stringify({ uyelikAcik: acik, basvuruAcik: d.has('basvuruAcik'), randevuAcik: d.has('randevuAcik'), kurallar: {

@@ -13,12 +13,13 @@ export const onRequestGet: PagesFunction<UyeEnv> = async ({ env, params }) => {
   const r = await oku(env, params.id);
   if (!r) return hata('Randevu bulunamadı', 404);
   const { konu, danisan_id, astrolog_id, ...x } = r;
-  const [u, kayitlar] = await Promise.all([
+  const [u, kayitlar, katilim] = await Promise.all([
     env.DB.prepare('SELECT id, email FROM uyeler WHERE id IN (?, ?)').bind(danisan_id, astrolog_id).all<{ id: string; email: string }>(),
     env.DB.prepare('SELECT zaman, kim, eylem FROM kayitlar WHERE hedef = ? ORDER BY id DESC LIMIT 30').bind(r.id).all(),
+    env.DB.prepare('SELECT kim, giris, son FROM katilimlar WHERE randevu_id = ?').bind(r.id).all(),
   ]);
   const email = (id: string) => u.results.find((y) => y.id === id)?.email || '';
-  return json({ ...x, danisan_email: email(danisan_id), astrolog_email: email(astrolog_id), kayitlar: kayitlar.results });
+  return json({ ...x, danisan_email: email(danisan_id), astrolog_email: email(astrolog_id), kayitlar: kayitlar.results, katilim: katilim.results });
 };
 
 const GECMIS: RandevuDurumu[] = ['onaylandi', 'tamamlandi'];

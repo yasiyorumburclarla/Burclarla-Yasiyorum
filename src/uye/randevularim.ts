@@ -3,11 +3,11 @@ import { HIZMET } from '../data/hizmetler';
 import { $, $$, ana, bildir, form as durumu, hataBildir, kacis, tarih } from './arayuz';
 import { api, formBagla } from './istemci';
 import { type HizmetTuru, SAAT_BILINMIYOR } from './ortak';
-import { ADIM, GUNLER, iptalIadesi, para, RANDEVU_DURUM, type RandevuDurumu, type Takvim, trTarih, zamanYaz } from './randevu';
+import { ADIM, GUNLER, ODA_ERKEN, iptalIadesi, para, RANDEVU_DURUM, type RandevuDurumu, type Takvim, trTarih, zamanYaz } from './randevu';
 
 type Randevum = {
   id: string; tur: HizmetTuru; sure: number; baslangic: number; bitis: number; durum: RandevuDurumu; konu: string; tutma: number; tutar: number; iade: number; iptal_saat: number; gec_iade: number;
-  deneme: number; aciklama: string; sorun_durum: string; benAstrolog: boolean; odendi: boolean; kisi: string; sorunBildirilebilir: boolean;
+  deneme: number; aciklama: string; sorun_durum: string; benAstrolog: boolean; odendi: boolean; kisi: string; sorunBildirilebilir: boolean; oda: 'acik' | 'okunur' | 'kapali';
   net?: number; komisyon?: number; aktarim?: number | null; odemeGunu?: number; dogum?: { tarih: string; saat: string; yer: string } | null;
 };
 const simdi = () => Math.floor(Date.now() / 1000);
@@ -42,7 +42,7 @@ export async function randevuDetay(id: string) {
     <div class="kart"><h2>Randevu</h2>${satir('Hizmet', hizmetAdi(r))}${satir('Zaman', `${zamanYaz(r.baslangic)} (Türkiye saati)`)}
       ${satir(r.benAstrolog ? 'Danışanın ödediği' : 'Ücret', `${para(r.tutar)}${r.deneme && r.odendi ? ' (deneme)' : ''}`)}${satir('İade', r.iade ? para(r.iade) : '')}
       ${r.benAstrolog && r.odendi ? satir('Sana kalan', `${para(r.net!)} (platform payı %${r.komisyon})`) + satir('Aktarım', r.net ? (r.aktarim ? `${tarih(trTarih(r.aktarim))} günü aktarıldı` : `${tarih(trTarih(r.odemeGunu!))} gününden sonra`) : '') : ''}
-      ${r.durum === 'onaylandi' ? '<p class="etk" style="margin-top:14px">Görüşme odası henüz açılmadı. Açıldığında buradan katılacaksın.</p>' : ''}</div>
+      ${r.oda === 'acik' ? `<a class="btn ana" style="margin-top:16px" href="#oda/${kacis(r.id)}">Görüşmeye katıl</a>` : r.oda === 'okunur' ? `<a class="btn ikinci" style="margin-top:16px" href="#oda/${kacis(r.id)}">Yazışmayı oku</a>` : r.durum === 'onaylandi' ? `<p class="etk" style="margin-top:14px">Görüşme odası, randevudan ${ODA_ERKEN / 60} dakika önce burada açılır.</p>` : ''}</div>
     ${r.dogum ? `<div class="kart"><h2>Danışanın doğum bilgileri</h2>${satir('Doğum tarihi', kacis(tarih(r.dogum.tarih)))}${satir('Doğum saati', r.dogum.saat === SAAT_BILINMIYOR ? 'Bilinmiyor' : kacis(r.dogum.saat))}${satir('Doğum yeri', kacis(r.dogum.yer))}<p class="etk" style="margin-top:14px">Yalnızca bu görüşmeye hazırlanmak için kullan, kimseyle paylaşma.</p></div>` : ''}
     ${r.konu ? `<div class="kart"><h2>${r.benAstrolog ? 'Danışanın notu' : 'Astroloğa notun'}</h2><p style="white-space:pre-line">${kacis(r.konu)}</p></div>` : ''}
     ${iptalOlur ? `<form class="kart" id="iptal-form"><h2>Randevuyu iptal et</h2><p>${r.benAstrolog ? 'İptal edersen danışan ücretin tamamını geri alır.' : iade === r.tutar ? `Şimdi iptal edersen ücretin tamamı, ${para(iade)}, iade edilir.` : `Randevuya ${r.iptal_saat} saatten az kaldı. Şimdi iptal edersen ${para(iade)} iade edilir.`}</p>
@@ -53,6 +53,9 @@ export async function randevuDetay(id: string) {
       <button class="btn ikinci" style="margin-top:14px">Sorunu bildir</button><div class="hata-metni" role="alert"></div></form>` : ''}`;
   const yap = (govde: object) => api(`randevu/${encodeURIComponent(id)}`, 'POST', govde);
   const yenile = async (m: string) => { durumu.degisti = false; bildir(m); await randevuDetay(id); scrollTo(0, 0); };
+  // Sayfa açık beklerken oda saatinde düğme kendiliğinden çıksın (form yazılıyorsa bozma).
+  const kala = r.baslangic - ODA_ERKEN - t;
+  if (r.durum === 'onaylandi' && kala > 0 && kala < 6 * 3600) { const u = $('.ust'); setTimeout(() => u.isConnected && !durumu.degisti && randevuDetay(id).catch(hataBildir), (kala + 1) * 1000); }
   const kalan = $('#kalan');
   if (kalan) {
     const say = () => {

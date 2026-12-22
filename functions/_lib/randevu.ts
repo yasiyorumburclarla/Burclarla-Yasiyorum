@@ -1,5 +1,5 @@
 // Randevu sunucu yardımcıları. Ödeme şimdilik yalnızca denemedir: hiçbir yerden para çekilmez.
-import { BOS_TAKVIM, KONU_SAKLAMA_GUN, kesinti, para, type RandevuDurumu, type Takvim, zamanYaz } from '../../src/uye/randevu';
+import { BOS_TAKVIM, KONU_SAKLAMA_GUN, ODA_ERKEN, kesinti, para, type RandevuDurumu, type Takvim, zamanYaz } from '../../src/uye/randevu';
 import { HIZMET } from '../../src/data/hizmetler';
 import type { HizmetTuru } from '../../src/uye/ortak';
 import { epostaGonder, simdi, type UyeEnv } from './uyelik';
@@ -26,6 +26,8 @@ export async function randevuTazele(env: UyeEnv) {
     env.DB.prepare(`UPDATE randevular SET durum = 'suresi_doldu', surum = surum + 1 WHERE durum = 'odeme_bekliyor' AND tutma <= ?`).bind(t),
     env.DB.prepare(`UPDATE randevular SET durum = 'tamamlandi', surum = surum + 1 WHERE durum = 'onaylandi' AND bitis <= ?`).bind(t),
     env.DB.prepare(`UPDATE randevular SET konu = '' WHERE konu <> '' AND bitis < ?`).bind(t - KONU_SAKLAMA_GUN * 86400),
+    // Yazışma, sorun bildirme süresi dolunca kalıcı olarak silinir.
+    env.DB.prepare(`DELETE FROM mesajlar WHERE randevu_id IN (SELECT m.randevu_id FROM (SELECT DISTINCT randevu_id FROM mesajlar) m JOIN randevular r ON r.id = m.randevu_id WHERE r.bitis + r.itiraz_gun * 86400 < ?)`).bind(t),
   ]);
 }
 export async function takvimAl(env: UyeEnv, uyeId: string): Promise<Takvim | null> {
@@ -37,12 +39,17 @@ export async function doluSaatler(env: UyeEnv, uyeId: string): Promise<[number, 
   return r.results.map((x) => [x.baslangic, x.bitis]);
 }
 
+// Görüşme odası: 'acik' iken girilir, 'okunur' iken yalnızca eski yazışma görünür.
+export const odaDurumu = (r: Randevu, t: number) =>
+  r.durum === 'onaylandi' && t >= r.baslangic - ODA_ERKEN && t < r.bitis ? 'acik' as const
+    : ['onaylandi', 'tamamlandi'].includes(r.durum) && t >= r.bitis && t <= r.bitis + r.itiraz_gun * 86400 ? 'okunur' as const : 'kapali' as const;
+
 // Randevunun üyeye gösterilecek hâli. Astrolog ücretin kendi payını, danışan ödediğini görür.
 export function uyeGorunumu(r: Randevu, uyeId: string) {
   const benAstrolog = r.astrolog_id === uyeId, t = simdi();
   const { id, tur, sure, baslangic, bitis, durum, konu, tutma, tutar, iade, iptal_saat, gec_iade, deneme, aciklama, sorun_durum } = r;
   return {
-    id, tur, sure, baslangic, bitis, durum, konu, tutma, tutar, iade, iptal_saat, gec_iade, deneme, aciklama, sorun_durum, benAstrolog,
+    id, tur, sure, baslangic, bitis, durum, konu, tutma, tutar, iade, iptal_saat, gec_iade, deneme, aciklama, sorun_durum, benAstrolog, oda: odaDurumu(r, t),
     odendi: Boolean(r.odeme_zaman), kisi: benAstrolog ? r.danisan_ad : r.astrolog_ad,
     sorunBildirilebilir: !sorun_durum && !r.aktarim && t >= baslangic && t <= bitis + r.itiraz_gun * 86400 && ['onaylandi', 'tamamlandi'].includes(durum),
     ...(benAstrolog ? { net: r.odeme_zaman ? tutar - iade - kesinti(tutar, iade, r.komisyon) : 0, komisyon: r.komisyon, aktarim: r.aktarim, odemeGunu: bitis + r.itiraz_gun * 86400 } : {}),
