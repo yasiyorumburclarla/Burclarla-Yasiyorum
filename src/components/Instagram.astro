@@ -106,19 +106,20 @@ const hesap = new URL(SITE.instagram).pathname.replaceAll('/', '');
 
 <style>
   .insta {
-    --i-zemin: linear-gradient(135deg, #43257f, #6a3fb5);
-    --i-yazi: #fff8ea;
-    --i-soluk: #ddd0f5;
-    --i-altin: #f0c96b;
-    --i-koyu: #2c1659;
+    --i-zemin: linear-gradient(135deg, #f8f3fd, #efe6fa 60%, #fbf3df);
+    --i-yazi: #3b2a63;
+    --i-soluk: #6a5c8c;
+    --i-mor: #7657b8;
+    --i-altin: #f2d893;
+    --i-perde: #efe6faf0;
     margin-top: 72px; padding: 40px; border-radius: 24px;
     background: var(--i-zemin); color: var(--i-yazi);
   }
   .insta-ust { display: flex; align-items: end; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; }
-  .insta-hesap { color: var(--i-altin); font-weight: 600; }
+  .insta-hesap { color: var(--i-mor); font-weight: 600; }
   h2 { margin: 4px 0 8px; }
   p { margin: 0; color: var(--i-soluk); max-width: 520px; }
-  .insta-takip { padding: 12px 22px; border-radius: 99px; background: var(--i-altin); color: var(--i-koyu); font-weight: 600; white-space: nowrap; }
+  .insta-takip { padding: 12px 22px; border-radius: 99px; background: var(--i-altin); color: var(--i-yazi); font-weight: 600; white-space: nowrap; }
   .insta-takip:hover { text-decoration: none; filter: brightness(1.06); }
   .insta-alan { margin-top: 28px; }
   .insta-serit {
@@ -129,23 +130,23 @@ const hesap = new URL(SITE.instagram).pathname.replaceAll('/', '');
   .insta-serit::-webkit-scrollbar { display: none; }
   li { scroll-snap-align: start; }
   .insta-kart { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-  .insta-kapak { position: relative; display: block; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: var(--i-koyu); }
+  .insta-kapak { position: relative; display: block; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #ddd0f0; box-shadow: 0 8px 20px #3b2a6326; }
   .insta-kapak img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
   .insta-kart:hover img { transform: scale(1.04); }
   .insta-oynat { position: absolute; left: 10px; bottom: 10px; width: 34px; }
   .insta-oynat circle { fill: var(--i-altin); }
-  .insta-oynat path { fill: var(--i-koyu); }
+  .insta-oynat path { fill: var(--i-yazi); }
   .insta-ad { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: 12px; font-weight: 600; font-size: .95rem; line-height: 1.4; }
   time { display: block; margin-top: 4px; color: var(--i-soluk); font-size: .85rem; }
   .insta-oklar { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
-  .insta-oklar button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--i-altin); background: none; color: var(--i-altin); font-size: 1.1rem; cursor: pointer; }
+  .insta-oklar button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #c9b6e8; background: #fff; color: var(--i-mor); font-size: 1.1rem; cursor: pointer; }
   .insta-oklar button:disabled { opacity: .35; cursor: default; }
-  .insta :is(a, button, ul):focus-visible { outline: 3px solid var(--i-altin); outline-offset: 3px; }
+  .insta :is(a, button, ul):focus-visible { outline: 3px solid var(--i-mor); outline-offset: 3px; }
   .insta-pencere { border: 0; padding: 0; background: none; color: var(--i-yazi); text-align: center; overflow: visible; }
-  .insta-pencere::backdrop { background: #1c0d3ce6; }
-  .insta-pencere video { display: block; height: min(78vh, 760px); max-width: 92vw; aspect-ratio: 9 / 16; border-radius: 16px; background: var(--i-koyu); }
-  .insta-pencere a { display: inline-block; margin-top: 14px; color: var(--i-altin); font-weight: 600; }
-  .insta-kapat { position: absolute; z-index: 1; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--i-koyu); color: var(--i-yazi); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+  .insta-pencere::backdrop { background: var(--i-perde); }
+  .insta-pencere video { display: block; height: min(78vh, 760px); max-width: 92vw; aspect-ratio: 9 / 16; border-radius: 16px; background: #ddd0f0; box-shadow: 0 16px 48px #3b2a6333; }
+  .insta-pencere a { display: inline-block; margin-top: 14px; color: var(--i-mor); font-weight: 600; }
+  .insta-kapat { position: absolute; z-index: 1; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--i-yazi); font-size: 1.6rem; line-height: 1; cursor: pointer; }
   @media (max-width: 720px) {
     .insta { padding: 28px 20px; }
     .insta-serit { grid-auto-columns: 158px; gap: 14px; margin: 0 -20px; padding: 4px 20px; scroll-padding: 20px; }
