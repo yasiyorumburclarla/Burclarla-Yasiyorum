@@ -168,3 +168,6 @@ footer p { margin: 14px 0 0; } footer nav { display: flex; flex-direction: colum
 .sss summary { font-weight: 700; cursor: pointer; padding: 6px 0; } .sss details p { margin: 8px 0 0; white-space: pre-line; }
 .danisan-yorumu + .danisan-yorumu { margin-top: 14px; } .danisan-yorumu p { margin: 10px 0 0; white-space: pre-line; overflow-wrap: anywhere; } .yorum-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .yanit { margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--acik-lila); } .yanit p { margin-top: 4px; }
+.sss-duzen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px 56px; align-items: start; }
+.sss-liste { display: grid; gap: 12px; } .sss-liste details { background: #fff; border: 1px solid var(--cizgi); border-radius: 16px; padding: 12px 20px; } .sss-liste details[open] { border-color: var(--cerceve); } .sss-liste summary::marker { color: var(--mor); }
+.bant > .kap > .insta { margin-top: 0; }
