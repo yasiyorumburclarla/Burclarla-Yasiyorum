@@ -25,7 +25,7 @@ h3 { font-size: 1.3rem; }
 .ust > .kap { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 20px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; font: 800 1.2rem var(--baslik); letter-spacing: -.01em; color: var(--yazi); text-decoration: none; white-space: nowrap; }
 .logo svg { flex: none; }
-.menu { display: flex; gap: 28px; }
+.menu { display: flex; gap: clamp(16px, 2.2vw, 28px); }
 .menu a { color: var(--yazi); text-decoration: none; padding: 12px 0; font-weight: 500; font-size: 1rem; white-space: nowrap; }
 .menu a:hover, .menu a[aria-current] { color: var(--mor); }
 .menu a[aria-current] { font-weight: 700; }
@@ -34,7 +34,7 @@ h3 { font-size: 1.3rem; }
 .menu-dar summary::-webkit-details-marker { display: none; }
 .menu-dar nav { position: absolute; right: 0; top: 54px; width: 230px; padding: 10px 18px; background: #fff; border: 1px solid var(--cizgi); border-radius: 14px; box-shadow: 0 12px 30px #40207a2e; }
 .menu-dar nav a { display: block; }
-@media (max-width: 860px) { .menu { display: none; } .menu-dar { display: block; } .menu-dar .menu { display: block; } }
+@media (max-width: 960px) { .menu { display: none; } .menu-dar { display: block; } .menu-dar .menu { display: block; } }
 
 /* ortak parçalar */
 main.dar { padding: 48px 0 80px; }
@@ -94,7 +94,7 @@ a.kart:hover { color: var(--yazi); border-color: var(--cerceve); box-shadow: var
 .reklam-duzen { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 36px clamp(32px, 6vw, 80px); }
 .reklamlar { display: grid; gap: 28px; }
 .reklam { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: center; gap: 24px 32px; }
-.reklam video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border: 5px solid #fff; border-radius: 26px; background: var(--lila); box-shadow: 0 10px 24px #40207a33; }
+.reklam video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border: 5px solid #fff; border-radius: 26px; background: var(--lila); box-shadow: 0 10px 24px #40207a33; }
 .reklam-etiket { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; } .krem .rozet.altin { background: #fff; }
 .reklam h3 { font-size: 1.7rem; margin-bottom: 6px; } .reklam p { margin: 0 0 20px; }
 .reklam ul { list-style: none; margin: 0; padding: 0; display: grid; justify-items: start; gap: 12px; }
@@ -144,4 +144,24 @@ footer .kap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(
 footer p { margin: 14px 0 0; } footer nav { display: flex; flex-direction: column; } footer nav a { color: var(--yazi); text-decoration: none; padding: 6px 0; } footer .sehir { padding: 6px 0; color: var(--soluk); } footer nav a { overflow-wrap: anywhere; } footer nav a:hover { color: var(--mor); text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 @media (max-width: 480px) { .acilis-gorsel { padding-inline: 44px; } }
+
+/* üyelik */
+.form-bant { min-height: 60vh; } .form-kart { width: min(460px, 100% - 32px); margin: 0 auto; padding: clamp(24px, 5vw, 38px); border: 0; box-shadow: 0 10px 34px #40207a1f; } .form-kart h1 { font-size: 2.1rem; }
+.form-kart label:not(.kutu) { display: block; font-weight: 700; font-size: .95rem; margin: 16px 0 6px; }
+.form-kart input:not([type=checkbox]) { width: 100%; min-height: 50px; padding: 0 14px; border: 1.5px solid #cdb9ea; border-radius: 12px; background: #fff; color: var(--yazi); font: 1rem var(--metin); } .form-kart input[readonly] { background: var(--acik-lila); }
+.form-kart fieldset { border: 0; margin: 18px 0 0; padding: 0; } .form-kart legend { padding: 0; font: 800 1.2rem var(--baslik); } .form-kart fieldset .kutu { margin: 10px 0; } .form-kart input:disabled { background: var(--acik-lila); color: var(--soluk); }
+.secim { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .secim legend { margin-bottom: 10px; } .form-kart .secim label { margin: 0; cursor: pointer; } .secim input { position: absolute; opacity: 0; } .form-kart .secim input { width: 1px; min-height: 0; height: 1px; }
+.secim span { display: grid; place-items: center; min-height: 50px; border: 1.5px solid var(--cerceve); border-radius: 12px; color: var(--mor); } .secim input:checked + span { background: var(--mor); border-color: var(--mor); color: #fff; } .secim input:focus-visible + span { outline: 3px solid var(--mor); outline-offset: 2px; }
+.form-kart p.kucuk { margin: 6px 0 0; }
+.kutu { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0; font-size: .95rem; line-height: 1.45; } .kutu input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--mor); }
+.form-kart .dugme { width: 100%; margin-top: 18px; } .form-hata { margin: 12px 0 0; color: #a8243a; font-weight: 500; } .form-hata:empty { display: none; }
+.form-alt { margin: 20px 0 0; padding-top: 18px; border-top: 1px solid var(--cizgi); }
+.menu a.hesap { color: var(--mor); font-weight: 700; }
+.izgara.dortlu { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); } .basvuru-giris { max-width: 620px; } .bant .izgara + p { margin: 20px 0 0; }
+.tanitim { display: block; width: min(320px, 100%); aspect-ratio: 9 / 16; border-radius: 22px; background: var(--lila); object-fit: cover; } .hakkinda + .dugmeler { margin-top: 18px; }
+.hakkinda { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.taslak-uyari { background: var(--krem); border-color: var(--altin); } .doldur { background: var(--krem); color: var(--altin-yazi); }
+.tablo-kap { overflow-x: auto; } .tablo-kap table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: .95rem; } .tablo-kap :is(th, td) { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--cizgi); }
 .iletisim { margin: 24px 0 0; display: grid; gap: 20px; } .iletisim dt { color: var(--soluk); font-size: .95rem; } .iletisim dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.danisan-yorumu + .danisan-yorumu { margin-top: 14px; } .danisan-yorumu p { margin: 10px 0 0; white-space: pre-line; overflow-wrap: anywhere; } .yorum-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.yanit { margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--acik-lila); } .yanit p { margin-top: 4px; }

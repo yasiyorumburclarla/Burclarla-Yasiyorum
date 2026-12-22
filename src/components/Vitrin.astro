@@ -1,21 +1,40 @@
 ---
-import AstrologKart from './AstrologKart.astro';
 import { astrologlar } from '../data/astrologlar';
+import { kartHtml } from '../data/kart';
 const kategoriler = [...new Set(astrologlar.map((a) => a.kategori))];
+const kartlar = astrologlar.map((a) => kartHtml({ ...a, foto: `/images/astrologlar/${a.id}.jpg` })).join('');
 ---
 <div class="vitrin">
-  <div class="filtre" role="group" aria-label="Uzmanlık alanı">
+  <div class="filtre" role="group" aria-label="Uzmanlık alanı" hidden={!kategoriler.length}>
     {['Tümü', ...kategoriler].map((k, i) => <button type="button" data-filtre={i ? k : ''} aria-pressed={i ? 'false' : 'true'}>{k}</button>)}
   </div>
-  <div class="astrologlar">{astrologlar.map((a) => <AstrologKart a={a} />)}</div>
+  <div class="astrologlar" set:html={kartlar} />
+  <p class="vitrin-bos" hidden={astrologlar.length > 0}>Astrolog profilleri yakında burada olacak.</p>
   {astrologlar.some((a) => a.ornek) && <p class="soluk kucuk">Örnek profiller tanıtım içindir, satın alınamaz; fiyatları da örnektir. Gerçek astrologlar katıldıkça kaldırılacaktır.</p>}
 </div>
 <script>
-  document.querySelectorAll<HTMLElement>('.vitrin').forEach((v) => {
-    const dugmeler = v.querySelectorAll<HTMLButtonElement>('[data-filtre]');
-    dugmeler.forEach((d) => d.addEventListener('click', () => {
-      dugmeler.forEach((x) => x.setAttribute('aria-pressed', String(x === d)));
+  import { kartHtml, type KartVerisi } from '../data/kart';
+  document.querySelectorAll<HTMLElement>('.vitrin').forEach(async (v) => {
+    const filtre = v.querySelector<HTMLElement>('.filtre')!;
+    filtre.addEventListener('click', (e) => {
+      const d = (e.target as HTMLElement).closest('button');
+      if (!d) return;
+      filtre.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === d)));
       v.querySelectorAll<HTMLElement>('.astrolog').forEach((k) => (k.hidden = !!d.dataset.filtre && k.dataset.kategori !== d.dataset.filtre));
-    }));
+    });
+    // Onaylı astrologlar örneklerden önce görünür. Sunucu yoksa yalnızca örnekler kalır.
+    const liste: KartVerisi[] = await fetch('/vitrin/astrologlar').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    if (!liste.length) return;
+    v.querySelector('.astrologlar')!.insertAdjacentHTML('afterbegin', liste.map(kartHtml).join(''));
+    v.querySelector<HTMLElement>('.vitrin-bos')!.hidden = true;
+    filtre.hidden = false;
+    const secili = filtre.querySelector<HTMLElement>('[aria-pressed=true]')?.dataset.filtre;
+    for (const k of new Set(liste.map((a) => a.kategori))) {
+      if ([...filtre.querySelectorAll('button')].some((b) => b.dataset.filtre === k)) continue;
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.filtre = b.textContent = k; b.setAttribute('aria-pressed', 'false');
+      filtre.append(b);
+    }
+    if (secili) v.querySelectorAll<HTMLElement>('.astrolog').forEach((k) => (k.hidden = k.dataset.kategori !== secili));
   });
 </script>

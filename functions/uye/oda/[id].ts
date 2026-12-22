@@ -1,0 +1,46 @@
+import { MESAJ_EN_UZUN } from '../../../src/uye/randevu';
+import { hata, json } from '../../_lib/ortak';
+import { odaDurumu, type Randevu } from '../../_lib/randevu';
+import { COK_DENEME, cokDeneme, govde, simdi, type UyeEnv, type UyeIslev } from '../../_lib/uyelik';
+
+const oku = async (env: UyeEnv, id: unknown, uyeId: string) => {
+  const r = await env.DB.prepare('SELECT * FROM randevular WHERE id = ?1 AND (danisan_id = ?2 OR astrolog_id = ?2)').bind(String(id), uyeId).first<Randevu>();
+  return r && { r, ben: r.astrolog_id === uyeId ? 'astrolog' : 'danisan', oda: odaDurumu(r, simdi()) };
+};
+const KAPALI = () => hata('Görüşme odası şu an açık değil', 409);
+
+// GET ?sonra=<son mesaj no> -> yeni mesajlar ve karşı tarafın odada olup olmadığı. Oda açıkken birkaç saniyede bir çağrılır.
+export const onRequestGet: UyeIslev = async ({ request, env, data, params }) => {
+  const o = await oku(env, params.id, data.uye!.id);
+  if (!o) return hata('Randevu bulunamadı', 404);
+  const { r, ben, oda } = o, t = simdi();
+  if (oda === 'kapali') return KAPALI();
+  const sonra = Number(new URL(request.url).searchParams.get('sonra')) || 0;
+  const [m, k] = await env.DB.batch<any>([
+    env.DB.prepare('SELECT id, kim, metin, zaman FROM mesajlar WHERE randevu_id = ? AND id > ? ORDER BY id LIMIT 500').bind(r.id, sonra),
+    env.DB.prepare('SELECT kim, son FROM katilimlar WHERE randevu_id = ?').bind(r.id),
+  ]);
+  const benim = k.results.find((x) => x.kim === ben), karsi = k.results.find((x) => x.kim !== ben);
+  // Ücretsiz yazma sınırını tüketmemek için "burada" bilgisi 20 saniyede bir yazılır.
+  if (oda === 'acik' && (!benim || t - benim.son >= 20))
+    await env.DB.prepare('INSERT INTO katilimlar VALUES (?1, ?2, ?3, ?3) ON CONFLICT (randevu_id, kim) DO UPDATE SET son = ?3').bind(r.id, ben, t).run();
+  return json({
+    oda, simdi: t, tur: r.tur, baslangic: r.baslangic, bitis: r.bitis, kisi: ben === 'astrolog' ? r.danisan_ad : r.astrolog_ad,
+    karsi: !karsi ? 'gelmedi' : t - karsi.son <= 45 ? 'burada' : 'ayrildi',
+    mesajlar: m.results.map(({ kim, ...x }) => ({ ...x, ben: kim === ben })),
+  });
+};
+
+// POST { metin } Yalnızca randevu saatinde yazılabilir.
+export const onRequestPost: UyeIslev = async ({ request, env, data, params }) => {
+  const o = await oku(env, params.id, data.uye!.id);
+  if (!o) return hata('Randevu bulunamadı', 404);
+  if (o.oda !== 'acik') return KAPALI();
+  if (simdi() < o.r.baslangic) return hata('Yazışma randevu saatinde başlar', 409);
+  const metin = String((await govde(request)).metin ?? '').trim();
+  if (!metin) return hata('Mesaj boş');
+  if (metin.length > MESAJ_EN_UZUN) return hata(`Mesaj en fazla ${MESAJ_EN_UZUN} karakter olabilir`);
+  if (await cokDeneme(env, `mesaj:${data.uye!.id}`, 40, 60)) return COK_DENEME();
+  const m = await env.DB.prepare('INSERT INTO mesajlar (randevu_id, kim, metin, zaman) VALUES (?, ?, ?, ?) RETURNING id, metin, zaman').bind(o.r.id, o.ben, metin, simdi()).first();
+  return json({ ...m, ben: true }, 201);
+};

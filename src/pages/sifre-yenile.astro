@@ -1,0 +1,24 @@
+---
+import Form from '../layouts/Form.astro';
+import { SIFRE_EN_AZ } from '../uye/ortak';
+---
+<Form baslik="Yeni şifre belirle">
+  <form id="form" method="post">
+    <input type="email" name="email" autocomplete="username" readonly aria-label="E-posta" />
+    <label for="sifre">Yeni şifre</label><input id="sifre" name="sifre" type="password" autocomplete="new-password" minlength={SIFRE_EN_AZ} required />
+    <p class="kucuk soluk">En az {SIFRE_EN_AZ} karakter.</p>
+    <button class="dugme">Şifremi kaydet</button>
+    <p class="form-hata" role="alert"></p>
+  </form>
+  <p id="tamam" role="status" hidden>Şifren değişti. <a href="/giris/">Giriş yap</a></p>
+  <p id="gecersiz" hidden>Bu bağlantı eksik görünüyor. <a href="/sifre-unuttum/">Yeni bağlantı iste</a></p>
+</Form>
+<script>
+  import { anahtarTuret, api, formBagla } from '../uye/istemci';
+  const form = document.querySelector<HTMLFormElement>('#form')!, goster = (id: string) => { form.hidden = true; document.getElementById(id)!.hidden = false; };
+  const [email, jeton] = location.hash.slice(1).split('/').map(decodeURIComponent);
+  history.replaceState(null, '', location.pathname); // jeton adres çubuğunda kalmasın
+  if (!email || !jeton) goster('gecersiz');
+  form.querySelector<HTMLInputElement>('[name=email]')!.value = email || '';
+  formBagla(form, async (v) => { await api('sifre-yenile', 'POST', { email, jeton, anahtar: await anahtarTuret(email, String(v.get('sifre'))) }); goster('tamam'); });
+</script>

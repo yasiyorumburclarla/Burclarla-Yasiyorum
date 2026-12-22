@@ -12,6 +12,7 @@ const menu = [
   { href: '/blog/', ad: 'Blog' },
   { href: '/hakkimizda/', ad: 'Hakkımızda' },
 ];
+const hesapSayfasi = ['/giris/', '/uye-ol/'].includes(yol);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -40,11 +41,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <a href="/" class="logo"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#7650c4"/><path d="M22.5 24.5A10 10 0 1 1 22.5 9.5A8 8 0 1 0 22.5 24.5" fill="#f6d486"/><circle cx="23" cy="17" r="2.2" fill="#fff"/></svg>{SITE.ad}</a>
         <nav class="menu" aria-label="Ana menü">
           {menu.map((m) => <a href={m.href} aria-current={yol.startsWith(m.href) ? 'page' : undefined}>{m.ad}</a>)}
+          <a class="hesap" href="/hesabim/" aria-current={hesapSayfasi ? 'page' : undefined}>Hesabım</a>
         </nav>
         <details class="menu-dar">
           <summary>Menü</summary>
           <nav class="menu" aria-label="Ana menü">
             {menu.map((m) => <a href={m.href} aria-current={yol.startsWith(m.href) ? 'page' : undefined}>{m.ad}</a>)}
+            <a class="hesap" href="/hesabim/">Hesabım</a>
           </nav>
         </details>
       </div>
@@ -58,6 +61,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           <p>© {new Date().getFullYear()} {SITE.ad}</p>
         </div>
         <nav aria-label="Sayfalar">{menu.map((m) => <a href={m.href}>{m.ad}</a>)}</nav>
+        <nav aria-label="Üyelik"><a href="/astrolog-basvurusu/">Astrolog başvurusu</a><a href="/uyelik-kosullari/">Üyelik koşulları</a><a href="/kvkk/">Kişisel veriler</a></nav>
         <nav aria-label="İletişim">
           <a href="/iletisim/">İletişim</a>
           {SITE.eposta && <a href={`mailto:${SITE.eposta}`}>{SITE.eposta}</a>}

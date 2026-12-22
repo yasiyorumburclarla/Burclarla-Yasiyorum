@@ -36,9 +36,11 @@ import Ikon from '../../components/Ikon.astro';
             <a href="#ozet" data-b="ozet"><Ikon ad="ev" boy={20} />Genel bakış</a>
             <div class="grup">Pazaryeri</div>
             <a href="#astrologlar" data-b="astrologlar"><Ikon ad="kisi" boy={20} />Astrologlar</a>
-            <a class="pasif"><Ikon ad="belge" boy={20} />Başvurular <span class="yakinda">yakında</span></a>
-            <a class="pasif"><Ikon ad="takvim" boy={20} />Randevular <span class="yakinda">yakında</span></a>
-            <a class="pasif"><Ikon ad="cuzdan" boy={20} />Ödemeler <span class="yakinda">yakında</span></a>
+            <a href="#basvurular" data-b="basvurular"><Ikon ad="belge" boy={20} />Başvurular <span class="sayac" id="basvuru-sayac" hidden></span></a>
+            <a href="#randevular" data-b="randevular"><Ikon ad="takvim" boy={20} />Randevular <span class="sayac" id="randevu-sayac" hidden></span></a>
+            <a href="#odemeler" data-b="odemeler"><Ikon ad="cuzdan" boy={20} />Ödemeler <span class="sayac" id="odeme-sayac" hidden></span></a>
+            <a href="#reklamlar" data-b="reklamlar"><Ikon ad="kamera" boy={20} />Video reklamları <span class="sayac" id="reklam-sayac" hidden></span></a>
+            <a href="#yorumlar" data-b="yorumlar"><Ikon ad="yildiz" boy={20} />Değerlendirmeler</a>
             <div class="grup">İçerik</div>
             <a href="#haftalik" data-b="haftalik"><Ikon ad="yildiz" boy={20} />Haftalık yorumlar</a>
             <a href="#blog" data-b="blog"><Ikon ad="yazi" boy={20} />Blog yazıları</a>
@@ -47,6 +49,7 @@ import Ikon from '../../components/Ikon.astro';
             <a href="#videolar" data-b="videolar"><Ikon ad="kamera" boy={20} />Video planı</a>
             <a href="#instagram" data-b="instagram"><Ikon ad="grafik" boy={20} />Instagram</a>
             <div class="grup">Site</div>
+            <a href="#ayarlar" data-b="ayarlar"><Ikon ad="ayar" boy={20} />Kurallar ve ayarlar</a>
             <a href="https://burclarla-yasiyorum.pages.dev" target="_blank" rel="noopener"><Ikon ad="ev" boy={20} />Siteyi aç ↗</a>
           </nav>
           <div class="alt"><span id="kullanici"></span><button id="cikis">Çıkış yap</button></div>

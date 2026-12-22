@@ -1,0 +1,35 @@
+---
+import Ana from '../layouts/Ana.astro';
+import { SITE } from '../site.config';
+import { VARSAYILAN_KURALLAR } from '../uye/ortak';
+import { iptalKurali } from '../uye/randevu';
+import TaslakUyari from '../components/TaslakUyari.astro';
+---
+<Ana baslik="Üyelik koşulları" aciklama="Burçlarla Yaşıyorum üyelik koşulları." noindex>
+  <article class="yazi">
+    <h1>Üyelik koşulları</h1>
+    <TaslakUyari />
+    <h2>Üyelik</h2>
+    <p>Üyelik ücretsizdir ve 18 yaşından büyükler içindir. Bilgilerini doğru vermen ve şifreni kimseyle paylaşmaman gerekir. Hesabını istediğin an silebilirsin.</p>
+    <h2>İçeriğin niteliği</h2>
+    <p>Astroloji yorumları eğlence ve kişisel farkındalık içindir. Sağlık, hukuk veya yatırım tavsiyesi değildir.</p>
+    <h2>Astrolog başvurusu</h2>
+    <ul>
+      <li>Yüklediğin belge ve bilgilerin doğru olduğunu, fotoğrafın sana ait olduğunu kabul edersin.</li>
+      <li>Başvuruyu site yönetimi inceler. Ek belge isteyebilir, başvuruyu gerekçesini yazarak reddedebilir.</li>
+      <li>Onay, sitede profil yayınlama iznidir. Astroloğun mesleki yeterliliğine dair resmî bir belge değildir.</li>
+      <li>Profil ve fiyat değişiklikleri onaydan sonra yayınlanır.</li>
+      <li>Yanıltıcı bilgi, hakaret veya sağlık vaadi gibi durumlarda profil askıya alınabilir.</li>
+    </ul>
+    <h2>Randevu ve ödeme</h2>
+    <p>Ödeme havale/EFT iledir. Randevu, para hesabımızda görününce kesinleşir. Ayrılan süre dolduktan sonra gelen ödeme için yeni saat önerilir ya da tutar iade edilir. İade, paranın geldiği hesaba yapılır. “Deneme” yazan siparişler için para gönderilmez. Gerçek ödeme açılmadan önce ön bilgilendirme ve satış sözleşmesi ayrıca onayına sunulur.</p>
+    <ul>
+      <li>{iptalKurali(VARSAYILAN_KURALLAR)}</li>
+      <li>Oranlar değişirse randevu alırken gördüğün kural geçerli olur.</li>
+      <li>Görüşmeden sonra {VARSAYILAN_KURALLAR.itirazGun} gün içinde sorun bildirebilirsin. Astroloğun ücreti bu süre bitince aktarılır.</li>
+      <li>Kanundan doğan tüketici hakların saklıdır.</li>
+    </ul>
+    <h2>İletişim</h2>
+    <p><a href={`mailto:${SITE.eposta}`}>{SITE.eposta}</a> <span class="doldur">[Ad soyad veya şirket unvanı, adres]</span></p>
+  </article>
+</Ana>

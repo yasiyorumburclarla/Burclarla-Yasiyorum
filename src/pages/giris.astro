@@ -1,0 +1,23 @@
+---
+import Form from '../layouts/Form.astro';
+---
+<Form baslik="Giriş yap">
+  <form id="form" method="post">
+    <label for="email">E-posta</label><input id="email" name="email" type="email" autocomplete="username" required />
+    <label for="sifre">Şifre</label><input id="sifre" name="sifre" type="password" autocomplete="current-password" required />
+    <p class="kucuk"><a href="/sifre-unuttum/">Şifremi unuttum</a></p>
+    <button class="dugme">Giriş yap</button>
+    <p class="form-hata" role="alert"></p>
+  </form>
+  <p class="form-alt">Hesabın yok mu? <a href="/uye-ol/" id="diger">Üye ol</a></p>
+</Form>
+<script>
+  import { anahtarTuret, api, donus, formBagla } from '../uye/istemci';
+  document.querySelector<HTMLAnchorElement>('#diger')!.href += location.search;
+  api('durum').then((d) => d.uye && location.replace(donus())).catch(() => {});
+  formBagla(document.querySelector('#form')!, async (v) => {
+    const email = String(v.get('email'));
+    await api('giris', 'POST', { email, anahtar: await anahtarTuret(email, String(v.get('sifre'))) });
+    location.assign(donus());
+  });
+</script>

@@ -1,12 +1,12 @@
 {
   "liste": [
     { "id": "ayse", "ad": "Ayşe", "alan": "İlişki ve uyum haritası", "kategori": "İlişki", "etiketler": ["İlişki", "Uyum haritası", "Doğum haritası"], "ornek": true, "goster": true,
-      "hizmetler": [{ "tur": "goruntulu", "fiyat": 600 }, { "tur": "sesli", "fiyat": 500 }, { "tur": "yazili", "fiyat": 450 }] },
+      "hizmetler": [{ "tur": "goruntulu", "sure": 30, "fiyat": 1000 }, { "tur": "goruntulu", "sure": 45, "fiyat": 1400 }, { "tur": "yazisma", "sure": 30, "fiyat": 500 }, { "tur": "yazisma", "sure": 45, "fiyat": 700 }] },
     { "id": "fatma", "ad": "Fatma", "alan": "Doğum haritası", "kategori": "Doğum haritası", "etiketler": ["Doğum haritası", "Yükselen burç"], "ornek": true, "goster": true,
-      "hizmetler": [{ "tur": "goruntulu", "fiyat": 600 }, { "tur": "yazili", "fiyat": 450 }] },
+      "hizmetler": [{ "tur": "goruntulu", "sure": 30, "fiyat": 1000 }, { "tur": "goruntulu", "sure": 45, "fiyat": 1400 }, { "tur": "yazisma", "sure": 30, "fiyat": 500 }, { "tur": "yazisma", "sure": 45, "fiyat": 700 }] },
     { "id": "alina", "ad": "Alina", "alan": "Kariyer ve zamanlama", "kategori": "Kariyer", "etiketler": ["Kariyer", "Zamanlama"], "ornek": true, "goster": true,
-      "hizmetler": [{ "tur": "sesli", "fiyat": 500 }, { "tur": "yazili", "fiyat": 450 }] },
+      "hizmetler": [{ "tur": "goruntulu", "sure": 30, "fiyat": 1000 }, { "tur": "goruntulu", "sure": 45, "fiyat": 1400 }, { "tur": "yazisma", "sure": 30, "fiyat": 500 }, { "tur": "yazisma", "sure": 45, "fiyat": 700 }] },
     { "id": "cevriye", "ad": "Cevriye", "alan": "Yıllık öngörü", "kategori": "Yıllık öngörü", "etiketler": ["Yıllık öngörü", "Gezegen geçişleri"], "ornek": true, "goster": true,
-      "hizmetler": [{ "tur": "goruntulu", "fiyat": 600 }, { "tur": "sesli", "fiyat": 500 }] }
+      "hizmetler": [{ "tur": "goruntulu", "sure": 30, "fiyat": 1000 }, { "tur": "goruntulu", "sure": 45, "fiyat": 1400 }, { "tur": "yazisma", "sure": 30, "fiyat": 500 }, { "tur": "yazisma", "sure": 45, "fiyat": 700 }] }
   ]
 }

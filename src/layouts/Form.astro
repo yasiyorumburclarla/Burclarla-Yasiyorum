@@ -1,0 +1,8 @@
+---
+// Giriş, üyelik ve şifre sayfalarının ortak çerçevesi.
+import Ana from './Ana.astro';
+const { baslik, giris } = Astro.props as { baslik: string; giris?: string };
+---
+<Ana baslik={baslik} genis noindex>
+  <section class="bant lila form-bant"><div class="kart form-kart"><h1>{baslik}</h1>{giris && <p class="soluk">{giris}</p>}<slot /></div></section>
+</Ana>

@@ -1,0 +1,92 @@
+---
+// Randevu alma: /randevu/?astrolog=<ad>. Saatler functions/vitrin/musaitlik.ts dosyasından gelir.
+import Ana from '../layouts/Ana.astro';
+---
+<Ana baslik="Randevu al" genis noindex>
+  <section class="bant lila"><div class="kap" id="randevu-ust"><h1>Randevu al</h1><p id="bekle">Yükleniyor…</p></div></section>
+  <form class="kap randevu-izgara" id="randevu" hidden>
+    <div class="randevu-sol">
+      <fieldset><legend>Hizmet</legend><div class="secenekler" id="hizmetler"></div></fieldset>
+      <fieldset><legend>Gün</legend><div class="secenekler gunler" id="gunler"></div></fieldset>
+      <fieldset id="saat-alani" hidden><legend>Saat</legend><div class="secenekler" id="saatler"></div><p class="soluk kucuk">Saatler Türkiye saatidir.</p></fieldset>
+      <div><label class="baslik" for="konu">Astroloğa notun (isteğe bağlı)</label><textarea id="konu" name="konu" maxlength="1000" placeholder="Neyi konuşmak istersin?"></textarea><p class="soluk kucuk">Yalnızca astrolog görür.</p></div>
+    </div>
+    <aside class="kart ozet">
+      <h2>Özet</h2><dl id="ozet"></dl>
+      <p class="kucuk soluk" id="kural"></p>
+      <label class="onay-kutu"><input type="checkbox" name="kosullar" required /><span>İptal kuralını okudum, <a href="/uyelik-kosullari/" target="_blank">koşulları</a> kabul ediyorum.</span></label>
+      <p class="deneme-not"><strong>Ödeme havale/EFT iledir.</strong> Hesap bilgisi ve sipariş kodu sonraki adımda gösterilir.</p>
+      <button class="dugme" id="devam" disabled>Bu saati ayır</button><p class="form-hata" role="alert"></p>
+    </aside>
+  </form>
+</Ana>
+<style is:global>
+  #randevu-ust { padding-top: 40px; padding-bottom: 40px; } #randevu-ust .kisi { display: flex; align-items: center; gap: 20px; } #randevu-ust img { width: 96px; height: 116px; object-fit: cover; border-radius: 48px 48px 12px 12px; } #randevu-ust :is(h1, p) { margin: 0; }
+  .randevu-izgara { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: start; padding-top: 36px; padding-bottom: 80px; }
+  .randevu-sol { display: grid; gap: 30px; } .randevu-sol fieldset { border: 0; margin: 0; padding: 0; } .randevu-sol :is(legend, .baslik) { display: block; padding: 0; margin-bottom: 12px; font: 800 1.35rem var(--baslik); }
+  .secenekler { display: flex; flex-wrap: wrap; gap: 10px; } .secenekler label { position: relative; cursor: pointer; } .secenekler input { position: absolute; opacity: 0; }
+  .secenekler span { display: grid; align-content: center; min-height: 48px; padding: 8px 18px; border: 1.5px solid var(--cerceve); border-radius: 12px; color: var(--mor); font-weight: 700; line-height: 1.35; } .secenekler small { font: 400 .92rem var(--metin); color: var(--soluk); }
+  .secenekler input:checked + span { background: var(--mor); border-color: var(--mor); color: #fff; } .secenekler input:checked + span small { color: #fff; } .secenekler input:focus-visible + span { outline: 3px solid var(--mor); outline-offset: 3px; }
+  .gunler { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); } .gunler span { text-align: center; padding: 8px 6px; }
+  .randevu-sol textarea { width: 100%; min-height: 110px; padding: 12px 14px; border: 1.5px solid #cdb9ea; border-radius: 12px; color: var(--yazi); font: 1rem/1.5 var(--metin); }
+  .ozet { position: sticky; top: 96px; } .ozet h2 { font-size: 1.5rem; } .ozet dl { margin: 0 0 14px; display: grid; gap: 10px; } .ozet dl div { display: flex; justify-content: space-between; gap: 16px; } .ozet dt { color: var(--soluk); } .ozet dd { margin: 0; font-weight: 700; text-align: right; }
+  .onay-kutu { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0; font-size: .95rem; } .onay-kutu input { flex: none; width: 22px; height: 22px; accent-color: var(--mor); } .ozet .dugme { width: 100%; }
+  .deneme-not { background: var(--krem); color: var(--altin-yazi); border-radius: 12px; padding: 12px 14px; font-size: .95rem; }
+  @media (max-width: 860px) { .randevu-izgara { grid-template-columns: 1fr; gap: 30px; } .ozet { position: static; } }
+</style>
+<script>
+  import { HIZMET, metinKacis as k, tl } from '../data/hizmetler';
+  import { api, type DurumBilgi, formBagla } from '../uye/istemci';
+  import type { Hizmet } from '../uye/ortak';
+  import { iptalKurali, trSaat, zamanYaz } from '../uye/randevu';
+  type Musaitlik = { acik: boolean; ad: string; alan: string; foto: string; hizmetler: Hizmet[]; gunler: { tarih: string; saatler: number[] }[]; hata?: string };
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const astrolog = new URLSearchParams(location.search).get('astrolog') || '', form = $<HTMLFormElement>('#randevu'), dugme = $<HTMLButtonElement>('#devam');
+  let m: Musaitlik, durum: DurumBilgi, secili: Hizmet, sira = 0;
+  const al = async (sure: number): Promise<Musaitlik> => {
+    const r = await fetch(`/vitrin/musaitlik?astrolog=${encodeURIComponent(astrolog)}&sure=${sure}`), v = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(v.hata || 'Randevular şu an açılamıyor. Biraz sonra tekrar dene.');
+    return v;
+  };
+  const secenek = (ad: string, deger: string | number, ic: string) => `<label><input type="radio" name="${ad}" value="${k(deger)}"><span>${ic}</span></label>`;
+  const gunAdi = (t: string, b: Intl.DateTimeFormatOptions) => new Date(`${t}T12:00:00Z`).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', ...b });
+  const saat = () => Number(new FormData(form).get('saat')) || 0;
+  function ozetCiz() {
+    const s = saat();
+    $('#ozet').innerHTML = [['Hizmet', HIZMET[secili.tur].ad], ['Süre', `${secili.sure} dakika`], ['Zaman', s ? zamanYaz(s) : 'Seçilmedi'], ['Ücret', tl(secili.fiyat)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${k(b)}</dd></div>`).join('');
+    dugme.disabled = Boolean(durum.uye) && !s;
+  }
+  function gunCiz() {
+    $('#gunler').innerHTML = m.gunler.map((g) => secenek('gun', g.tarih, `${gunAdi(g.tarih, { weekday: 'short' })}<small>${gunAdi(g.tarih, { day: 'numeric', month: 'short' })}</small>`)).join('') || '<p>Önümüzdeki dört haftada boş saat yok. Daha sonra tekrar bak.</p>';
+    $('#saat-alani').hidden = true; $('#saatler').innerHTML = ''; ozetCiz();
+  }
+  form.addEventListener('change', async (e) => {
+    const g = e.target as HTMLInputElement;
+    if (g.name === 'hizmet') {
+      const yeni = m.hizmetler[Number(g.value)], ayni = yeni.sure === secili.sure, bu = ++sira; secili = yeni;
+      if (ayni) return ozetCiz();
+      dugme.disabled = true;
+      try { const v = await al(yeni.sure); if (bu === sira) { m = v; gunCiz(); } } catch (x) { form.querySelector('[role=alert]')!.textContent = (x as Error).message; }
+    } else if (g.name === 'gun') {
+      $('#saatler').innerHTML = m.gunler.find((x) => x.tarih === g.value)!.saatler.map((s) => secenek('saat', s, trSaat(s))).join('');
+      $('#saat-alani').hidden = false; ozetCiz();
+    } else if (g.name === 'saat') ozetCiz();
+  });
+  (async () => {
+    durum = await api<DurumBilgi>('durum');
+    m = await al(durum.kurallar.sureler[0]);
+    $('#randevu-ust').innerHTML = `<div class="kisi"><img src="${k(m.foto)}" alt=""><div><h1>${k(m.ad)} ile randevu</h1><p>${k(m.alan)}</p></div></div>`;
+    if (!m.acik || !m.hizmetler.length) { $('#randevu-ust').insertAdjacentHTML('beforeend', '<p style="margin-top:18px">Randevular yakında açılıyor.</p>'); return; }
+    secili = m.hizmetler[0];
+    if (secili.sure !== durum.kurallar.sureler[0]) m = await al(secili.sure);
+    $('#hizmetler').innerHTML = m.hizmetler.map((h, i) => secenek('hizmet', i, `${HIZMET[h.tur].ad}<small>${h.sure} dakika, ${tl(h.fiyat)}</small>`)).join('');
+    form.querySelector<HTMLInputElement>('[name=hizmet]')!.checked = true;
+    $('#kural').textContent = iptalKurali(durum.kurallar);
+    if (!durum.uye) { dugme.type = 'button'; dugme.textContent = 'Randevu için giriş yap'; dugme.addEventListener('click', () => location.assign(`/giris/?donus=${encodeURIComponent(`/randevu/?astrolog=${astrolog}`)}`)); }
+    gunCiz(); form.hidden = false;
+  })().catch((e) => { $('#bekle').textContent = (e as Error).message; });
+  formBagla(form, async (v) => {
+    const { id } = await api<{ id: string }>('randevular', 'POST', { astrolog, tur: secili.tur, sure: secili.sure, fiyat: secili.fiyat, baslangic: saat(), konu: v.get('konu'), kosullar: v.has('kosullar') });
+    location.assign(`/hesabim/#randevu/${id}`);
+  });
+</script>
