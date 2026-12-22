@@ -1,11 +1,12 @@
 import { HIZMET_TURLERI, type Kurallar } from '../../src/uye/ortak';
 import { ibanDuzelt, ibanGecerli } from '../../src/uye/havale';
+import { aktarmaVar } from '../_lib/goruntu';
 import { havaleAyari } from '../_lib/havale';
 import { hata, json } from '../_lib/ortak';
 import { ayarlariOku, bagliMi, govde, kayitYaz, type UyeEnv } from '../_lib/uyelik';
 
 export const onRequestGet: PagesFunction<UyeEnv> = async ({ env }) =>
-  bagliMi(env) ? json({ bagli: true, eposta: Boolean(env.RESEND_API_KEY), aktarma: Boolean(env.TURN_KEY_ID && env.TURN_API_TOKEN), ...(await ayarlariOku(env)), havale: await havaleAyari(env) }) : json({ bagli: false });
+  bagliMi(env) ? json({ bagli: true, eposta: Boolean(env.RESEND_API_KEY), aktarma: aktarmaVar(env), ...(await ayarlariOku(env)), havale: await havaleAyari(env) }) : json({ bagli: false });
 
 export const onRequestPut: PagesFunction<UyeEnv, any, { kullanici?: string }> = async ({ request, env, data }) => {
   if (!bagliMi(env)) return hata('Veritabanı bağlı değil', 503);
