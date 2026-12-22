@@ -1,0 +1,6 @@
+---
+import { IKON, SEMBOL, svg } from '../data/ikonlar';
+interface Props { ad?: keyof typeof IKON; burc?: string; boy?: number }
+const { ad, burc, boy = 24 } = Astro.props;
+---
+<span class="ikon" set:html={svg(burc ? SEMBOL[burc] : IKON[ad!], boy)} />

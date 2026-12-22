@@ -1,4 +1,5 @@
 ---
+import Ikon from '../../components/Ikon.astro';
 import Ana from '../../layouts/Ana.astro';
 import BurcYorum from '../../components/BurcYorum.astro';
 import Instagram from '../../components/Instagram.astro';
@@ -11,8 +12,8 @@ const y = buHafta?.data.burclar[b.slug as keyof typeof buHafta.data.burclar];
 ---
 <Ana baslik={`${b.ad} Burcu Haftalık Yorum`} aciklama={`${b.ad} burcu haftalık yorumu ve özellikleri. ${b.tanim}`}>
   <article class="yazi">
-    <div class="secici">{BURCLAR.map((x) => <a href={`/burclar/${x.slug}/`}>{x.sembol} {x.ad}</a>)}</div>
-    <div style="font-size:3.4rem;color:var(--altin);line-height:1">{b.sembol}</div>
+    <div class="secici">{BURCLAR.map((x) => <a href={`/burclar/${x.slug}/`} aria-current={x.slug === b.slug ? 'page' : undefined}><Ikon burc={x.slug} boy={18} />{x.ad}</a>)}</div>
+    <div class="yazi-sembol"><Ikon burc={b.slug} boy={64} /></div>
     <h1>{b.ad} Burcu</h1>
     <div class="bilgi">
       <span>{b.tarih}</span><span>Element: {b.element}</span><span>{b.nitelik}</span><span>Yönetici: {b.yonetici}</span>

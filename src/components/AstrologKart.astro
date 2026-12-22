@@ -1,0 +1,21 @@
+---
+import Ikon from './Ikon.astro';
+import { enDusuk, hizmetOzeti, type Astrolog } from '../data/astrologlar';
+const { a } = Astro.props as { a: Astrolog };
+---
+<article class="astrolog" data-kategori={a.kategori}>
+  <div class="astrolog-foto">
+    <img src={`/images/astrologlar/${a.id}.jpg`} alt={a.ad} width="620" height="731" loading="lazy" />
+    {a.ornek && <span class="rozet altin">Örnek profil</span>}
+  </div>
+  <div class="astrolog-bilgi">
+    <h3>{a.ad}</h3>
+    <p>{a.alan}</p>
+    <div class="satir-ikon altin-ikon"><Ikon ad="yildiz" boy={18} /> Henüz değerlendirme yok</div>
+    <div class="satir-ikon"><Ikon ad="kamera" boy={18} /> {hizmetOzeti(a)}</div>
+    <div class="astrolog-alt">
+      <span><strong>{enDusuk(a)} TL</strong>’den</span>
+      <a class="dugme kucuk-dugme" href={`/astrologlar/${a.id}/`} aria-label={`${a.ad} profilini incele`}>İncele</a>
+    </div>
+  </div>
+</article>
