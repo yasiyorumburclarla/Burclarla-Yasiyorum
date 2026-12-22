@@ -75,3 +75,6 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 ## Reklam bölümü (ana sayfa)
 - `src/components/Reklamlar.astro` + `src/data/reklam.ts` (`reklamHtml`). Videolar `public/videolar/`. Örnek reklamı kaldırmak için `ORNEK_REKLAMLAR` listesini boşalt. Gerçek reklamlar tarayıcıda `GET /vitrin/reklamlar` ucundan eklenir.
 - Her kartta "Reklam" etiketi olur; gerçek olmayan kişiler ayrıca "Örnek profil" etiketi taşır ve bağlantıları kapalıdır.
+
+## Tanıtım videoları
+- `src/components/TanitimVideo.astro` (`ad="danisan"` ya da `"astrolog"`), dosyalar `public/videolar/{danisan,astrolog}.{mp4,jpg}` (720x900, 30 sn). Ana sayfada `#nasil` ve `#astrolog-ol`, ayrıca `/astrolog-basvurusu/`. Komisyon, süre veya ödeme kuralı değişirse videolar da yenilenmeli.
