@@ -1,17 +1,17 @@
 {
   "liste": [
     {
-      "id": "gorusme-nerede",
-      "soru": "Görüşme nerede yapılıyor?",
-      "bolum": "Görüşmeler",
-      "yanit": "Görüşmeler sitenin içinde, yalnızca sana ve astroloğuna açılan özel bir odada yapılır. Program indirmen gerekmez. Randevu saatine 10 dakika kala panelindeki “Görüşmeye katıl” düğmesi açılır.",
-      "yayinda": false
-    },
-    {
       "id": "kayit",
       "soru": "Görüşmeler kaydediliyor mu?",
       "bolum": "Görüşmeler",
       "yanit": "Hayır. Görüntülü görüşmeler kaydedilmez. Yazışmalar da sorun bildirme süresi dolunca kalıcı olarak silinir.",
+      "yayinda": false
+    },
+    {
+      "id": "gorusme-nerede",
+      "soru": "Görüşme nerede yapılıyor?",
+      "bolum": "Görüşmeler",
+      "yanit": "Görüşmeler sitenin içinde, yalnızca sana ve astroloğuna açılan özel bir odada yapılır. Program indirmen gerekmez. Randevu saatine 10 dakika kala panelindeki “Görüşmeye katıl” düğmesi açılır.",
       "yayinda": false
     },
     {
