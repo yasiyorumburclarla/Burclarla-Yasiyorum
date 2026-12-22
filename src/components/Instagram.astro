@@ -106,12 +106,12 @@ const hesap = new URL(SITE.instagram).pathname.replaceAll('/', '');
 
 <style>
   .insta {
-    --i-zemin: linear-gradient(135deg, #f8f3fd, #efe6fa 60%, #fbf3df);
-    --i-yazi: #3b2a63;
-    --i-soluk: #6a5c8c;
-    --i-mor: #7657b8;
-    --i-altin: #f2d893;
-    --i-perde: #efe6faf0;
+    --i-zemin: #ece3fb;
+    --i-yazi: #33214f;
+    --i-soluk: #655879;
+    --i-mor: #7650c4;
+    --i-altin: #f6d486;
+    --i-perde: #f8f4fef0;
     margin-top: 72px; padding: 40px; border-radius: 24px;
     background: var(--i-zemin); color: var(--i-yazi);
   }
@@ -119,7 +119,7 @@ const hesap = new URL(SITE.instagram).pathname.replaceAll('/', '');
   .insta-hesap { color: var(--i-mor); font-weight: 600; }
   h2 { margin: 4px 0 8px; }
   p { margin: 0; color: var(--i-soluk); max-width: 520px; }
-  .insta-takip { padding: 12px 22px; border-radius: 99px; background: var(--i-altin); color: var(--i-yazi); font-weight: 600; white-space: nowrap; }
+  .insta-takip { padding: 12px 22px; border-radius: 12px; background: var(--i-mor); color: #fff; font-weight: 600; white-space: nowrap; }
   .insta-takip:hover { text-decoration: none; filter: brightness(1.06); }
   .insta-alan { margin-top: 28px; }
   .insta-serit {
@@ -130,7 +130,7 @@ const hesap = new URL(SITE.instagram).pathname.replaceAll('/', '');
   .insta-serit::-webkit-scrollbar { display: none; }
   li { scroll-snap-align: start; }
   .insta-kart { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-  .insta-kapak { position: relative; display: block; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #ddd0f0; box-shadow: 0 8px 20px #3b2a6326; }
+  .insta-kapak { position: relative; display: block; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; background: #ddd0f0; box-shadow: 0 8px 20px #33214f26; }
   .insta-kapak img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
   .insta-kart:hover img { transform: scale(1.04); }
   .insta-oynat { position: absolute; left: 10px; bottom: 10px; width: 34px; }
@@ -139,12 +139,12 @@ const hesap = new URL(SITE.instagram).pathname.replaceAll('/', '');
   .insta-ad { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: 12px; font-weight: 600; font-size: .95rem; line-height: 1.4; }
   time { display: block; margin-top: 4px; color: var(--i-soluk); font-size: .85rem; }
   .insta-oklar { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
-  .insta-oklar button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #c9b6e8; background: #fff; color: var(--i-mor); font-size: 1.1rem; cursor: pointer; }
+  .insta-oklar button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #d3c3ef; background: #fff; color: var(--i-mor); font-size: 1.1rem; cursor: pointer; }
   .insta-oklar button:disabled { opacity: .35; cursor: default; }
   .insta :is(a, button, ul):focus-visible { outline: 3px solid var(--i-mor); outline-offset: 3px; }
   .insta-pencere { border: 0; padding: 0; background: none; color: var(--i-yazi); text-align: center; overflow: visible; }
   .insta-pencere::backdrop { background: var(--i-perde); }
-  .insta-pencere video { display: block; height: min(78vh, 760px); max-width: 92vw; aspect-ratio: 9 / 16; border-radius: 16px; background: #ddd0f0; box-shadow: 0 16px 48px #3b2a6333; }
+  .insta-pencere video { display: block; height: min(78vh, 760px); max-width: 92vw; aspect-ratio: 9 / 16; border-radius: 18px; background: #ddd0f0; box-shadow: 0 16px 48px #33214f33; }
   .insta-pencere a { display: inline-block; margin-top: 14px; color: var(--i-mor); font-weight: 600; }
   .insta-kapat { position: absolute; z-index: 1; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--i-yazi); font-size: 1.6rem; line-height: 1; cursor: pointer; }
   @media (max-width: 720px) {
