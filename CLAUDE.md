@@ -31,3 +31,6 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 ## Görünüm ve astrolog vitrini
 - Tema: açık lila, mor ve altın; koyu/siyah zemin yok. Renkler `src/styles/global.css` ve `src/admin/admin.css` başındaki değişkenlerde. Yazı tipi: Red Hat Display (başlık) + Red Hat Text. İkon ve burç sembolleri: `src/data/ikonlar.ts` (`<Ikon ad="..." />`, `<Ikon burc="koc" />`); emoji kullanma.
 - Astrologlar: `admin-veri/astrologlar.json`, görsel `public/images/astrologlar/<id>.jpg`. `goster: false` profili siteden kaldırır (panelde Astrologlar bölümü). `ornek: true` profiller etiketlidir, satın alınamaz; bunlara puan veya yorum yazma.
+
+## İletişim bilgileri
+- E-posta, şehir ve Instagram `src/site.config.ts` içinde; alt bilgi ve `/iletisim/` oradan okur. Alan adına ait e-posta alınınca yalnızca `eposta` değişir.

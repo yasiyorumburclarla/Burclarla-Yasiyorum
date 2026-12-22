@@ -58,7 +58,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           <p>© {new Date().getFullYear()} {SITE.ad}</p>
         </div>
         <nav aria-label="Sayfalar">{menu.map((m) => <a href={m.href}>{m.ad}</a>)}</nav>
-        <nav aria-label="Bizi takip et"><a href={SITE.instagram} target="_blank" rel="noopener">Instagram</a><a href="/rss.xml">RSS</a></nav>
+        <nav aria-label="İletişim">
+          <a href="/iletisim/">İletişim</a>
+          {SITE.eposta && <a href={`mailto:${SITE.eposta}`}>{SITE.eposta}</a>}
+          <a href={SITE.instagram} target="_blank" rel="noopener">Instagram</a>
+          <a href="/rss.xml">RSS</a>
+          <span class="sehir">{SITE.sehir}</span>
+        </nav>
       </div>
     </footer>
   </body>
