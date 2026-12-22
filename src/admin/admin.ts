@@ -10,6 +10,7 @@ import { kesinti, para, RANDEVU_DURUM, type RandevuDurumu } from '../uye/randevu
 import { SEMBOL, svg } from '../data/ikonlar';
 import { SITE as SITE_AYAR } from '../site.config';
 import { aramaBagla } from './arama';
+import { aktarmaDene } from './goruntu-dene';
 import { gelirRaporu, islemGecmisi } from './raporlar';
 import { astrologSayfasi, bekleyenler, danisanlar, sorunlar } from './pazaryeri';
 import { siteMetinleri } from './site-metinleri';
@@ -675,7 +676,7 @@ async function yorumListe() {
 
 // ---------- kurallar ve ayarlar ----------
 async function ayarlarSayfasi() {
-  const v = await api<{ bagli: boolean; eposta: boolean; uyelikAcik: boolean; basvuruAcik: boolean; randevuAcik: boolean; reklamAcik: boolean; kurallar: Kurallar; havale: HavaleAyari }>('/api/ayarlar');
+  const v = await api<{ bagli: boolean; eposta: boolean; aktarma: boolean; uyelikAcik: boolean; basvuruAcik: boolean; randevuAcik: boolean; reklamAcik: boolean; kurallar: Kurallar; havale: HavaleAyari }>('/api/ayarlar');
   if (!v.bagli) { ana().innerHTML = '<div class="ust"><h1>Kurallar ve ayarlar</h1></div><div class="kart">Veritabanı henüz bağlanmadı.</div>'; return; }
   const k = v.kurallar;
   const alan = (ad: string, etiket: string, deger: unknown, ek = 'type="number" min="0"') => `<div><label for="k-${ad}">${etiket}</label><input id="k-${ad}" name="${ad}" value="${kacis(deger)}" ${ek} required></div>`;
@@ -684,7 +685,7 @@ async function ayarlarSayfasi() {
   ana().innerHTML = `<div class="ust"><h1>Kurallar ve ayarlar</h1></div>${eksik.length ? `<div class="bilgi"><div><b>Gerçek üyelere açmadan önce</b><br>${eksik.join('<br>')}</div></div>` : ''}
     <form id="ayar-form" style="display:grid;gap:16px;max-width:760px">
       <div class="kart"><h2>Üyelik</h2>${kutu('uyelikAcik', 'Üyelik açık', 'Kapalıyken yeni hesap açılamaz, var olan üyeler girebilir.', v.uyelikAcik)}${kutu('basvuruAcik', 'Astrolog başvuruları açık', 'Üyelik de açık olmalı.', v.basvuruAcik)}</div>
-      <div class="kart"><h2>Randevu</h2>${kutu('randevuAcik', 'Randevu alma açık', 'Ödeme havale iledir. Görüntülü görüşme bağlanana kadar yalnızca denemek için aç.', v.randevuAcik)}</div>
+      <div class="kart"><h2>Randevu</h2>${kutu('randevuAcik', 'Randevu alma açık', `Ödeme havale iledir. ${v.aktarma ? 'Görüntülü görüşmede Cloudflare aktarma sunucusu bağlı.' : 'Görüntülü görüşme doğrudan bağlanır; bazı ağlarda görüntü kurulamayabilir, o zaman yazışma kullanılır.'}`, v.randevuAcik)}<button class="btn ikinci" type="button" id="g-dene">Görüntülü bağlantıyı dene</button><p id="g-sonuc" class="etk" role="status" style="margin:10px 0 0"></p></div>
       <div class="kart"><h2>Havale hesabı</h2>${kutu('havaleDeneme', 'Deneme: örnek hesap göster', 'Açıkken üyeler gerçek IBAN’ı görmez ve para göndermemeleri yazılır. Kapatınca aşağıdaki hesap, yalnızca siparişi olan üyeye gösterilir.', v.havale.deneme)}
         <label for="k-iban">IBAN</label><input id="k-iban" name="iban" autocomplete="off" maxlength="40" value="${kacis(ibanYaz(v.havale.iban))}">
         <div class="satir2"><div><label for="k-alici">Alıcı adı soyadı</label><input id="k-alici" name="alici" autocomplete="off" maxlength="100" value="${kacis(v.havale.ad)}"></div><div><label for="k-banka">Banka</label><input id="k-banka" name="banka" maxlength="60" value="${kacis(v.havale.banka)}"></div>${alan('havaleSaat', 'Ödeme için süre (saat)', v.havale.saat, 'type="number" min="1" max="72"')}</div></div>
@@ -695,14 +696,19 @@ async function ayarlarSayfasi() {
         <div class="satir2">${alan('fiyatMin', 'En düşük fiyat (TL)', k.fiyatMin)}${alan('fiyatMax', 'En yüksek fiyat (TL)', k.fiyatMax)}</div></div>
       <div class="kart"><h2>Komisyon ve iptal</h2><p class="etk" style="margin-top:-8px">Değişiklik yalnızca yeni randevulara uygulanır.</p><div class="satir2">${alan('komisyon', 'Platform payı (%)', k.komisyon)}${alan('iptalSaat', 'Ücretsiz iptal (saat)', k.iptalSaat)}${alan('gecIptalIade', 'Geç iptalde iade (%)', k.gecIptalIade)}${alan('itirazGun', 'Sorun bildirme süresi (gün)', k.itirazGun)}</div></div>
       <div><button class="btn ana">Ayarları kaydet</button></div></form>`;
-  const f = $<HTMLFormElement>('#ayar-form');
+  const f = $<HTMLFormElement>('#ayar-form'), dene = $<HTMLButtonElement>('#g-dene'), sonuc = $('#g-sonuc');
+  dene.addEventListener('click', async () => {
+    dene.disabled = true; sonuc.textContent = 'Deneniyor…';
+    try { await aktarmaDene(); sonuc.textContent = 'Çalışıyor. İki uç Cloudflare aktarma sunucusu üzerinden bağlandı.'; } catch (err) { sonuc.textContent = `Çalışmıyor. ${(err as Error).message}`; }
+    dene.disabled = false;
+  });
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const d = new FormData(f), acik = d.has('uyelikAcik');
     if (acik && !v.uyelikAcik && !confirm(`Üyelik herkese açılsın mı?${eksik.length ? `\n\n${eksik.join('\n')}` : ''}`)) return;
     if (d.has('randevuAcik') && !v.randevuAcik && !confirm(`Randevu alma açılsın mı? ${d.has('havaleDeneme') ? 'Havale deneme açık, gerçek ödeme alınmaz.' : 'Üyeler gerçek havale yapacak.'}`)) return;
     if (v.havale.deneme && !d.has('havaleDeneme') && !confirm('Gerçek havale açılsın mı? Üyeler yazdığın IBAN’a para göndermeye başlar.')) return;
-    await meşgul($<HTMLButtonElement>('button', f), async () => {
+    await meşgul($<HTMLButtonElement>('.btn.ana', f), async () => {
       try {
         await api('/api/ayarlar', { method: 'PUT', body: JSON.stringify({ uyelikAcik: acik, basvuruAcik: d.has('basvuruAcik'), randevuAcik: d.has('randevuAcik'), reklamAcik: d.has('reklamAcik'), havale: { iban: d.get('iban'), ad: d.get('alici'), banka: d.get('banka'), deneme: d.has('havaleDeneme'), saat: Number(d.get('havaleSaat')) }, kurallar: {
           ...Object.fromEntries(['komisyon', 'iptalSaat', 'gecIptalIade', 'itirazGun', 'reklamFiyat', 'reklamGun', 'reklamEnCok', 'fiyatMin', 'fiyatMax'].map((x) => [x, Number(d.get(x))])),
