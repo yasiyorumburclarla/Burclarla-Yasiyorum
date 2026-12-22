@@ -1,5 +1,6 @@
 ---
 import Ana from '../layouts/Ana.astro';
+import { SITE } from '../site.config';
 import TaslakUyari from '../components/TaslakUyari.astro';
 const satirlar = [
   ['Üyelik hesabı', 'Ad, e-posta, şifrenin geri çevrilemeyen özeti', 'Hesabını açmak, girişini sağlamak', 'Sözleşmenin kurulması ve ifası'],
@@ -15,7 +16,7 @@ const satirlar = [
     <TaslakUyari />
     <p>6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 10. maddesi uyarınca, verilerini nasıl işlediğimizi açıklıyoruz.</p>
     <h2>Veri sorumlusu</h2>
-    <p>Burçlarla Yaşıyorum. <span class="doldur">[Ad soyad veya şirket unvanı, adres]</span> İletişim: <a href="mailto:yasiyorumburclarla@gmail.com">yasiyorumburclarla@gmail.com</a></p>
+    <p>Burçlarla Yaşıyorum. <span class="doldur">[Ad soyad veya şirket unvanı, adres]</span> İletişim: <a href={`mailto:${SITE.eposta}`}>{SITE.eposta}</a></p>
     <h2>Hangi veriyi neden işliyoruz?</h2>
     <div class="tablo-kap"><table><thead><tr><th>Konu</th><th>Veri</th><th>Amaç</th><th>Hukuki sebep</th></tr></thead><tbody>{satirlar.map((s) => <tr>{s.map((h) => <td>{h}</td>)}</tr>)}</tbody></table></div>
     <h2>Nasıl topluyoruz?</h2>

@@ -1,5 +1,6 @@
 ---
 import Ana from '../layouts/Ana.astro';
+import { SITE } from '../site.config';
 import TaslakUyari from '../components/TaslakUyari.astro';
 ---
 <Ana baslik="Üyelik koşulları" aciklama="Burçlarla Yaşıyorum üyelik koşulları." noindex>
@@ -21,6 +22,6 @@ import TaslakUyari from '../components/TaslakUyari.astro';
     <h2>Randevu ve ödeme</h2>
     <p>Randevu ve ödeme henüz açık değildir. Açılmadan önce iptal, iade ve ödeme koşulları ayrıca onayına sunulur.</p>
     <h2>İletişim</h2>
-    <p><a href="mailto:yasiyorumburclarla@gmail.com">yasiyorumburclarla@gmail.com</a> <span class="doldur">[Ad soyad veya şirket unvanı, adres]</span></p>
+    <p><a href={`mailto:${SITE.eposta}`}>{SITE.eposta}</a> <span class="doldur">[Ad soyad veya şirket unvanı, adres]</span></p>
   </article>
 </Ana>

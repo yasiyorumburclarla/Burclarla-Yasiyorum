@@ -128,7 +128,7 @@ details { border-top: 1px solid var(--cizgi); padding: 14px 0; } .menu-dar { bor
 
 footer { background: var(--lila); padding: 44px 0 36px; font-size: .95rem; }
 footer .kap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 28px 40px; }
-footer p { margin: 14px 0 0; } footer nav { display: flex; flex-direction: column; } footer nav a { color: var(--yazi); text-decoration: none; padding: 6px 0; } footer nav a:hover { color: var(--mor); text-decoration: underline; }
+footer p { margin: 14px 0 0; } footer nav { display: flex; flex-direction: column; } footer nav a { color: var(--yazi); text-decoration: none; padding: 6px 0; } footer .sehir { padding: 6px 0; color: var(--soluk); } footer nav a { overflow-wrap: anywhere; } footer nav a:hover { color: var(--mor); text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 @media (max-width: 480px) { .acilis-gorsel { padding-inline: 44px; } }
 
@@ -149,3 +149,4 @@ footer p { margin: 14px 0 0; } footer nav { display: flex; flex-direction: colum
 .hakkinda { display: grid; gap: 12px; overflow-wrap: anywhere; }
 .taslak-uyari { background: var(--krem); border-color: var(--altin); } .doldur { background: var(--krem); color: var(--altin-yazi); }
 .tablo-kap { overflow-x: auto; } .tablo-kap table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: .95rem; } .tablo-kap :is(th, td) { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--cizgi); }
+.iletisim { margin: 24px 0 0; display: grid; gap: 20px; } .iletisim dt { color: var(--soluk); font-size: .95rem; } .iletisim dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }

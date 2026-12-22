@@ -1,0 +1,16 @@
+---
+import Ana from '../layouts/Ana.astro';
+import { SITE } from '../site.config';
+const instagramAdi = '@' + new URL(SITE.instagram).pathname.replaceAll('/', '');
+---
+<Ana baslik="İletişim" aciklama="Burçlarla Yaşıyorum iletişim bilgileri.">
+  <article class="yazi">
+    <h1>İletişim</h1>
+    <p>Soruların, önerilerin ve iş birliği teklifleri için bize ulaşabilirsin.</p>
+    <dl class="iletisim">
+      {SITE.eposta && <div><dt>E-posta</dt><dd><a href={`mailto:${SITE.eposta}`}>{SITE.eposta}</a></dd></div>}
+      <div><dt>Instagram</dt><dd><a href={SITE.instagram} target="_blank" rel="noopener">{instagramAdi}</a></dd></div>
+      <div><dt>Şehir</dt><dd>{SITE.sehir}</dd></div>
+    </dl>
+  </article>
+</Ana>

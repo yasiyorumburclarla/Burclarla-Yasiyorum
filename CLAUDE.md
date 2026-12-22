@@ -40,3 +40,6 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Üyelik ve başvurular panelden açılır (Kurallar ve ayarlar), varsayılan kapalıdır. Hizmet türü, süre, fiyat aralığı ve komisyon da oradadır.
 - İsteğe bağlı Secret: `RESEND_API_KEY` (doğrulama, şifre yenileme ve sonuç e-postaları). Metinler (`/kvkk`, `/uyelik-kosullari`) değişince `METIN_SURUMU`'nu güncelle.
 - Yerel test: `npx wrangler pages dev dist --d1 DB --kv BELGELER --kv INSTAGRAM_KV`.
+
+## İletişim bilgileri
+- E-posta, şehir ve Instagram `src/site.config.ts` içinde; alt bilgi ve `/iletisim/` oradan okur. Alan adına ait e-posta alınınca yalnızca `eposta` değişir.
