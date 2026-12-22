@@ -1,28 +1,15 @@
 // Üye paneli: genel bakış, bilgiler, astrolog başvurusu/profili, güvenlik.
 import { HIZMET } from '../data/hizmetler';
 import { videoHazirla } from './video';
+import { $, $$, ana, bildir, form as durumu, hataBildir, kacis, tarih } from './arayuz';
+import { randevuDetay, randevuListesi, takvimSayfasi, yaklasanKarti } from './randevularim';
 import { anahtarTuret, api, ApiHatasi, type DurumBilgi, formBagla } from './istemci';
 import { type BaglantiTuru, BAGLANTILAR, type BasvuruAlanlari, type Durum, DURUMLAR, DUZENLENEBILIR, enBuyuk, ETIKETLER, HIZMET_TURLERI, KATEGORILER, SAAT_BILINMIYOR, SIFRE_EN_AZ, TEK_DOSYA } from './ortak';
 
 type BelgeBilgi = { id: string; tur: string; ad: string; mime: string; boyut: number; yayinda: boolean };
 type Basvuru = { durum: Durum | null; alanlar: BasvuruAlanlari; degisiklik: boolean; mesaj: string; gonderme: number | null; profil: { slug: string; goster: boolean } | null; belgeler: BelgeBilgi[] };
 
-const $ = <T extends HTMLElement = HTMLElement>(s: string, k: ParentNode = document) => k.querySelector(s) as T;
-const $$ = <T extends HTMLElement = HTMLElement>(s: string, k: ParentNode = document) => [...k.querySelectorAll(s)] as T[];
-const kacis = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const ana = () => $('#icerik');
-const tarih = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
-let durum: DurumBilgi, basvuru: Basvuru, degisti = false;
-
-function bildir(metin: string, hata = false) {
-  const b = $('#bildirim');
-  b.textContent = metin; b.className = hata ? 'hata' : ''; b.hidden = false;
-  clearTimeout((b as any)._t); (b as any)._t = setTimeout(() => (b.hidden = true), hata ? 7000 : 3500);
-}
-const hataBildir = (e: unknown) => {
-  if (e instanceof ApiHatasi && e.durum === 401) { degisti = false; location.assign(`/giris/?donus=/hesabim/${encodeURIComponent(location.hash.split('/')[0])}`); return; }
-  bildir((e as Error).message, true);
-};
+let durum: DurumBilgi, basvuru: Basvuru;
 
 // ---------- genel bakış ----------
 const DURUM_METNI: Record<Durum, string> = {
@@ -41,17 +28,18 @@ function dogrulamaBagla() {
   });
 }
 
-function genel() {
+async function genel() {
+  const randevular = await yaklasanKarti(durum.randevuAcik);
   const u = durum.uye!, d = basvuru.durum, sira = d ? { taslak: 1, reddedildi: 1, gonderildi: 2, ek_belge: 2, incelemede: 3, onaylandi: 4, askida: 4 }[d] : 0;
   ana().innerHTML = `<div class="ust"><h1>Merhaba ${kacis(u.ad)}</h1><a class="btn ikinci" href="/astrologlar/">Astrologlara bak</a></div>
     ${dogrulamaKutusu()}
     ${d ? `<div class="kart vurgu"><h2>${d === 'onaylandi' || d === 'askida' ? 'Astrolog profilin' : 'Astrolog başvurun'} ${rozet(d)}</h2><p>${DURUM_METNI[d]}</p>
       <a class="btn ana" href="#basvuru">${d === 'taslak' ? 'Devam et' : 'Ayrıntıları gör'}</a>
       ${sira < 4 ? `<ol class="asamalar">${['Hazırlık', 'Gönderildi', 'İnceleme', 'Onay'].map((a, i) => `<li class="${i < sira ? 'tamam' : ''}">${a}</li>`).join('')}</ol>` : ''}</div>` : ''}
+    ${randevular}
     <div class="kart"><h2>Doğum bilgilerin</h2>
       ${[['Doğum tarihi', u.dogumTarihi && tarih(u.dogumTarihi)], ['Doğum saati', u.dogumSaati === SAAT_BILINMIYOR ? 'Bilinmiyor' : u.dogumSaati], ['Doğum yeri', u.dogumYeri]].map(([a, b]) => `<div class="satir-bilgi"><span class="etk">${a}</span><b>${kacis(b || 'Girilmedi')}</b></div>`).join('')}
       <p class="etk">Randevu aldığın astrolog hazırlanırken görür.</p><a class="btn ikinci" href="#dogum">Bilgileri düzenle</a></div>
-    <div class="kart"><h2>Randevular</h2><p>Randevu alma yakında açılıyor. Randevuların burada görünecek.</p></div>
     ${!d && durum.basvuruAcik ? '<div class="kart"><h2>Astrolog musun?</h2><p>Belgelerini yükle, profilini hazırla. Onaylanınca vitrinde yer al.</p><a class="btn ikinci" href="#basvuru">Başvuruya başla</a></div>' : ''}`;
   dogrulamaBagla();
 }
@@ -71,7 +59,7 @@ function dogum() {
   $('[name=saatBilinmiyor]').addEventListener('change', (e) => ($<HTMLInputElement>('#ds').disabled = (e.target as HTMLInputElement).checked));
   formBagla($('form'), async (v) => {
     await api('hesap', 'PUT', Object.fromEntries(v));
-    durum = await api('durum'); degisti = false; bildir('Kaydedildi.');
+    durum = await api('durum'); durumu.degisti = false; bildir('Kaydedildi.');
   });
 }
 
@@ -146,7 +134,7 @@ async function basvuruSayfasi() {
   });
   const etiketSinir = () => { const s = $$<HTMLInputElement>('#etiketler input'); const dolu = s.filter((x) => x.checked).length >= 4; s.forEach((x) => (x.disabled = dolu && !x.checked)); };
   hizmetHesap(); etiketSinir();
-  form.addEventListener('input', () => { degisti = true; hizmetHesap(); etiketSinir(); });
+  form.addEventListener('input', () => { durumu.degisti = true; hizmetHesap(); etiketSinir(); });
   form.addEventListener('submit', (e) => e.preventDefault());
 
   const sec = $<HTMLInputElement>('#dosya'); let tur = 'sertifika';
@@ -178,7 +166,7 @@ async function basvuruSayfasi() {
     const isaret = (id: string) => $<HTMLInputElement>(`#b-${id}`).checked;
     try {
       await api('basvuru', 'PUT', { alanlar: formOku(), gonder, beyanlar: { dogruluk: isaret('dogruluk'), yayin: isaret('yayin'), aydinlatma: isaret('aydinlatma') } });
-      degisti = false; bildir(gonder ? 'Gönderildi. Sonucu burada göreceksin.' : 'Taslak kaydedildi.');
+      durumu.degisti = false; bildir(gonder ? 'Gönderildi. Sonucu burada göreceksin.' : 'Taslak kaydedildi.');
       if (gonder) { await basvuruSayfasi(); scrollTo(0, 0); }
     } catch (x) {
       if (x instanceof ApiHatasi && x.durum !== 401) { kutu.innerHTML = `<b>${kacis(x.message)}</b>${x.eksikler?.length ? `<ul>${x.eksikler.map((y) => `<li>${kacis(y)}</li>`).join('')}</ul>` : ''}`; kutu.hidden = false; } else hataBildir(x);
@@ -203,22 +191,22 @@ function guvenlik() {
   const sifreForm = $<HTMLFormElement>('#sifre-form');
   formBagla(sifreForm, async (v) => {
     const [eski, yeni] = await Promise.all([anahtarTuret(email, String(v.get('eski'))), anahtarTuret(email, String(v.get('yeni')))]);
-    await api('sifre', 'PUT', { eski, yeni }); sifreForm.reset(); bildir('Şifren değişti.'); degisti = false;
+    await api('sifre', 'PUT', { eski, yeni }); sifreForm.reset(); bildir('Şifren değişti.'); durumu.degisti = false;
   });
-  formBagla($('#sil-form'), async (v) => { await api('hesap', 'DELETE', { anahtar: await anahtarTuret(email, String(v.get('sifre'))) }); degisti = false; location.assign('/'); });
+  formBagla($('#sil-form'), async (v) => { await api('hesap', 'DELETE', { anahtar: await anahtarTuret(email, String(v.get('sifre'))) }); durumu.degisti = false; location.assign('/'); });
 }
 
 // ---------- yönlendirme ----------
-const BOLUMLER: Record<string, () => void | Promise<void>> = { genel, dogum, basvuru: basvuruSayfasi, guvenlik };
-let onceki = '';
+const BOLUMLER: Record<string, (param: string) => void | Promise<void>> = { genel, dogum, randevular: randevuListesi, randevu: randevuDetay, takvim: takvimSayfasi, basvuru: basvuruSayfasi, guvenlik };
+let onceki = '', oncekiAdres = '';
 async function yonlendir() {
   const [b, jeton] = location.hash.slice(1).split('/');
   if (b === 'dogrula' && jeton) return dogrula(jeton);
-  if (degisti && !confirm('Kaydedilmemiş değişiklikler var. Çıkılsın mı?')) { history.replaceState(null, '', `#${onceki}`); return; }
-  degisti = false; onceki = BOLUMLER[b] ? b : 'genel';
-  $$('.nav a').forEach((a) => { const s = a.dataset.b === onceki; a.classList.toggle('aktif', s); s ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  if (durumu.degisti && !confirm('Kaydedilmemiş değişiklikler var. Çıkılsın mı?')) { history.replaceState(null, '', `#${oncekiAdres}`); return; }
+  durumu.degisti = false; onceki = Object.hasOwn(BOLUMLER, b) ? b : 'genel'; oncekiAdres = location.hash.slice(1);
+  $$('.nav a').forEach((a) => { const s = a.dataset.b === (onceki === 'randevu' ? 'randevular' : onceki); a.classList.toggle('aktif', s); s ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   $('#yan').classList.remove('acik'); $('#menu-ac').setAttribute('aria-expanded', 'false');
-  try { await BOLUMLER[onceki](); } catch (e) { hataBildir(e); }
+  try { await BOLUMLER[onceki](jeton || ''); } catch (e) { hataBildir(e); }
 }
 async function dogrula(jeton: string) {
   history.replaceState(null, '', '#genel');
@@ -230,14 +218,14 @@ async function baslat() {
   if (!durum.uye) { location.replace(`/${durum.uyelikAcik ? 'giris' : 'uye-ol'}/${location.hash ? `?donus=/hesabim/${encodeURIComponent(location.hash.split('/')[0])}` : ''}`); return; }
   basvuru = await api('basvuru');
   $('#kullanici').textContent = durum.uye.email;
-  if (basvuru.profil) $('#basvuru-ad').textContent = 'Astrolog profilim';
+  if (basvuru.profil) { $('#basvuru-ad').textContent = 'Astrolog profilim'; $('#takvim-link').hidden = false; }
   $('#bekle').hidden = true; $('#panel').hidden = false;
   await yonlendir();
 }
 window.addEventListener('hashchange', yonlendir);
-window.addEventListener('beforeunload', (e) => { if (degisti) e.preventDefault(); });
-document.addEventListener('input', (e) => { if ((e.target as HTMLElement).closest('#icerik form:not(#sil-form):not(#sifre-form)')) degisti = true; });
+window.addEventListener('beforeunload', (e) => { if (durumu.degisti) e.preventDefault(); });
+document.addEventListener('input', (e) => { if ((e.target as HTMLElement).closest('#icerik form:not(#sil-form):not(#sifre-form)')) durumu.degisti = true; });
 $('#menu-ac').addEventListener('click', () => $('#menu-ac').setAttribute('aria-expanded', String($('#yan').classList.toggle('acik'))));
-$('#cikis').addEventListener('click', async () => { await api('cikis', 'POST').catch(() => {}); degisti = false; location.assign('/'); });
+$('#cikis').addEventListener('click', async () => { await api('cikis', 'POST').catch(() => {}); durumu.degisti = false; location.assign('/'); });
 const acilisJetonu = location.hash.match(/^#dogrula\/(.+)$/);
 (acilisJetonu ? dogrula(acilisJetonu[1]) : baslat()).catch((e) => { $('#bekle').textContent = (e as Error).message; });

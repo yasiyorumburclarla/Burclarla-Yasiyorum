@@ -28,8 +28,8 @@ export type BaglantiTuru = keyof typeof BAGLANTILAR;
 export const BELGE_EN_COK = 8;
 
 // Astrolog, açık her hizmet türünde her süre için ayrı fiyat belirler. Hepsi panelden değişir.
-export type Kurallar = { komisyon: number; iptalSaat: number; gecIptalIade: number; fiyatMin: number; fiyatMax: number; sureler: number[]; acikHizmetler: HizmetTuru[] };
-export const VARSAYILAN_KURALLAR: Kurallar = { komisyon: 25, iptalSaat: 24, gecIptalIade: 50, fiyatMin: 300, fiyatMax: 2500, sureler: [30, 45], acikHizmetler: ['goruntulu', 'yazisma'] };
+export type Kurallar = { komisyon: number; iptalSaat: number; gecIptalIade: number; itirazGun: number; fiyatMin: number; fiyatMax: number; sureler: number[]; acikHizmetler: HizmetTuru[] };
+export const VARSAYILAN_KURALLAR: Kurallar = { komisyon: 25, iptalSaat: 24, gecIptalIade: 50, itirazGun: 3, fiyatMin: 300, fiyatMax: 2500, sureler: [30, 45], acikHizmetler: ['goruntulu', 'yazisma'] };
 export const gecerliHizmetler = (h: Hizmet[], k: Kurallar) => h.filter((x) => k.acikHizmetler.includes(x.tur) && k.sureler.includes(x.sure));
 
 export const SAAT_BILINMIYOR = 'bilinmiyor';

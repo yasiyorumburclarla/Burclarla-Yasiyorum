@@ -1,6 +1,8 @@
 ---
 import Ana from '../layouts/Ana.astro';
 import { SITE } from '../site.config';
+import { VARSAYILAN_KURALLAR } from '../uye/ortak';
+import { iptalKurali } from '../uye/randevu';
 import TaslakUyari from '../components/TaslakUyari.astro';
 ---
 <Ana baslik="Üyelik koşulları" aciklama="Burçlarla Yaşıyorum üyelik koşulları." noindex>
@@ -20,7 +22,13 @@ import TaslakUyari from '../components/TaslakUyari.astro';
       <li>Yanıltıcı bilgi, hakaret veya sağlık vaadi gibi durumlarda profil askıya alınabilir.</li>
     </ul>
     <h2>Randevu ve ödeme</h2>
-    <p>Randevu ve ödeme henüz açık değildir. Açılmadan önce iptal, iade ve ödeme koşulları ayrıca onayına sunulur.</p>
+    <p>Randevu alma şu an yalnızca deneme amaçlıdır, ücret tahsil edilmez. Gerçek ödeme açılmadan önce ön bilgilendirme ve satış sözleşmesi ayrıca onayına sunulur.</p>
+    <ul>
+      <li>{iptalKurali(VARSAYILAN_KURALLAR)}</li>
+      <li>Oranlar değişirse randevu alırken gördüğün kural geçerli olur.</li>
+      <li>Görüşmeden sonra {VARSAYILAN_KURALLAR.itirazGun} gün içinde sorun bildirebilirsin. Astroloğun ücreti bu süre bitince aktarılır.</li>
+      <li>Kanundan doğan tüketici hakların saklıdır.</li>
+    </ul>
     <h2>İletişim</h2>
     <p><a href={`mailto:${SITE.eposta}`}>{SITE.eposta}</a> <span class="doldur">[Ad soyad veya şirket unvanı, adres]</span></p>
   </article>

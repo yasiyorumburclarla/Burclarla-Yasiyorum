@@ -2,7 +2,7 @@
 import { epostaDuzelt, type Kurallar } from './ortak';
 
 export type UyeBilgi = { ad: string; email: string; dogrulandi: boolean; rol: 'danisan' | 'astrolog'; dogumTarihi: string | null; dogumSaati: string | null; dogumYeri: string | null };
-export type DurumBilgi = { uyelikAcik: boolean; basvuruAcik: boolean; eposta: boolean; kurallar: Kurallar; uye: UyeBilgi | null };
+export type DurumBilgi = { uyelikAcik: boolean; basvuruAcik: boolean; randevuAcik: boolean; eposta: boolean; kurallar: Kurallar; uye: UyeBilgi | null };
 export class ApiHatasi extends Error { constructor(mesaj: string, public durum: number, public eksikler: string[] = []) { super(mesaj); } }
 
 export async function api<T = any>(yol: string, yontem = 'GET', govde?: unknown): Promise<T> {
@@ -36,4 +36,4 @@ export function formBagla(form: HTMLFormElement, is: (v: FormData) => Promise<vo
   });
 }
 // Yalnızca site içi yönlendirme
-export const donus = () => { const d = new URLSearchParams(location.search).get('donus') || ''; return /^\/hesabim\/(#[a-z]+)?$/.test(d) ? d : '/hesabim/'; };
+export const donus = () => { const d = new URLSearchParams(location.search).get('donus') || ''; return /^\/(hesabim\/(#[a-z]+)?|randevu\/\?astrolog=[a-z0-9-]+)$/.test(d) ? d : '/hesabim/'; };

@@ -3,7 +3,8 @@
 import { parse as yamlOku, stringify as yamlYaz } from 'yaml';
 import { marked } from 'marked';
 import { HIZMET } from '../data/hizmetler';
-import { type BasvuruAlanlari, BELGE_TURLERI, type Durum, DURUMLAR, HIZMET_TURLERI, type Kurallar, METIN_SURUMU, TEK_DOSYA } from '../uye/ortak';
+import { type BasvuruAlanlari, BELGE_TURLERI, type Durum, DURUMLAR, HIZMET_TURLERI, type HizmetTuru, type Kurallar, METIN_SURUMU, TEK_DOSYA } from '../uye/ortak';
+import { kesinti, para, RANDEVU_DURUM, type RandevuDurumu } from '../uye/randevu';
 
 type Dosya = { ad: string; yol: string; sha: string; boyut: number };
 type BurcYorum = { genel: string; ask: string; kariyer: string; saglik: string; sansliGun?: string; puan?: number };
@@ -76,7 +77,7 @@ window.addEventListener('beforeunload', (e) => { if (degisti) e.preventDefault()
 // ---------- giriş ----------
 function girisGoster() { $('#giris').hidden = false; $('#panel').hidden = true; }
 async function baslat() {
-  try { const ben = await api<{ email: string }>('/api/ben'); $('#kullanici').textContent = ben.email; $('#giris').hidden = true; $('#panel').hidden = false; yonlendir(); basvurulariAl().catch(() => {}); }
+  try { const ben = await api<{ email: string }>('/api/ben'); $('#kullanici').textContent = ben.email; $('#giris').hidden = true; $('#panel').hidden = false; yonlendir(); basvurulariAl().catch(() => {}); randevulariAl().catch(() => {}); }
   catch { girisGoster(); }
 }
 $('#giris-form').addEventListener('submit', async (e) => {
@@ -95,14 +96,14 @@ $('#menu-ac').addEventListener('click', () => $('aside').classList.toggle('acik'
 const ana = () => $('#icerik');
 const BOLUMLER: Record<string, (param: string) => Promise<void>> = {
   ozet: genelBakis, haftalik: haftalikListe, hafta: haftaDuzenle, blog: blogListe, yazi: yaziDuzenle, medya: medya, astrologlar: astrologListe,
-  basvurular: basvuruListe, basvuru: basvuruDetay, ayarlar: ayarlarSayfasi,
+  basvurular: basvuruListe, basvuru: basvuruDetay, randevular: randevuListe, randevu: randevuDetay, odemeler, ayarlar: ayarlarSayfasi,
 };
 async function yonlendir() {
   if (degisti && !confirm('Kaydedilmemiş değişiklikler var. Çıkılsın mı?')) { history.back(); return; }
   degisti = false;
   const [bolum, ...geri] = (location.hash.slice(1) || 'ozet').split('/');
   const fn = BOLUMLER[bolum] || genelBakis;
-  $$('.nav a').forEach((a) => a.classList.toggle('aktif', a.dataset.b === (bolum === 'hafta' ? 'haftalik' : bolum === 'yazi' ? 'blog' : bolum === 'basvuru' ? 'basvurular' : bolum)));
+  $$('.nav a').forEach((a) => a.classList.toggle('aktif', a.dataset.b === (bolum === 'hafta' ? 'haftalik' : bolum === 'yazi' ? 'blog' : bolum === 'basvuru' ? 'basvurular' : bolum === 'randevu' ? 'randevular' : bolum)));
   $('aside').classList.remove('acik');
   ana().innerHTML = '<div class="yukleme">Yükleniyor…</div>';
   try { await fn(decodeURIComponent(geri.join('/'))); }
@@ -383,7 +384,7 @@ type ProfilSatiri = { slug: string; ad: string; alan: string; foto: string; gost
 const BEKLEYEN: Durum[] = ['gonderildi', 'incelemede'];
 const bekliyorMu = (b: { durum: Durum; degisiklik: number }) => BEKLEYEN.includes(b.durum) || Boolean(b.degisiklik);
 const durumRozeti = (b: { durum: Durum; degisiklik: number }) => `<span class="rozet ${b.durum === 'onaylandi' && !b.degisiklik ? 'yayinda' : 'taslak'}">${b.degisiklik && b.durum === 'onaylandi' ? 'Değişiklik onayı bekliyor' : DURUMLAR[b.durum]}</span>`;
-const zaman = (sn: number) => new Date(sn * 1000).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const zaman = (sn: number) => new Date(sn * 1000).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
 async function basvurulariAl() {
   const v = await api<{ bagli: boolean; liste: BasvuruSatiri[]; profiller: ProfilSatiri[]; uyeSayisi: number }>('/api/basvurular');
   const n = v.liste.filter(bekliyorMu).length, s = $('#basvuru-sayac');
@@ -452,9 +453,98 @@ async function basvuruDetay(id: string) {
   }));
 }
 
+// ---------- randevular ----------
+type RandevuSatiri = { id: string; danisan_ad: string; astrolog_ad: string; tur: HizmetTuru; sure: number; baslangic: number; bitis: number; durum: RandevuDurumu; tutar: number; iade: number; deneme: number; sorun_durum: string };
+const randevuRozeti = (r: { durum: RandevuDurumu; sorun_durum: string }) => (r.sorun_durum === 'acik' ? '<span class="rozet taslak">Sorun bildirildi</span>' : `<span class="rozet ${r.durum === 'onaylandi' || r.durum === 'tamamlandi' ? 'yayinda' : 'taslak'}">${RANDEVU_DURUM[r.durum]}</span>`);
+async function randevulariAl() {
+  const v = await api<{ bagli: boolean; acik: boolean; liste: RandevuSatiri[] }>('/api/randevular');
+  const n = v.liste.filter((r) => r.sorun_durum === 'acik').length, s = $('#randevu-sayac');
+  s.textContent = String(n); s.hidden = !n;
+  return v;
+}
+let randevuSekmesi = 'yaklasan';
+async function randevuListe() {
+  const v = await randevulariAl();
+  if (!v.bagli) { ana().innerHTML = '<div class="ust"><h1>Randevular</h1></div><div class="kart">Veritabanı henüz bağlanmadı.</div>'; return; }
+  const SEKME: Record<string, [string, RandevuSatiri[]]> = {
+    yaklasan: ['Yaklaşan', v.liste.filter((r) => ['onaylandi', 'odeme_bekliyor'].includes(r.durum)).sort((a, b) => a.baslangic - b.baslangic)],
+    sorun: ['Sorun bildirilen', v.liste.filter((r) => r.sorun_durum === 'acik')],
+    gecmis: ['Geçmiş', v.liste.filter((r) => ['tamamlandi', 'gelmedi_danisan', 'gelmedi_astrolog'].includes(r.durum))],
+    iptal: ['İptal', v.liste.filter((r) => r.durum.startsWith('iptal'))],
+  };
+  const ciz = () => {
+    ana().innerHTML = `<div class="ust"><div><h1>Randevular</h1><div class="etk">Randevu alma ${v.acik ? 'açık' : 'kapalı'}. <a href="#ayarlar">Ayarlardan değiştir</a></div></div></div>
+      <div class="sekmeler">${Object.entries(SEKME).map(([a, [ad, l]]) => `<button data-sekme="${a}" class="${a === randevuSekmesi ? 'aktif' : ''}" aria-pressed="${a === randevuSekmesi}">${ad} (${l.length})</button>`).join('')}</div>
+      <div class="kart tablo-kap"><table><thead><tr><th>Zaman</th><th>Danışan</th><th>Astrolog</th><th>Hizmet</th><th>Ücret</th><th>Durum</th><th></th></tr></thead><tbody>
+      ${SEKME[randevuSekmesi][1].map((r) => `<tr class="tik" data-id="${kacis(r.id)}"><td><b>${zaman(r.baslangic)}</b></td><td>${kacis(r.danisan_ad)}</td><td>${kacis(r.astrolog_ad)}</td><td>${HIZMET[r.tur].ad}, ${r.sure} dk</td><td>${para(r.tutar)}</td><td>${randevuRozeti(r)}</td><td style="text-align:right"><a href="#randevu/${kacis(r.id)}">Aç</a></td></tr>`).join('') || '<tr><td class="etk" colspan="7">Bu bölümde randevu yok.</td></tr>'}
+      </tbody></table></div>`;
+    $$('[data-sekme]').forEach((d) => d.addEventListener('click', () => { randevuSekmesi = d.dataset.sekme!; ciz(); }));
+    $$('tr.tik').forEach((tr) => tr.addEventListener('click', () => (location.hash = `randevu/${tr.dataset.id}`)));
+  };
+  ciz();
+}
+type RandevuDetayi = RandevuSatiri & {
+  danisan_email: string; astrolog_email: string; komisyon: number; iptal_saat: number; gec_iade: number; itiraz_gun: number; odeme_zaman: number | null; aktarim: number | null;
+  aciklama: string; sorun: string; sorun_kim: string; surum: number; kayitlar: { zaman: number; kim: string; eylem: string }[];
+};
+async function randevuDetay(id: string) {
+  const r = await api<RandevuDetayi>(`/api/randevu/${encodeURIComponent(id)}`), basladi = r.baslangic * 1000 <= Date.now(), degisir = !r.aktarim;
+  const satir = (ad: string, icerik: string) => (icerik ? `<div><dt>${ad}</dt><dd>${icerik}</dd></div>` : ''), pay = kesinti(r.tutar, r.iade, r.komisyon);
+  const dugme = (eylem: string, ad: string, tur = 'ikinci') => `<button class="btn ${tur}" data-eylem="${eylem}">${ad}</button>`;
+  const gecmis = basladi && ['onaylandi', 'tamamlandi'].includes(r.durum);
+  const islemler = [
+    r.sorun_durum === 'acik' ? dugme('sorun_kapat', 'Sorunu iadesiz kapat') : '',
+    degisir && gecmis && !r.iade ? dugme('danisan_gelmedi', 'Danışan gelmedi, iade yok') : '',
+    degisir && gecmis ? dugme('astrolog_gelmedi', 'Astrolog gelmedi, tam iade') : '',
+    degisir && r.odeme_zaman && r.durum !== 'onaylandi' && r.iade < r.tutar ? `<label for="r-yuzde">İade oranı (%)</label><input id="r-yuzde" type="number" min="1" max="100" value="100">${dugme('iade', 'Bu oranda iade et')}` : '',
+    r.durum === 'onaylandi' && !basladi ? dugme('iptal', 'Randevuyu iptal et, tam iade', 'tehlike') : '',
+  ].join('');
+  ana().innerHTML = `<div class="ust"><div><a href="#randevular">Tüm randevular</a><h1>${kacis(r.danisan_ad)} ve ${kacis(r.astrolog_ad)}</h1><div class="etk" style="margin-top:8px">${randevuRozeti(r)} ${zaman(r.baslangic)}</div></div></div>
+    <div class="basvuru-izgara"><div>
+      ${r.sorun ? `<div class="kart"><h2>${r.sorun_kim === 'astrolog' ? 'Astroloğun' : 'Danışanın'} bildirdiği sorun</h2><p style="white-space:pre-line;margin:0">${kacis(r.sorun)}</p></div>` : ''}
+      <div class="kart"><h2>Randevu</h2><dl class="bilgi-liste">${satir('Hizmet', `${HIZMET[r.tur].ad}, ${r.sure} dakika`)}${satir('Danışan', `${kacis(r.danisan_ad)} ${kacis(r.danisan_email)}`)}${satir('Astrolog', `${kacis(r.astrolog_ad)} ${kacis(r.astrolog_email)}`)}${satir('Son açıklama', kacis(r.aciklama))}</dl><p class="etk" style="margin-bottom:0">Danışanın doğum bilgilerini ve notunu yalnızca astroloğu görür.</p></div>
+      <div class="kart"><h2>Ücret</h2><dl class="bilgi-liste">${satir('Ödeme', r.odeme_zaman ? `${para(r.tutar)}${r.deneme ? ' (deneme, para çekilmedi)' : ''}` : 'Henüz yapılmadı')}${satir('İade', r.iade ? para(r.iade) : '')}${r.odeme_zaman ? satir('Platform payı', `${para(pay)} (%${r.komisyon})`) + satir('Astroloğa kalan', para(r.tutar - r.iade - pay)) + satir('Aktarım', r.aktarim ? zaman(r.aktarim) : 'Yapılmadı') : ''}${satir('İptal kuralı', `${r.iptal_saat} saat öncesine kadar tam iade, sonra %${r.gec_iade}`)}</dl></div>
+    </div><div>
+      ${islemler ? `<div class="kart"><h2>İşlem</h2><label for="r-mesaj" style="margin-top:0">Açıklama</label><textarea id="r-mesaj" maxlength="1000" placeholder="Zorunlu. Danışan ve astrolog görür."></textarea><div class="islemler">${islemler}</div></div>` : ''}
+      <div class="kart"><h2>Geçmiş</h2><ul class="liste">${r.kayitlar.map((x) => `<li><span>${kacis(x.eylem)}</span><span class="etk" style="margin-left:auto">${zaman(x.zaman)}</span></li>`).join('') || '<li class="etk">Kayıt yok</li>'}</ul></div>
+    </div></div>`;
+  $$<HTMLButtonElement>('[data-eylem]', ana()).forEach((d) => d.addEventListener('click', async () => {
+    if (!confirm(`${d.textContent}: onaylıyor musun?`)) return;
+    d.disabled = true;
+    try {
+      await api(`/api/randevu/${encodeURIComponent(id)}`, { method: 'POST', body: JSON.stringify({ eylem: d.dataset.eylem, surum: r.surum, mesaj: $<HTMLTextAreaElement>('#r-mesaj').value, yuzde: Number($<HTMLInputElement>('#r-yuzde')?.value) }) });
+      bildir('Kaydedildi.'); await randevuDetay(id); randevulariAl().catch(() => {});
+    } catch (err) { bildir((err as Error).message, true); d.disabled = false; }
+  }));
+}
+
+// ---------- ödemeler ----------
+type Hareket = { id: string; danisan_ad: string; astrolog_ad: string; baslangic: number; durum: RandevuDurumu; tutar: number; iade: number; net: number; pay: number; aktarim: number | null; deneme: number };
+async function odemeler() {
+  const v = await api<{ bagli: boolean; ozet: { tahsilat: number; iade: number; platform: number; aktarilan: number; gercek: number }; astrologlar: { id: string; ad: string; hazir: number; hazirAdet: number; bekleyen: number }[]; hareketler: Hareket[] }>('/api/odemeler');
+  if (!v.bagli) { ana().innerHTML = '<div class="ust"><h1>Ödemeler</h1></div><div class="kart">Veritabanı henüz bağlanmadı.</div>'; return; }
+  const o = v.ozet;
+  ana().innerHTML = `<div class="ust"><h1>Ödemeler</h1></div>
+    <div class="bilgi"><div><b>Deneme ortamı</b><br>Buradaki tutarlar gerçek değildir, kimseden para çekilmez. Gerçek ödeme, şirket kurulup ödeme kuruluşuyla anlaşılınca bağlanacak.</div></div>
+    <div class="tutarlar">${[['Alınan', o.tahsilat], ['İade edilen', o.iade], ['Platform payı', o.platform], ['Astrologlara aktarılan', o.aktarilan]].map(([a, t]) => `<div class="kart"><span class="etk">${a}</span><b>${para(t as number)}</b></div>`).join('')}</div>
+    <div class="kart tablo-kap" style="margin-bottom:16px"><h2>Astrologlara ödenecek</h2><table><thead><tr><th>Astrolog</th><th>Ödenmeye hazır</th><th>Süresi dolmayan</th><th></th></tr></thead><tbody>
+      ${v.astrologlar.map((a, i) => `<tr><td><b>${kacis(a.ad)}</b></td><td>${para(a.hazir)}${a.hazirAdet ? ` <span class="etk">(${a.hazirAdet} randevu)</span>` : ''}</td><td>${para(a.bekleyen)}</td><td style="text-align:right">${a.hazir ? `<button class="btn ikinci" data-aktar="${i}">Aktarıldı işaretle</button>` : ''}</td></tr>`).join('') || '<tr><td class="etk" colspan="4">Bekleyen ödeme yok.</td></tr>'}
+      </tbody></table><p class="etk" style="margin-bottom:0">Görüşme bitip sorun bildirme süresi dolunca tutar ödenmeye hazır olur. Açık sorunu olan randevu bekletilir.</p></div>
+    <div class="kart tablo-kap"><h2>Hareketler</h2><table><thead><tr><th>Randevu</th><th>Danışan</th><th>Astrolog</th><th>Ücret</th><th>İade</th><th>Platform</th><th>Astroloğa</th><th></th></tr></thead><tbody>
+      ${v.hareketler.map((h) => `<tr class="tik" data-id="${kacis(h.id)}"><td>${zaman(h.baslangic)}<br><span class="etk">${RANDEVU_DURUM[h.durum]}</span></td><td>${kacis(h.danisan_ad)}</td><td>${kacis(h.astrolog_ad)}</td><td>${para(h.tutar)}</td><td>${h.iade ? para(h.iade) : ''}</td><td>${para(h.pay)}</td><td>${para(h.net)}${h.aktarim ? '<br><span class="etk">aktarıldı</span>' : ''}</td><td style="text-align:right"><a href="#randevu/${kacis(h.id)}">Aç</a></td></tr>`).join('') || '<tr><td class="etk" colspan="8">Henüz ödeme yok.</td></tr>'}
+      </tbody></table></div>`;
+  $$('tr.tik').forEach((tr) => tr.addEventListener('click', () => (location.hash = `randevu/${tr.dataset.id}`)));
+  $$<HTMLButtonElement>('[data-aktar]').forEach((d) => d.addEventListener('click', async () => {
+    const a = v.astrologlar[Number(d.dataset.aktar)];
+    if (!confirm(`${a.ad} için ${para(a.hazir)} aktarıldı olarak işaretlensin mi? Bu düğme para göndermez.`)) return;
+    d.disabled = true;
+    try { await api('/api/odemeler', { method: 'POST', body: JSON.stringify({ astrolog: a.id, toplam: a.hazir }) }); bildir('İşaretlendi.'); await odemeler(); } catch (err) { bildir((err as Error).message, true); d.disabled = false; }
+  }));
+}
+
 // ---------- kurallar ve ayarlar ----------
 async function ayarlarSayfasi() {
-  const v = await api<{ bagli: boolean; eposta: boolean; uyelikAcik: boolean; basvuruAcik: boolean; kurallar: Kurallar }>('/api/ayarlar');
+  const v = await api<{ bagli: boolean; eposta: boolean; uyelikAcik: boolean; basvuruAcik: boolean; randevuAcik: boolean; kurallar: Kurallar }>('/api/ayarlar');
   if (!v.bagli) { ana().innerHTML = '<div class="ust"><h1>Kurallar ve ayarlar</h1></div><div class="kart">Veritabanı henüz bağlanmadı.</div>'; return; }
   const k = v.kurallar;
   const alan = (ad: string, etiket: string, deger: unknown, ek = 'type="number" min="0"') => `<div><label for="k-${ad}">${etiket}</label><input id="k-${ad}" name="${ad}" value="${kacis(deger)}" ${ek} required></div>`;
@@ -463,23 +553,25 @@ async function ayarlarSayfasi() {
   ana().innerHTML = `<div class="ust"><h1>Kurallar ve ayarlar</h1></div>${eksik.length ? `<div class="bilgi"><div><b>Gerçek üyelere açmadan önce</b><br>${eksik.join('<br>')}</div></div>` : ''}
     <form id="ayar-form" style="display:grid;gap:16px;max-width:760px">
       <div class="kart"><h2>Üyelik</h2>${kutu('uyelikAcik', 'Üyelik açık', 'Kapalıyken yeni hesap açılamaz, var olan üyeler girebilir.', v.uyelikAcik)}${kutu('basvuruAcik', 'Astrolog başvuruları açık', 'Üyelik de açık olmalı.', v.basvuruAcik)}</div>
+      <div class="kart"><h2>Randevu</h2>${kutu('randevuAcik', 'Randevu alma açık (deneme ödemesi)', 'Üyeler gerçek saat ayırır ama para ödenmez. Görüşme odası hazır olana kadar yalnızca denemek için aç.', v.randevuAcik)}</div>
       <div class="kart"><h2>Hizmetler</h2>${HIZMET_TURLERI.map((t) => kutu(`t-${t}`, HIZMET[t].ad, '', k.acikHizmetler.includes(t))).join('')}
         ${alan('sureler', 'Süre seçenekleri (dakika, virgülle ayır)', k.sureler.join(', '), 'inputmode="numeric"')}<p class="etk">Astrolog her süre için ayrı fiyat yazar. Bir süreyi değiştirirsen astrologların yeni süreye fiyat vermesi gerekir.</p>
         <div class="satir2">${alan('fiyatMin', 'En düşük fiyat (TL)', k.fiyatMin)}${alan('fiyatMax', 'En yüksek fiyat (TL)', k.fiyatMax)}</div></div>
-      <div class="kart"><h2>Komisyon ve iptal</h2><p class="etk" style="margin-top:-8px">Randevular açıldığında uygulanacak.</p><div class="satir">${alan('komisyon', 'Platform payı (%)', k.komisyon)}${alan('iptalSaat', 'Ücretsiz iptal (saat)', k.iptalSaat)}${alan('gecIptalIade', 'Geç iptalde iade (%)', k.gecIptalIade)}</div></div>
+      <div class="kart"><h2>Komisyon ve iptal</h2><p class="etk" style="margin-top:-8px">Değişiklik yalnızca yeni randevulara uygulanır.</p><div class="satir2">${alan('komisyon', 'Platform payı (%)', k.komisyon)}${alan('iptalSaat', 'Ücretsiz iptal (saat)', k.iptalSaat)}${alan('gecIptalIade', 'Geç iptalde iade (%)', k.gecIptalIade)}${alan('itirazGun', 'Sorun bildirme süresi (gün)', k.itirazGun)}</div></div>
       <div><button class="btn ana">Ayarları kaydet</button></div></form>`;
   const f = $<HTMLFormElement>('#ayar-form');
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const d = new FormData(f), acik = d.has('uyelikAcik');
     if (acik && !v.uyelikAcik && !confirm(`Üyelik herkese açılsın mı?${eksik.length ? `\n\n${eksik.join('\n')}` : ''}`)) return;
+    if (d.has('randevuAcik') && !v.randevuAcik && !confirm('Randevu alma açılsın mı? Ödemeler deneme olur ve görüşme odası henüz yok.')) return;
     await meşgul($<HTMLButtonElement>('button', f), async () => {
       try {
-        await api('/api/ayarlar', { method: 'PUT', body: JSON.stringify({ uyelikAcik: acik, basvuruAcik: d.has('basvuruAcik'), kurallar: {
-          ...Object.fromEntries(['komisyon', 'iptalSaat', 'gecIptalIade', 'fiyatMin', 'fiyatMax'].map((x) => [x, Number(d.get(x))])),
+        await api('/api/ayarlar', { method: 'PUT', body: JSON.stringify({ uyelikAcik: acik, basvuruAcik: d.has('basvuruAcik'), randevuAcik: d.has('randevuAcik'), kurallar: {
+          ...Object.fromEntries(['komisyon', 'iptalSaat', 'gecIptalIade', 'itirazGun', 'fiyatMin', 'fiyatMax'].map((x) => [x, Number(d.get(x))])),
           sureler: String(d.get('sureler')).split(',').map((x) => x.trim()).filter(Boolean).map(Number), acikHizmetler: HIZMET_TURLERI.filter((t) => d.has(`t-${t}`)),
         } }) });
-        v.uyelikAcik = acik; bildir('Ayarlar kaydedildi.');
+        v.uyelikAcik = acik; v.randevuAcik = d.has('randevuAcik'); bildir('Ayarlar kaydedildi.');
       } catch (err) { bildir((err as Error).message, true); }
     });
   });

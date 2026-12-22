@@ -22,7 +22,7 @@ const sorular = [
         <a class="dugme" href="#hizmetler">Hizmetleri gör</a>
       </div>
       <dl class="profil-kutu">
-        <div><Ikon ad="takvim" /><div><dt>Randevular</dt><dd>Yakında açılıyor</dd></div></div>
+        <div><Ikon ad="takvim" /><div><dt>Randevular</dt><dd data-p="randevu-durum">Yakında açılıyor</dd></div></div>
         <div><Ikon ad="cuzdan" /><div><dt>Başlangıç fiyatı</dt><dd data-p="fiyat">{tl(enDusuk(a.hizmetler))}{a.ornek && ' (örnek)'}</dd></div></div>
         {!a.ornek && <div><Ikon ad="yildiz" /><div><dt>Deneyim</dt><dd data-p="deneyim"></dd></div></div>}
         <div><Ikon ad="kamera" /><div><dt>Görüşme</dt><dd>Sitenin içinde, özel odada</dd></div></div>
@@ -41,6 +41,6 @@ const sorular = [
     <section class="kart hizmet-kutu" id="hizmetler">
       <h2>Hizmetler</h2>
       <ul data-p="hizmetler" set:html={a.hizmetler.map((h) => hizmetSatiri(h)).join('')} />
-      <button class="dugme" type="button" disabled>{a.ornek ? 'Örnek profil, satın alınamaz' : 'Randevular yakında'}</button>
+      <button class="dugme" type="button" data-p="randevu-al" disabled>{a.ornek ? 'Örnek profil, satın alınamaz' : 'Randevular yakında'}</button>
     </section>
   </div>

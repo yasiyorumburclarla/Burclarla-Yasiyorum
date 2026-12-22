@@ -41,5 +41,12 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - İsteğe bağlı Secret: `RESEND_API_KEY` (doğrulama, şifre yenileme ve sonuç e-postaları). Metinler (`/kvkk`, `/uyelik-kosullari`) değişince `METIN_SURUMU`'nu güncelle.
 - Yerel test: `npx wrangler pages dev dist --d1 DB --kv BELGELER --kv INSTAGRAM_KV`.
 
+## Randevular ve ödemeler
+- Ortak kurallar: `src/uye/randevu.ts` (Türkiye saati, boş saat hesabı, iade). Sunucu: `functions/_lib/randevu.ts`, `functions/uye/{takvim,randevular,randevu/[id]}`, `functions/vitrin/musaitlik.ts`, `functions/api/{randevular,randevu/[id],odemeler}`. Randevu alma sayfası `/randevu/?astrolog=<ad>`.
+- Bir randevu bir ödemedir; tutarlar kuruş. Komisyon ve iptal kuralı randevu anındaki hâliyle saklanır. Güncellemeler `surum` koşuluyla yapılır.
+- Ödeme yalnızca DENEMEDİR (`deneme = 1`), para çekilmez. Gerçek ödeme şirket kurulunca `functions/uye/randevu/[id].ts` içindeki `ode` adımına bağlanır; kart bilgisi hiçbir zaman bu sunucudan geçmemeli.
+- Danışanın doğum bilgisi ve notu yönetici uçlarından dönmez, yalnızca randevunun astroloğuna gider.
+- Randevu alma varsayılan kapalıdır (Kurallar ve ayarlar). Görüşme odası henüz yok.
+
 ## İletişim bilgileri
 - E-posta, şehir ve Instagram `src/site.config.ts` içinde; alt bilgi ve `/iletisim/` oradan okur. Alan adına ait e-posta alınınca yalnızca `eposta` değişir.

@@ -26,3 +26,8 @@ fieldset{border:0;margin:0;padding:0}fieldset fieldset{margin-top:16px}legend{pa
 .hata-metni{color:var(--kirmizi);font-weight:500;margin-top:10px}.hata-metni:empty{display:none}
 fieldset:disabled{opacity:.75}
 @media(max-width:560px){.asamalar{grid-template-columns:1fr 1fr}.sureler{padding-left:0}}
+.randevu{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--cizgi);color:var(--yazi);text-decoration:none}.randevu:last-of-type{border-bottom:0}.randevu:hover b{color:var(--mor)}
+.gun{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--cizgi)}.gun:last-child{border-bottom:0}.araliklar{display:grid;gap:8px}
+.aralik{display:flex;align-items:center;gap:8px}.aralik select{width:auto;min-height:44px}.aralik button{background:none;border:0;color:var(--kirmizi);font:700 15px var(--metin);cursor:pointer;min-height:44px}
+form .kart+.kart,form+.kart,.kart+form{margin-top:16px}
+@media(max-width:560px){.gun{grid-template-columns:1fr auto}.araliklar{grid-column:1/-1;order:3}.randevu{align-items:flex-start;flex-direction:column;gap:8px}}

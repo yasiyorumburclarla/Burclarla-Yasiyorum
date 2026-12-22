@@ -1,0 +1,58 @@
+// Randevu sunucu yardımcıları. Ödeme şimdilik yalnızca denemedir: hiçbir yerden para çekilmez.
+import { BOS_TAKVIM, KONU_SAKLAMA_GUN, kesinti, para, type RandevuDurumu, type Takvim, zamanYaz } from '../../src/uye/randevu';
+import { HIZMET } from '../../src/data/hizmetler';
+import type { HizmetTuru } from '../../src/uye/ortak';
+import { epostaGonder, simdi, type UyeEnv } from './uyelik';
+
+export type Randevu = {
+  id: string; danisan_id: string; astrolog_id: string; danisan_ad: string; astrolog_ad: string; tur: HizmetTuru; sure: number; baslangic: number; bitis: number;
+  durum: RandevuDurumu; konu: string; tutma: number; tutar: number; komisyon: number; iptal_saat: number; gec_iade: number; itiraz_gun: number;
+  odeme_zaman: number | null; deneme: number; iade: number; aktarim: number | null; aciklama: string;
+  sorun: string; sorun_kim: string; sorun_durum: '' | 'acik' | 'kapandi'; surum: number; olusturma: number;
+};
+// Saati dolu tutan randevular. ?1 = şimdi
+export const DOLU = `(durum = 'onaylandi' OR (durum = 'odeme_bekliyor' AND tutma > ?1))`;
+// Astroloğa kalan tutar (kuruş); ortak.ts'teki kesinti() ile aynı yuvarlama
+export const NET = `(tutar - iade - CAST(ROUND((tutar - iade) * komisyon / 100.0) AS INTEGER))`;
+const KAZANC = `odeme_zaman IS NOT NULL AND iade < tutar AND durum IN ('tamamlandi', 'gelmedi_danisan', 'iptal_danisan')`;
+// Astroloğa aktarılmaya hazır: sorun bildirme süresi doldu ve açık sorun yok. ?1 = şimdi
+export const HAZIR = `${KAZANC} AND aktarim IS NULL AND sorun_durum <> 'acik' AND bitis + itiraz_gun * 86400 <= ?1`;
+export const BEKLIYOR = `${KAZANC} AND aktarim IS NULL AND NOT (sorun_durum <> 'acik' AND bitis + itiraz_gun * 86400 <= ?1)`;
+
+// Süresi dolan kayıtları günceller. Zamanlanmış görev olmadığı için listeler okunurken çağrılır.
+export async function randevuTazele(env: UyeEnv) {
+  const t = simdi();
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE randevular SET durum = 'suresi_doldu', surum = surum + 1 WHERE durum = 'odeme_bekliyor' AND tutma <= ?`).bind(t),
+    env.DB.prepare(`UPDATE randevular SET durum = 'tamamlandi', surum = surum + 1 WHERE durum = 'onaylandi' AND bitis <= ?`).bind(t),
+    env.DB.prepare(`UPDATE randevular SET konu = '' WHERE konu <> '' AND bitis < ?`).bind(t - KONU_SAKLAMA_GUN * 86400),
+  ]);
+}
+export async function takvimAl(env: UyeEnv, uyeId: string): Promise<Takvim | null> {
+  const r = await env.DB.prepare('SELECT alim, saatler, kapali FROM takvimler WHERE uye_id = ?').bind(uyeId).first<{ alim: number; saatler: string; kapali: string }>();
+  return r && { ...BOS_TAKVIM, alim: Boolean(r.alim), saatler: JSON.parse(r.saatler), kapali: JSON.parse(r.kapali) };
+}
+export async function doluSaatler(env: UyeEnv, uyeId: string): Promise<[number, number][]> {
+  const r = await env.DB.prepare(`SELECT baslangic, bitis FROM randevular WHERE ${DOLU} AND bitis > ?1 AND (astrolog_id = ?2 OR danisan_id = ?2)`).bind(simdi(), uyeId).all<{ baslangic: number; bitis: number }>();
+  return r.results.map((x) => [x.baslangic, x.bitis]);
+}
+
+// Randevunun üyeye gösterilecek hâli. Astrolog ücretin kendi payını, danışan ödediğini görür.
+export function uyeGorunumu(r: Randevu, uyeId: string) {
+  const benAstrolog = r.astrolog_id === uyeId, t = simdi();
+  const { id, tur, sure, baslangic, bitis, durum, konu, tutma, tutar, iade, iptal_saat, gec_iade, deneme, aciklama, sorun_durum } = r;
+  return {
+    id, tur, sure, baslangic, bitis, durum, konu, tutma, tutar, iade, iptal_saat, gec_iade, deneme, aciklama, sorun_durum, benAstrolog,
+    odendi: Boolean(r.odeme_zaman), kisi: benAstrolog ? r.danisan_ad : r.astrolog_ad,
+    sorunBildirilebilir: !sorun_durum && !r.aktarim && t >= baslangic && t <= bitis + r.itiraz_gun * 86400 && ['onaylandi', 'tamamlandi'].includes(durum),
+    ...(benAstrolog ? { net: r.odeme_zaman ? tutar - iade - kesinti(tutar, iade, r.komisyon) : 0, komisyon: r.komisyon, aktarim: r.aktarim, odemeGunu: bitis + r.itiraz_gun * 86400 } : {}),
+  };
+}
+
+export async function randevuHaberi(env: UyeEnv, kok: string, r: Randevu, konu: string, danisanMetni: string, astrologMetni: string) {
+  if (!env.RESEND_API_KEY) return;
+  const u = await env.DB.prepare('SELECT id, email FROM uyeler WHERE id IN (?, ?)').bind(r.danisan_id, r.astrolog_id).all<{ id: string; email: string }>();
+  const ne = `${zamanYaz(r.baslangic)}, ${HIZMET[r.tur].ad.toLocaleLowerCase('tr')}, ${r.sure} dakika.`;
+  await Promise.all(u.results.map((x) => epostaGonder(env, x.email, konu, `${x.id === r.astrolog_id ? astrologMetni : danisanMetni}\n${ne}${r.deneme ? '\nBu bir denemedir, ücret alınmadı.' : ''}`, { ad: 'Randevuyu aç', adres: `${kok}/hesabim/#randevu/${r.id}` })));
+}
+export const iadeMetni = (r: Randevu, iade: number) => (r.odeme_zaman ? (iade ? `İade tutarı ${para(iade)}.` : 'Bu iptalde iade yapılmıyor.') : '');

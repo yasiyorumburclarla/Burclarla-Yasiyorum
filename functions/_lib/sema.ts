@@ -26,6 +26,18 @@ const SURUMLER: string[][] = [[
   `CREATE TABLE IF NOT EXISTS ayarlar (anahtar TEXT PRIMARY KEY, deger TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS kayitlar (id INTEGER PRIMARY KEY AUTOINCREMENT, zaman INTEGER NOT NULL, kim TEXT NOT NULL, eylem TEXT NOT NULL, hedef TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS kayit_hedef ON kayitlar (hedef)`,
+], [
+  `CREATE TABLE IF NOT EXISTS takvimler (uye_id TEXT PRIMARY KEY, alim INTEGER NOT NULL DEFAULT 1, saatler TEXT NOT NULL, kapali TEXT NOT NULL)`,
+  // Bir randevu bir ödemedir. Tutarlar kuruş; komisyon ve iptal kuralı randevu alındığı andaki hâliyle saklanır.
+  `CREATE TABLE IF NOT EXISTS randevular (
+    id TEXT PRIMARY KEY, danisan_id TEXT NOT NULL, astrolog_id TEXT NOT NULL, danisan_ad TEXT NOT NULL, astrolog_ad TEXT NOT NULL,
+    tur TEXT NOT NULL, sure INTEGER NOT NULL, baslangic INTEGER NOT NULL, bitis INTEGER NOT NULL, durum TEXT NOT NULL, konu TEXT NOT NULL DEFAULT '',
+    tutma INTEGER NOT NULL, tutar INTEGER NOT NULL, komisyon INTEGER NOT NULL, iptal_saat INTEGER NOT NULL, gec_iade INTEGER NOT NULL, itiraz_gun INTEGER NOT NULL,
+    odeme_zaman INTEGER, deneme INTEGER NOT NULL DEFAULT 1, iade INTEGER NOT NULL DEFAULT 0, aktarim INTEGER, aciklama TEXT NOT NULL DEFAULT '',
+    sorun TEXT NOT NULL DEFAULT '', sorun_kim TEXT NOT NULL DEFAULT '', sorun_durum TEXT NOT NULL DEFAULT '', surum INTEGER NOT NULL DEFAULT 1, olusturma INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS randevu_astrolog ON randevular (astrolog_id, baslangic)`,
+  `CREATE INDEX IF NOT EXISTS randevu_danisan ON randevular (danisan_id, baslangic)`,
+  `CREATE INDEX IF NOT EXISTS randevu_durum ON randevular (durum, bitis)`,
 ]];
 
 let hazir: Promise<void> | null = null;

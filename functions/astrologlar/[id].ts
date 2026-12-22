@@ -11,7 +11,7 @@ export const onRequestGet: PagesFunction<UyeEnv> = async (ctx) => {
   const satir = await ctx.env.DB.prepare('SELECT * FROM profiller WHERE slug = ? AND goster = 1').bind(String(ctx.params.id)).first<Profil>();
   if (!satir) return statik;
   const url = new URL(ctx.request.url);
-  const { kurallar } = await ayarlariOku(ctx.env);
+  const { kurallar, randevuAcik } = await ayarlariOku(ctx.env);
   const p = profilAc(satir, kurallar), adres = `https://burclarlayasiyorum.com/astrologlar/${p.id}/`, baslik = `${p.ad}, ${p.alan} | Burçlarla Yaşıyorum`;
   const sablon = await ctx.env.ASSETS.fetch(new URL('/astrolog-sablonu/', url));
   if (!sablon.ok) return statik;
@@ -28,6 +28,8 @@ export const onRequestGet: PagesFunction<UyeEnv> = async (ctx) => {
       const l = Object.entries(p.baglantilar).map(([t, u]) => `<a class="dugme ikincil kucuk-dugme" href="${metinKacis(u)}" target="_blank" rel="noopener noreferrer nofollow">${BAGLANTILAR[t as BaglantiTuru][0]}</a>`).join('');
       if (l) e.setInnerContent(l, { html: true }); else e.remove();
     },
+    'randevu-durum': (e) => { if (randevuAcik) e.setInnerContent('Boş saatlerden seç'); },
+    'randevu-al': (e) => { if (randevuAcik && p.hizmetler.length) e.replace(`<a class="dugme" href="/randevu/?astrolog=${p.id}">Randevu al</a>`, { html: true }); },
     hizmetler: (e) => { e.setInnerContent(p.hizmetler.map(hizmetSatiri).join(''), { html: true }); },
   };
   const meta = (deger: string) => ({ element: (e: Element) => { e.setAttribute('content', deger); } });

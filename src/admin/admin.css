@@ -91,3 +91,4 @@ textarea{min-height:80px;resize:vertical}
 .basvuru-izgara .btn{justify-content:center}.islemler{display:grid;gap:8px;margin-top:14px}
 .tablo-kap{overflow-x:auto}
 @media(max-width:900px){.basvuru-izgara{grid-template-columns:1fr}}
+.tutarlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:16px}.tutarlar b{display:block;font:800 26px var(--baslik);margin-top:4px}
