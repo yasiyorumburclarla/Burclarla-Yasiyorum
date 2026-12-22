@@ -18,7 +18,7 @@ export interface Video {
   video?: string;
 }
 
-interface Liste { zaman: number; kaynak: string; videolar: Video[] }
+export interface Liste { zaman: number; kaynak: string; videolar: Video[] }
 interface Gonderi {
   id: string; media_type: string; permalink: string; timestamp: string;
   caption?: string; media_url?: string; thumbnail_url?: string;
@@ -29,11 +29,18 @@ const API = 'https://graph.facebook.com/v26.0';
 const ADET = 10;
 const LISTE_OMRU = 60 * 60 * 1000; // 1 saat
 
+/** Meta'nın bildirdiği hata. kod 190: anahtar geçersiz ya da süresi dolmuş. */
+class InstagramHatasi extends Error {
+  kod?: number;
+  constructor(mesaj: string, kod?: number) { super(mesaj); this.kod = kod; }
+}
+export type InstagramHata = 'anahtar' | 'baglanti';
+
 async function api<T>(yol: string, parametreler: Record<string, string>): Promise<T> {
   const r = await fetch(`${API}${yol}?${new URLSearchParams(parametreler)}`, { signal: AbortSignal.timeout(8000) });
   if (!r.ok) {
-    const g = (await r.json().catch(() => null)) as { error?: { message?: string } } | null;
-    throw new Error(`Instagram ${yol} ${r.status}: ${g?.error?.message ?? 'bilinmeyen hata'}`);
+    const g = (await r.json().catch(() => null)) as { error?: { message?: string; code?: number } } | null;
+    throw new InstagramHatasi(`Instagram ${yol} ${r.status}: ${g?.error?.message ?? 'bilinmeyen hata'}`, g?.error?.code);
   }
   return r.json() as Promise<T>;
 }
@@ -49,14 +56,21 @@ const baslikYap = (aciklama = '') => {
   return harfler.length > 90 ? `${harfler.slice(0, 89).join('').trimEnd()}…` : satir;
 };
 
-/** Son videolar. Liste saatte bir tazelenir; Instagram'a ulaşılamazsa eldeki son liste döner. */
+export const kuruluMu = (env: InstagramEnv) => Boolean(env.INSTAGRAM_KV && env.INSTAGRAM_TOKEN?.trim());
+
+/** Sitede gösterilecek son videolar. */
 export async function videolariAl(env: InstagramEnv): Promise<Video[]> {
+  return (await listeyiAl(env)).liste?.videolar ?? [];
+}
+
+/** Liste saatte bir (zorla: hemen) tazelenir; Instagram'a ulaşılamazsa eldeki son liste ve hata döner. */
+export async function listeyiAl(env: InstagramEnv, zorla = false): Promise<{ liste: Liste | null; hata?: InstagramHata }> {
   const kv = env.INSTAGRAM_KV;
   const access_token = env.INSTAGRAM_TOKEN?.trim();
-  if (!kv || !access_token) return [];
+  if (!kv || !access_token) return { liste: null };
   const kaynak = await parmakIzi(access_token);
   const eldeki = await kv.get<Liste>('liste', 'json');
-  if (eldeki && eldeki.kaynak === kaynak && Date.now() - eldeki.zaman < LISTE_OMRU) return eldeki.videolar;
+  if (!zorla && eldeki && eldeki.kaynak === kaynak && Date.now() - eldeki.zaman < LISTE_OMRU) return { liste: eldeki };
   try {
     const hesaplar = await api<{ data: { id: string }[] }>('/me/assigned_instagram_accounts', { fields: 'id', access_token });
     const hesap = hesaplar.data[0];
@@ -71,10 +85,11 @@ export async function videolariAl(env: InstagramEnv): Promise<Video[]> {
       .map((g): Video => ({
         id: g.id, baslik: baslikYap(g.caption), tarih: g.timestamp, link: g.permalink, kapak: g.thumbnail_url!, video: g.media_url,
       }));
-    await kv.put('liste', JSON.stringify({ zaman: Date.now(), kaynak, videolar } satisfies Liste));
-    return videolar;
+    const liste: Liste = { zaman: Date.now(), kaynak, videolar };
+    await kv.put('liste', JSON.stringify(liste));
+    return { liste };
   } catch (e) {
     console.error('Instagram videoları alınamadı', e);
-    return eldeki?.videolar ?? [];
+    return { liste: eldeki, hata: e instanceof InstagramHatasi && e.kod === 190 ? 'anahtar' : 'baglanti' };
   }
 }
