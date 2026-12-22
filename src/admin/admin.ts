@@ -2,6 +2,8 @@
 // Yeni bir bölüm eklemek için: BOLUMLER'e bir giriş ve ona bir çizim fonksiyonu ekle.
 import { parse as yamlOku, stringify as yamlYaz } from 'yaml';
 import { marked } from 'marked';
+import { SEMBOL, svg } from '../data/ikonlar';
+import { SITE as SITE_AYAR } from '../site.config';
 
 type Dosya = { ad: string; yol: string; sha: string; boyut: number };
 type BurcYorum = { genel: string; ask: string; kariyer: string; saglik: string; sansliGun?: string; puan?: number };
@@ -93,6 +95,7 @@ $('#menu-ac').addEventListener('click', () => $('aside').classList.toggle('acik'
 const ana = () => $('#icerik');
 const BOLUMLER: Record<string, (param: string) => Promise<void>> = {
   ozet: genelBakis, haftalik: haftalikListe, hafta: haftaDuzenle, blog: blogListe, yazi: yaziDuzenle, medya: medya, astrologlar: astrologListe,
+  videolar: videoPlani, instagram: instagramDurumu,
 };
 async function yonlendir() {
   if (degisti && !confirm('Kaydedilmemiş değişiklikler var. Çıkılsın mı?')) { history.back(); return; }
@@ -338,6 +341,106 @@ async function yaziDuzenle(id: string) {
     try { await sil(`${KLASOR.blog}/${id}.md`, sha!); degisti = false; siteIcerik = null; bildir('Yazı silindi.'); location.hash = 'blog'; }
     catch (err) { bildir((err as Error).message, true); }
   });
+}
+
+// ---------- video planı ----------
+type VideoDurum = 'sirada' | 'ses' | 'hazir' | 'paylasildi';
+type VideoKaydi = { id: string; durum: VideoDurum; tarih: string; not: string };
+const VIDEO_DURUM: Record<VideoDurum, string> = { sirada: 'Sırada', ses: 'Ses bekliyor', hazir: 'Hazır', paylasildi: 'Paylaşıldı' };
+const VIDEO_YOL = 'admin-veri/video-plani.json';
+const videoAdi = (id: string) => { const [b, c] = id.split('-'); return `${BURCLAR.find(([k]) => k === b)?.[1] ?? b} ${c === 'kadin' ? 'kadını' : 'erkeği'}`; };
+
+async function videoPlani() {
+  const dosya = await oku(VIDEO_YOL); let sha = dosya.sha;
+  const liste: VideoKaydi[] = JSON.parse(dosya.icerik).liste;
+  const bugun = yerelIso(new Date());
+  let suzgec: VideoDurum | '' = '';
+  ana().innerHTML = `<div class="ust"><div><h1>Video planı</h1><div class="etk">Burç uyumu videoları. Paylaştıkça durumunu buradan işaretle.</div></div></div>
+    <div class="kart v-siradaki"><h2>Sıradaki paylaşımlar</h2><div id="v-takvim"></div></div>
+    <div class="sekmeler" id="v-suzgec" role="group" aria-label="Duruma göre göster"></div>
+    <div class="v-izgara" id="v-liste"></div>
+    <div class="v-cubuk" id="v-cubuk" hidden><span>Kaydedilmemiş değişiklik var</span><button class="btn ana" id="v-kaydet">Kaydet</button></div>`;
+  const ustCiz = () => {
+    const planli = liste.filter((v) => v.tarih && v.durum !== 'paylasildi').sort((a, b) => a.tarih.localeCompare(b.tarih));
+    $('#v-takvim').innerHTML = planli.length
+      ? `<ul class="liste">${planli.map((v) => `<li><b>${kacis(tarihMetni(v.tarih))}</b><span>${kacis(videoAdi(v.id))}</span>${v.tarih < bugun ? '<span class="rozet gecikti">Günü geçti</span>' : v.durum !== 'hazir' ? `<span class="rozet taslak">${VIDEO_DURUM[v.durum]}</span>` : v.tarih === bugun ? '<span class="rozet yayinda">Bugün</span>' : ''}</li>`).join('')}</ul>`
+      : '<p class="etk" style="margin:0">Henüz planlanan paylaşım yok. Aşağıda bir videoya tarih verince burada görünür.</p>';
+    const secenekler: [VideoDurum | '', string][] = [['', 'Tümü'], ...(Object.entries(VIDEO_DURUM) as [VideoDurum, string][])];
+    $('#v-suzgec').innerHTML = secenekler.map(([k, ad]) => `<button data-k="${k}" aria-pressed="${k === suzgec}" class="${k === suzgec ? 'aktif' : ''}">${ad} (${k ? liste.filter((v) => v.durum === k).length : liste.length})</button>`).join('');
+  };
+  const listeCiz = () => {
+    const gorunen = liste.filter((v) => !suzgec || v.durum === suzgec);
+    $('#v-liste').innerHTML = gorunen.map((v) => {
+      const ad = videoAdi(v.id);
+      return `<div class="kart v-kart" data-id="${kacis(v.id)}"><div class="v-bas"><span class="ikon">${svg(SEMBOL[v.id.split('-')[0]], 22)}</span><h2>${kacis(ad)}</h2><span class="rozet v-${v.durum}">${VIDEO_DURUM[v.durum]}</span></div>
+        <div class="v-alanlar"><div><label for="vd-${v.id}">Durum</label><select id="vd-${v.id}" data-a="durum">${Object.entries(VIDEO_DURUM).map(([k, m]) => `<option value="${k}" ${k === v.durum ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+        <div><label for="vt-${v.id}">${v.durum === 'paylasildi' ? 'Paylaşıldığı gün' : 'Paylaşım günü'}</label><input type="date" id="vt-${v.id}" data-a="tarih" value="${kacis(v.tarih)}"></div></div>
+        <label for="vn-${v.id}">Not</label><input id="vn-${v.id}" data-a="not" value="${kacis(v.not)}" maxlength="200"></div>`;
+    }).join('') || '<p class="etk">Bu durumda video yok.</p>';
+  };
+  ustCiz(); listeCiz();
+  $('#v-suzgec').addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest('button'); if (!t) return;
+    suzgec = t.dataset.k as VideoDurum | ''; ustCiz(); listeCiz(); $(`#v-suzgec [data-k="${suzgec}"]`).focus();
+  });
+  $('#v-liste').addEventListener('input', (e) => {
+    const el = e.target as HTMLInputElement | HTMLSelectElement; const kart = el.closest<HTMLElement>('[data-id]')!;
+    const v = liste.find((x) => x.id === kart.dataset.id)!; const alan = el.dataset.a as 'durum' | 'tarih' | 'not';
+    if (alan === 'durum') {
+      v.durum = el.value as VideoDurum;
+      // Paylaşım günü geleceğe planlanmış ya da boşsa bugün paylaşılmış sayılır; elle değiştirilebilir
+      if (v.durum === 'paylasildi' && (!v.tarih || v.tarih > bugun)) v.tarih = bugun;
+      const rozet = $('.rozet', kart); rozet.textContent = VIDEO_DURUM[v.durum]; rozet.className = `rozet v-${v.durum}`;
+      $<HTMLInputElement>('[data-a=tarih]', kart).value = v.tarih;
+      $(`label[for="vt-${v.id}"]`, kart).textContent = v.durum === 'paylasildi' ? 'Paylaşıldığı gün' : 'Paylaşım günü';
+    } else v[alan] = el.value;
+    degisti = true; $('#v-cubuk').hidden = false;
+    if (alan !== 'not') ustCiz();
+  });
+  const dugme = $<HTMLButtonElement>('#v-kaydet');
+  dugme.addEventListener('click', async () => {
+    const gonderilen = JSON.stringify({ liste }, null, 2) + '\n';
+    await meşgul(dugme, async () => {
+      try {
+        // Plan sitede görünmediği için bu kayıt siteyi yeniden yayınlatmaz ([CF-Pages-Skip])
+        sha = (await yaz(VIDEO_YOL, gonderilen, sha, '[CF-Pages-Skip] Panel: video planı güncellendi')).sha;
+        if (!dugme.isConnected) return;
+        degisti = gonderilen !== JSON.stringify({ liste }, null, 2) + '\n'; $('#v-cubuk').hidden = !degisti; bildir('Video planı kaydedildi.');
+      } catch (err) { bildir((err as Error).message, true); }
+    });
+  });
+}
+
+// ---------- instagram ----------
+type InstagramDurumu = { baglanti: 'calisiyor' | 'kurulmadi' | 'anahtar' | 'baglanti'; zaman: number | null; videolar: { id: string; baslik: string; tarih: string; link: string; kapak: string; oynar: boolean }[] };
+const INSTAGRAM_MESAJ: Record<InstagramDurumu['baglanti'], [string, string]> = {
+  calisiyor: ['Çalışıyor', 'Yeni paylaşımların en geç 1 saat içinde sitede kendiliğinden görünür.'],
+  kurulmadi: ['Kurulu değil', 'Cloudflare ayarlarında Instagram bağlantısı eksik. Sitede yalnızca takip çağrısı görünür.'],
+  anahtar: ['Anahtar geçersiz', 'Meta panelinde yeni anahtar üretip Cloudflare\'deki INSTAGRAM_TOKEN değerini yenilemen gerekiyor.'],
+  baglanti: ['Ulaşılamıyor', 'Instagram şu an yanıt vermiyor. Biraz sonra yeniden dene.'],
+};
+async function instagramDurumu() {
+  const ciz = (d: InstagramDurumu) => {
+    const [baslik, aciklama] = INSTAGRAM_MESAJ[d.baglanti]; const calisiyor = d.baglanti === 'calisiyor';
+    const gun = (t: string | number, s: Intl.DateTimeFormatOptions) => new Date(typeof t === 'string' ? t.replace(/([+-]\d\d)(\d\d)$/, '$1:$2') : t).toLocaleString('tr-TR', s);
+    ana().innerHTML = `<div class="ust"><div><h1>Instagram</h1><div class="etk">Ana sayfada görünen son videoların</div></div>
+        <div class="dugmeler"><a class="btn ikinci" href="${kacis(SITE_AYAR.instagram)}" target="_blank" rel="noopener">Hesabı aç ↗</a><button class="btn ana" id="i-yenile">Şimdi yenile</button></div></div>
+      <div class="kart i-durum"><div><h2>Bağlantı <span class="rozet ${calisiyor ? 'yayinda' : 'gecikti'}">${baslik}</span></h2><p>${kacis(aciklama)}</p>
+        ${!calisiyor && d.videolar.length ? '<p>Sitede son alınan videolar görünmeye devam ediyor.</p>' : ''}
+        ${d.zaman ? `<p class="etk">Son güncelleme: ${gun(d.zaman, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</p>` : ''}</div></div>
+      ${d.videolar.length ? `<h2>Sitedeki videolar (${d.videolar.length})</h2>` : calisiyor ? '<p class="etk">Hesapta henüz video yok.</p>' : ''}
+      <div class="i-izgara">${d.videolar.map((v) => `<a class="kart" href="${kacis(v.link)}" target="_blank" rel="noopener"><img src="${kacis(v.kapak)}" alt="" loading="lazy">
+        <span class="ic"><b>${kacis(v.baslik || 'Başlıksız video')}</b><span class="etk">${gun(v.tarih, { day: 'numeric', month: 'long', year: 'numeric' })}</span><span class="etk">${v.oynar ? 'Sitede oynar' : 'Instagram\'da açılır'}</span></span></a>`).join('')}</div>`;
+    $('#i-yenile').addEventListener('click', async (e) => {
+      const b = e.currentTarget as HTMLButtonElement; b.disabled = true; b.textContent = 'Yenileniyor…';
+      try {
+        const yeni = await api<InstagramDurumu>('/api/instagram', { method: 'POST' });
+        if (!location.hash.startsWith('#instagram')) return;
+        ciz(yeni); bildir(yeni.baglanti === 'calisiyor' ? 'Videolar yenilendi.' : 'Yenilenemedi.', yeni.baglanti !== 'calisiyor');
+      } catch (err) { b.disabled = false; b.textContent = 'Şimdi yenile'; bildir((err as Error).message, true); }
+    });
+  };
+  ciz(await api<InstagramDurumu>('/api/instagram'));
 }
 
 // ---------- astrologlar ----------
