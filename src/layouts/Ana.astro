@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import { DUYURU, SITE, SSS } from '../site.config';
+import { SSS } from '../data/sss';
+import { DUYURU, SITE } from '../site.config';
 interface Props { baslik?: string; aciklama?: string; genis?: boolean; noindex?: boolean }
 const { baslik, aciklama = SITE.slogan, genis = false, noindex = false } = Astro.props;
 const tamBaslik = baslik ? `${baslik} | ${SITE.ad}` : `${SITE.ad} – Haftalık Burç Yorumları`;
