@@ -1,31 +1,62 @@
 ---
-import Ikon from '../../components/Ikon.astro';
-import Ana from '../../layouts/Ana.astro';
+import AstrologCagri from '../../components/AstrologCagri.astro';
 import BurcYorum from '../../components/BurcYorum.astro';
+import Ikon from '../../components/Ikon.astro';
 import Instagram from '../../components/Instagram.astro';
+import Mecra from '../../components/Mecra.astro';
+import Ana from '../../layouts/Ana.astro';
+import { BILGI } from '../../data/burc-bilgi';
 import { BURCLAR, aralikYaz } from '../../data/burclar';
 import { haftalar } from '../../data/icerik';
-export function getStaticPaths() { return BURCLAR.map((b) => ({ params: { burc: b.slug }, props: { b } })); }
-const { b } = Astro.props;
+import { ikiliAdi } from '../../data/uyum';
+export function getStaticPaths() { return BURCLAR.map((b, sira) => ({ params: { burc: b.slug }, props: { b, sira } })); }
+const { b, sira } = Astro.props;
+const p = BILGI[b.slug];
 const [buHafta] = await haftalar();
 const y = buHafta?.data.burclar[b.slug as keyof typeof buHafta.data.burclar];
 ---
-<Ana baslik={`${b.ad} Burcu Haftalık Yorum`} aciklama={`${b.ad} burcu haftalık yorumu ve özellikleri. ${b.tanim}`}>
-  <article class="yazi">
-    <div class="secici">{BURCLAR.map((x) => <a href={`/burclar/${x.slug}/`} aria-current={x.slug === b.slug ? 'page' : undefined}><Ikon burc={x.slug} boy={18} />{x.ad}</a>)}</div>
-    <div class="yazi-sembol"><Ikon burc={b.slug} boy={64} /></div>
-    <h1>{b.ad} Burcu</h1>
-    <div class="bilgi">
-      <span>{b.tarih}</span><span>Element: {b.element}</span><span>{b.nitelik}</span><span>Yönetici: {b.yonetici}</span>
+<Ana baslik={`${b.ad} Burcu Özellikleri ve Haftalık Yorumu`} aciklama={`${b.ad} burcu özellikleri, aşkta ve işte ${b.ad}, burç uyumları ve bu haftanın yorumu. ${p.slogan}`} genis>
+  <section class="lila sayfa-ust"><div class="kap">
+    <nav class="sayfa-yolu" aria-label="Sayfa yolu"><a href="/burclar/">Burçlar</a> / {b.ad}</nav>
+    <div class="burc-kimlik">
+      <div class="burc-daire"><Ikon burc={b.slug} boy={88} /></div>
+      <div>
+        <h1>{b.ad} burcu</h1>
+        <p class="slogan">{p.slogan}</p>
+        <div class="etiketler">{[b.tarih, b.element, b.nitelik, `Yönetici gezegen ${b.yonetici}`].map((x) => <span class="rozet beyaz">{x}</span>)}</div>
+      </div>
     </div>
-    <p>{b.tanim} Anahtar kelimeler: {b.anahtar.join(', ')}.</p>
-    {y && (
-      <section class="kart" style="margin-top:32px">
-        <span class="etiket">{aralikYaz(buHafta.data.baslangic, buHafta.data.bitis)}</span>
-        <h2>{b.ad} bu hafta</h2>
-        <BurcYorum y={y} />
+  </div></section>
+  <div class="kap iki-sutun">
+    <div>
+      {y && (
+        <section class="kart lila-kart" id="bu-hafta">
+          <span class="rozet beyaz">{aralikYaz(buHafta.data.baslangic, buHafta.data.bitis)}</span>
+          <h2 style="margin-top:12px">{b.ad} bu hafta</h2>
+          <BurcYorum y={y} />
+        </section>
+      )}
+      <section><h2>{b.ad} nasıl biridir?</h2>{p.nasil.map((m) => <p>{m}</p>)}</section>
+      <div class="renkli-kartlar">
+        <div><h3>Güçlü yanları</h3><ul>{p.guclu.map((x) => <li>{x}</li>)}</ul></div>
+        <div class="krem"><h3>Zorlandığı yerler</h3><ul>{p.zor.map((x) => <li>{x}</li>)}</ul></div>
+      </div>
+      <section><h2>Aşkta {b.ad}</h2><p>{p.ask}</p></section>
+      <section><h2>İşte {b.ad}</h2><p>{p.is}</p></section>
+      <section>
+        <h2>{b.ad} kiminle nasıl anlaşır?</h2>
+        <div class="burc-cipler">{BURCLAR.map((x, i) => <a href={`/burc-uyumu/${ikiliAdi(sira, i)}/`} aria-label={`${b.ad} ve ${x.ad} uyumu`}><Ikon burc={x.slug} />{x.ad}</a>)}</div>
       </section>
-    )}
-  </article>
-  <Instagram />
+      <section>
+        <h2>Merak edilenler</h2>
+        <details><summary>{b.ad} burcu hangi tarihler arasıdır?</summary><p>{b.tarih} arasında doğanlar {b.ad} burcudur. Sınır günlerinde doğum yılı ve saati sonucu değiştirebilir.</p></details>
+        <details><summary>Yükselen burç neyi değiştirir?</summary><p>Güneş burcun özünü, yükselenin dışarıya verdiğin ilk izlenimi anlatır. Yükseleni bulmak için doğum saati ve yeri gerekir.</p></details>
+      </section>
+    </div>
+    <div>
+      <AstrologCagri baslik={`${p.sen} ama haritan yalnızca ${b.ad} değil`} metin="Doğum haritanda Ay’ın ve yükselenin de var. Bir astrologla birlikte bak." alan="Doğum haritası" />
+      <Mecra yer="burc" burc={b.slug} kutu />
+    </div>
+  </div>
+  <div class="kap" style="padding-bottom:64px"><Instagram /></div>
 </Ana>

@@ -22,6 +22,8 @@ const kartlar = astrologlar.map((a) => kartHtml({ ...a, foto: `/images/astrologl
       filtre.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === d)));
       v.querySelectorAll<HTMLElement>('.astrolog').forEach((k) => (k.hidden = !!d.dataset.filtre && k.dataset.kategori !== d.dataset.filtre));
     });
+    const sec = () => { const alan = new URLSearchParams(location.search).get('alan'); if (alan) [...filtre.querySelectorAll('button')].find((d) => d.dataset.filtre === alan)?.click(); };
+    sec(); // /astrologlar/?alan=İlişki
     // Onaylı astrologlar örneklerden önce görünür. Sunucu yoksa yalnızca örnekler kalır.
     const liste: KartVerisi[] = await fetch('/vitrin/astrologlar').then((r) => (r.ok ? r.json() : [])).catch(() => []);
     if (!liste.length) return;
@@ -35,6 +37,7 @@ const kartlar = astrologlar.map((a) => kartHtml({ ...a, foto: `/images/astrologl
       b.type = 'button'; b.dataset.filtre = b.textContent = k; b.setAttribute('aria-pressed', 'false');
       filtre.append(b);
     }
+    if (!secili) sec();
     if (secili) v.querySelectorAll<HTMLElement>('.astrolog').forEach((k) => (k.hidden = k.dataset.kategori !== secili));
   });
 </script>

@@ -1,0 +1,26 @@
+---
+// Bir reklam alanı. Yayında reklam yoksa hiç yer kaplamaz. Google reklamı istenirse aynı bileşene eklenir.
+import { mecraHtml, type MecraYeri } from '../data/mecra';
+import { SSS_ONIZLEME as ONIZLEME } from '../data/sss';
+interface Props { yer: MecraYeri; burc?: string; kutu?: boolean; bant?: boolean }
+const { yer, burc, kutu = false, bant = false } = Astro.props;
+const ornek = ONIZLEME ? mecraHtml({ id: '', marka: 'Örnek marka', yazi: 'Markanın görseli, yazısı ve bağlantısı burada yer alır.', adres: '', gorsel: '' }, true) : '';
+---
+<div class:list={['mecra-yer', bant && 'bant']} data-yer={yer} data-burc={burc} hidden={!ornek}>
+  <div class:list={[bant && 'kap']}><aside class:list={['mecra', kutu && 'kutulu']} aria-label="Reklam" set:html={ornek} /></div>
+</div>
+<script>
+  import { mecraHtml, type Mecra } from '../data/mecra';
+  const say = (id: string, tur: 'gosterim' | 'tiklama') => navigator.sendBeacon(`/vitrin/alan/${id}`, tur);
+  document.querySelectorAll<HTMLElement>('.mecra-yer').forEach(async (y) => {
+    const q = new URLSearchParams({ yer: y.dataset.yer!, burc: y.dataset.burc || '' });
+    const m: Mecra | null = await fetch(`/vitrin/alan?${q}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!m) return;
+    const kart = y.querySelector<HTMLElement>('.mecra')!;
+    kart.innerHTML = mecraHtml(m); y.hidden = false;
+    kart.querySelector('a')?.addEventListener('click', () => say(m.id, 'tiklama'));
+    // Gösterim, kartın yarısı ekrana girince bir kez sayılır.
+    const g = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { g.disconnect(); say(m.id, 'gosterim'); } }, { threshold: 0.5 });
+    g.observe(kart);
+  });
+</script>

@@ -1,0 +1,72 @@
+---
+// Ana sayfa girişi: ziyaretçi çarkta iki burç seçer, aradaki açı çizilir ve uyum sonucu görünür.
+import { BURCLAR } from '../data/burclar';
+import { SEMBOL, svg } from '../data/ikonlar';
+import { ACI, UYUM } from '../data/uyum';
+import { ANA_SAYFA } from '../site.config';
+const nokta = (r: number, derece: number) => [300 + r * Math.cos((derece * Math.PI) / 180), 300 + r * Math.sin((derece * Math.PI) / 180)].map((x) => x.toFixed(1)).join(' ');
+const [a, b] = [0, 4];
+const veri = { adlar: BURCLAR.map((x) => x.ad), kisa: BURCLAR.map((x) => x.slug), aci: ACI, ozet: Object.fromEntries(Object.entries(UYUM).map(([k, v]) => [k, v[0]])) };
+---
+<section class="bant lila giris-cark">
+  <div class="kap">
+    <div class="gc-yazi">
+      <h1>{ANA_SAYFA.baslik}</h1>
+      <p>{ANA_SAYFA.aciklama}</p>
+    </div>
+    <div class="gc-cark" role="group" aria-label="Burç çarkı">
+      <svg aria-hidden="true" viewBox="0 0 600 600" fill="none">
+        <circle class="gc-dis" cx="300" cy="300" r="292" /><circle class="gc-ic" cx="300" cy="300" r="208" />
+        {BURCLAR.map((_, i) => <path d={`M${nokta(208, i * 30)}L${nokta(292, i * 30)}`} />)}
+        <path class="gc-yol" pathLength="1" d={`M${nokta(208, a * 30 + 15)}L${nokta(208, b * 30 + 15)}`} />
+      </svg>
+      <div class="gc-orta" aria-hidden="true">
+        <div><span class="gc-ben" set:html={svg(SEMBOL[BURCLAR[a].slug], 48)} /><span class="gc-o" set:html={svg(SEMBOL[BURCLAR[b].slug], 48)} /></div>
+        <strong>{ACI[4].ad}</strong>
+      </div>
+      {BURCLAR.map((x, i) => {
+        const d = ((i * 30 + 15) * Math.PI) / 180;
+        return <button type="button" class:list={['gc-burc', i === a && 'ben', i === b && 'o']} aria-pressed={i === a || i === b ? 'true' : 'false'} aria-label={x.ad} style={`left:${(50 + 41.67 * Math.cos(d)).toFixed(2)}%;top:${(50 + 41.67 * Math.sin(d)).toFixed(2)}%`}><Fragment set:html={svg(SEMBOL[x.slug], 30)} /><span>{x.ad}</span></button>;
+      })}
+    </div>
+    <div class="gc-sonuc">
+      <div aria-live="polite">
+        <strong class="gc-ikili">{BURCLAR[a].ad} ve {BURCLAR[b].ad}</strong>
+        <h2>{ACI[4].baslik}</h2>
+        <p>{UYUM['koc-aslan'][0]}</p>
+      </div>
+      <div class="dugmeler">
+        <a class="dugme gc-oku" href="/burc-uyumu/koc-aslan/">Uyumunuzu oku</a>
+        <a class="dugme ikincil" href="#astrologlar">Bunu bir astroloğa sor</a>
+      </div>
+      <a class="izle-bag" href="#nasil">Nasıl çalışır? 30 saniyede izle</a>
+    </div>
+  </div>
+  <script type="application/json" id="uyum-verisi" set:html={JSON.stringify(veri).replace(/</g, '\\u003c')} />
+</section>
+<script>
+  import { SEMBOL, svg } from '../data/ikonlar';
+  const kok = document.querySelector<HTMLElement>('.giris-cark')!;
+  const v = JSON.parse(document.querySelector('#uyum-verisi')!.textContent!) as { adlar: string[]; kisa: string[]; aci: { ad: string; baslik: string }[]; ozet: Record<string, string> };
+  const bul = <T extends Element>(s: string) => kok.querySelector<T>(s)!;
+  const dugmeler = [...kok.querySelectorAll<HTMLButtonElement>('.gc-burc')], yol = bul<SVGPathElement>('.gc-yol'), oku = bul<HTMLAnchorElement>('.gc-oku');
+  const nokta = (i: number) => { const r = ((i * 30 + 15) * Math.PI) / 180; return `${(300 + 208 * Math.cos(r)).toFixed(1)} ${(300 + 208 * Math.sin(r)).toFixed(1)}`; };
+  let ben = 0, o = 4; // o < 0: ikinci burç bekleniyor
+  dugmeler.forEach((d, i) => d.addEventListener('click', () => { if (o >= 0) { ben = i; o = -1; } else o = i; ciz(); }));
+  function ciz() {
+    const tam = o >= 0;
+    dugmeler.forEach((d, i) => { d.classList.toggle('ben', i === ben); d.classList.toggle('o', i === o && o !== ben); d.setAttribute('aria-pressed', String(i === ben || i === o)); });
+    bul('.gc-ben').innerHTML = svg(SEMBOL[v.kisa[ben]], 48);
+    bul('.gc-o').innerHTML = tam ? svg(SEMBOL[v.kisa[o]], 48) : '?';
+    const fark = Math.abs(ben - o), aci = v.aci[fark > 6 ? 12 - fark : fark], anahtar = [ben, o].sort((x, y) => x - y).map((i) => v.kisa[i]).join('-');
+    yol.style.animation = 'none';
+    yol.setAttribute('d', tam && o !== ben ? `M${nokta(ben)}L${nokta(o)}` : '');
+    void yol.getBoundingClientRect(); yol.style.animation = '';
+    bul('.gc-orta strong').textContent = tam ? aci.ad : 'Şimdi onun burcu';
+    bul('.gc-ikili').textContent = tam ? `${v.adlar[ben]} ve ${v.adlar[o]}` : v.adlar[ben];
+    bul('.gc-sonuc h2').textContent = tam ? aci.baslik : 'Peki ya o?';
+    bul('.gc-sonuc p').textContent = tam ? v.ozet[anahtar] : 'Çarkta onun burcuna dokun, aranızdaki açıyı çizelim.';
+    oku.href = tam ? `/burc-uyumu/${anahtar}/` : `/burclar/${v.kisa[ben]}/`;
+    oku.textContent = tam ? 'Uyumunuzu oku' : `${v.adlar[ben]} burcunu oku`;
+  }
+</script>

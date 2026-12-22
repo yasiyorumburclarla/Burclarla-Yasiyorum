@@ -1,0 +1,12 @@
+---
+// Yazı sayfalarından astrologlara geçiş kutusu
+import { astrologlar } from '../data/astrologlar';
+interface Props { baslik: string; metin: string; alan?: string }
+const { baslik, metin, alan } = Astro.props;
+---
+<div class="ast-cagri">
+  <h2>{baslik}</h2>
+  <p>{metin}</p>
+  {astrologlar.length > 0 && <div class="ast-yuzler">{astrologlar.slice(0, 4).map((a) => <img src={`/images/astrologlar/${a.id}.jpg`} alt="" width="52" height="52" loading="lazy" />)}</div>}
+  <a class="dugme altin-dugme" href={`/astrologlar/${alan ? `?alan=${encodeURIComponent(alan)}` : ''}`}>Astrologları gör</a>
+</div>

@@ -2,7 +2,7 @@ import { hata, oturumDogrula } from '../_lib/ortak';
 import { semaHazirla, type UyeEnv } from '../_lib/uyelik';
 
 const ACIK = new Set(['/api/giris', '/api/cikis']);
-const VERITABANLI = /^\/api\/(basvuru|belge|ayarlar|randevu|odemeler|reklam|yorumlar|havale|ozet|sorunlar|uye|astrolog|gelir|gecmis|ara$)/;
+const VERITABANLI = /^\/api\/(basvuru|belge|ayarlar|randevu|odemeler|reklam|alan|yorumlar|havale|ozet|sorunlar|uye|astrolog|gelir|gecmis|ara$)/;
 
 export const onRequest: PagesFunction<UyeEnv> = async (ctx) => {
   const url = new URL(ctx.request.url);

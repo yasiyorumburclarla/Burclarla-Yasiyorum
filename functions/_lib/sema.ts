@@ -78,6 +78,12 @@ const PANEL: string[][] = [[
   // Sorun bildirimine karşı tarafın yanıtı
   `CREATE TABLE IF NOT EXISTS sorun_yanit (randevu_id TEXT PRIMARY KEY, metin TEXT NOT NULL, zaman INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS randevu_sorun ON randevular (sorun_durum)`,
+], [
+  // Satılık reklam alanları (marka görseli ve bağlantısı). burc boşsa bütün burç sayfaları. ucret kuruş, yalnızca yöneticinin notu.
+  `CREATE TABLE IF NOT EXISTS mecralar (
+    id TEXT PRIMARY KEY, marka TEXT NOT NULL, yazi TEXT NOT NULL, adres TEXT NOT NULL, yer TEXT NOT NULL, burc TEXT NOT NULL DEFAULT '', gorsel TEXT NOT NULL, baslangic INTEGER NOT NULL, bitis INTEGER NOT NULL,
+    ucret INTEGER, taslak INTEGER NOT NULL DEFAULT 1, gosterim INTEGER NOT NULL DEFAULT 0, tiklama INTEGER NOT NULL DEFAULT 0, olusturma INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS mecra_yer ON mecralar (yer, burc, bitis)`,
 ]];
 
 let hazir: Promise<void> | null = null;

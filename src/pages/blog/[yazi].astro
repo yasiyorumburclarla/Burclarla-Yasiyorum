@@ -1,6 +1,7 @@
 ---
 import Ana from '../../layouts/Ana.astro';
 import Instagram from '../../components/Instagram.astro';
+import Mecra from '../../components/Mecra.astro';
 import { render } from 'astro:content';
 import { tarihYaz } from '../../data/burclar';
 import { yazilar } from '../../data/icerik';
@@ -14,6 +15,7 @@ const { Content } = await render(y);
     <h1>{y.data.baslik}</h1>
     {y.data.kapak && <img src={y.data.kapak} alt="" style="width:100%;border-radius:18px;margin:8px 0 24px" />}
     <Content />
+    <Mecra yer="blog" />
   </article>
   <Instagram />
 </Ana>

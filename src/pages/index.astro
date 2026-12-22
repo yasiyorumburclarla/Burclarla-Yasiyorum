@@ -1,17 +1,16 @@
 ---
 import Ana from '../layouts/Ana.astro';
-import Cark from '../components/Cark.astro';
 import Ikon from '../components/Ikon.astro';
 import Instagram from '../components/Instagram.astro';
+import Mecra from '../components/Mecra.astro';
 import Reklamlar from '../components/Reklamlar.astro';
 import Sss from '../components/Sss.astro';
 import TanitimVideo from '../components/TanitimVideo.astro';
+import UyumCarki from '../components/UyumCarki.astro';
 import Vitrin from '../components/Vitrin.astro';
 import Yildizlar from '../components/Yildizlar.astro';
-import { astrologlar } from '../data/astrologlar';
 import { BURCLAR, aralikYaz, tarihYaz } from '../data/burclar';
 import { haftalar, yazilar } from '../data/icerik';
-import { ANA_SAYFA } from '../site.config';
 const [buHafta] = await haftalar();
 const sonYazilar = (await yazilar()).slice(0, 2);
 const guvence = [
@@ -28,23 +27,7 @@ const adimlar = [
 ];
 ---
 <Ana genis>
-  <section class="bant lila acilis">
-    <div class="kap">
-      <div class="acilis-yazi">
-        <h1>{ANA_SAYFA.baslik}</h1>
-        <p>{ANA_SAYFA.aciklama}</p>
-        <div class="dugmeler">
-          <a class="dugme" href="#astrologlar">Astrologları gör</a>
-          <a class="dugme ikincil" href={buHafta ? `/haftalik/${buHafta.id}/` : '/haftalik/'}>Haftalık yorumunu oku</a>
-        </div>
-        <a class="izle-bag" href="#nasil">Nasıl çalışır? 30 saniyede izle</a>
-      </div>
-      <div class="acilis-gorsel">
-        <Cark />
-        {astrologlar.slice(0, 4).map((a) => <img class="kemer" src={`/images/astrologlar/${a.id}.jpg`} alt={`${a.ad}${a.ornek ? ', örnek astrolog' : ''}`} width="620" height="731" />)}
-      </div>
-    </div>
-  </section>
+  <UyumCarki />
 
   <section class="guvence" aria-label="Nasıl çalışıyoruz">
     <div class="kap">{guvence.map(([i, b, m]) => <div><span class="ikon-daire"><Ikon ad={i} /></span><div><h3>{b}</h3><p>{m}</p></div></div>)}</div>
@@ -74,6 +57,8 @@ const adimlar = [
   <Sss />
 
   <div class="bant"><div class="kap"><Instagram /></div></div>
+
+  <Mecra yer="ana" bant />
 
   <section class="bant krem" id="burclar">
     <div class="kap">
