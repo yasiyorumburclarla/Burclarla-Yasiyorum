@@ -7,14 +7,15 @@ export const onRequestGet: PagesFunction<UyeEnv> = async ({ env }) => {
   if (!bagliMi(env)) return json({ bagli: false });
   await randevuTazele(env);
   const t = simdi();
-  const [ozet, astrologlar, hareketler] = await env.DB.batch<any>([
+  const [ozet, astrologlar, hareketler, reklam] = await env.DB.batch<any>([
     env.DB.prepare(`SELECT COALESCE(SUM(tutar), 0) AS tahsilat, COALESCE(SUM(iade), 0) AS iade, COALESCE(SUM(CASE WHEN durum <> 'onaylandi' THEN tutar - iade - ${NET} END), 0) AS platform,
       COALESCE(SUM(CASE WHEN aktarim IS NOT NULL THEN ${NET} END), 0) AS aktarilan, COALESCE(SUM(1 - deneme), 0) AS gercek FROM randevular WHERE odeme_zaman IS NOT NULL`),
     env.DB.prepare(`SELECT astrolog_id AS id, MAX(astrolog_ad) AS ad, COALESCE(SUM(CASE WHEN ${HAZIR} THEN ${NET} END), 0) AS hazir, COALESCE(SUM(${HAZIR}), 0) AS hazirAdet, COALESCE(SUM(CASE WHEN ${BEKLIYOR} THEN ${NET} END), 0) AS bekleyen
       FROM randevular WHERE odeme_zaman IS NOT NULL AND aktarim IS NULL GROUP BY astrolog_id HAVING hazir > 0 OR bekleyen > 0 ORDER BY hazir DESC`).bind(t),
     env.DB.prepare(`SELECT id, danisan_ad, astrolog_ad, baslangic, durum, tutar, iade, ${NET} AS net, tutar - iade - ${NET} AS pay, odeme_zaman, aktarim, deneme FROM randevular WHERE odeme_zaman IS NOT NULL ORDER BY odeme_zaman DESC LIMIT 200`),
+    env.DB.prepare('SELECT COALESCE(SUM(tutar - iade), 0) AS toplam FROM reklamlar WHERE odeme_zaman IS NOT NULL'),
   ]);
-  return json({ bagli: true, ozet: ozet.results[0], astrologlar: astrologlar.results, hareketler: hareketler.results });
+  return json({ bagli: true, ozet: { ...ozet.results[0], reklam: reklam.results[0].toplam }, astrologlar: astrologlar.results, hareketler: hareketler.results });
 };
 
 // POST { astrolog, toplam } Hazır tutarların astroloğa gönderildiğini işaretler; kendisi para göndermez.

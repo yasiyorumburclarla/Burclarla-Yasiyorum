@@ -1,5 +1,5 @@
 import ornekler from '../../../admin-veri/astrologlar.json';
-import { type BasvuruAlanlari, basvuruEksikleri, type Durum, DURUMLAR, slugYap, TEK_DOSYA } from '../../../src/uye/ortak';
+import { type BasvuruAlanlari, basvuruEksikleri, type Durum, DURUMLAR, slugYap } from '../../../src/uye/ortak';
 import { hata, json } from '../../_lib/ortak';
 import { ayarlariOku, bagliMi, belgeleriAl, belgeSil, epostaGonder, govde, kayitYaz, simdi, type UyeEnv } from '../../_lib/uyelik';
 
@@ -16,7 +16,7 @@ export const onRequestGet: PagesFunction<UyeEnv> = async ({ env, params }) => {
     env.DB.prepare('SELECT slug, goster FROM profiller WHERE uye_id = ?').bind(b.uye_id).first(),
   ]);
   const { alanlar, kontroller, uye_id, ...x } = b;
-  return json({ ...x, alanlar: JSON.parse(alanlar), kontroller: JSON.parse(kontroller), belgeler: belgeler.map(({ uye_id, ...d }) => d), kayitlar: kayit.results, profil });
+  return json({ ...x, alanlar: JSON.parse(alanlar), kontroller: JSON.parse(kontroller), belgeler: belgeler.filter((x) => x.tur !== 'reklam').map(({ uye_id, ...d }) => d), kayitlar: kayit.results, profil });
 };
 
 // Hangi durumdan hangi işlem yapılabilir
@@ -90,7 +90,7 @@ export const onRequestPost: PagesFunction<UyeEnv, any, { kullanici?: string }> =
     // Çalışma kopyasını yayındaki profile döndür.
     const p = await DB.prepare('SELECT * FROM profiller WHERE uye_id = ?').bind(b.uye_id).first<any>();
     alanlar = JSON.stringify({ ...JSON.parse(b.alanlar), gorunenAd: p.ad, baslik: p.alan, kategori: p.kategori, etiketler: JSON.parse(p.etiketler), hakkinda: p.hakkinda, deneyim: p.deneyim, hizmetler: JSON.parse(p.hizmetler), baglantilar: JSON.parse(p.baglantilar) });
-    silinecek.push(...(await belgeleriAl(env, b.uye_id)).filter((x) => TEK_DOSYA.includes(x.tur) && x.id !== p.foto && x.id !== p.video));
+    silinecek.push(...(await belgeleriAl(env, b.uye_id)).filter((x) => ['foto', 'video'].includes(x.tur) && x.id !== p.foto && x.id !== p.video));
   }
   const goster = { gizle: 0, askiya: 0, goster: 1, askidan: 1 }[g.eylem as string];
   if (goster !== undefined) isler.push(DB.prepare('UPDATE profiller SET goster = ? WHERE uye_id = ?').bind(goster, b.uye_id));

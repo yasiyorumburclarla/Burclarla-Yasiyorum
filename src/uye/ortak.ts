@@ -17,10 +17,10 @@ export const DURUMLAR = {
 export type Durum = keyof typeof DURUMLAR;
 export const DUZENLENEBILIR: Durum[] = ['taslak', 'ek_belge', 'reddedildi', 'onaylandi'];
 
-export const BELGE_TURLERI = { foto: 'Profil fotoğrafı', video: 'Tanıtım videosu', sertifika: 'Sertifika veya diploma', ek: 'Ek belge' } as const;
+export const BELGE_TURLERI = { foto: 'Profil fotoğrafı', video: 'Tanıtım videosu', reklam: 'Reklam videosu', sertifika: 'Sertifika veya diploma', ek: 'Ek belge' } as const;
 export type BelgeTuru = keyof typeof BELGE_TURLERI;
-export const TEK_DOSYA: string[] = ['foto', 'video']; // Yenisi yüklenince eskisi silinir; onaydan sonra herkese açıktır.
-export const enBuyuk = (tur: string) => (tur === 'video' ? 24 : 5) * 1024 * 1024; // KV değer sınırı 25 MiB
+export const TEK_DOSYA: string[] = ['foto', 'video', 'reklam']; // Yenisi yüklenince yayında olmayan eskisi silinir; onaydan sonra herkese açıktır.
+export const enBuyuk = (tur: string) => (tur === 'video' || tur === 'reklam' ? 24 : 5) * 1024 * 1024; // KV değer sınırı 25 MiB
 export const VIDEO_EN_UZUN = 60; // saniye
 // Astroloğun videosunu paylaştığı hesaplar
 export const BAGLANTILAR = { instagram: ['Instagram', 'instagram.com'], youtube: ['YouTube', 'youtube.com', 'youtu.be'], tiktok: ['TikTok', 'tiktok.com'] } as const;
@@ -28,8 +28,8 @@ export type BaglantiTuru = keyof typeof BAGLANTILAR;
 export const BELGE_EN_COK = 8;
 
 // Astrolog, açık her hizmet türünde her süre için ayrı fiyat belirler. Hepsi panelden değişir.
-export type Kurallar = { komisyon: number; iptalSaat: number; gecIptalIade: number; itirazGun: number; fiyatMin: number; fiyatMax: number; sureler: number[]; acikHizmetler: HizmetTuru[] };
-export const VARSAYILAN_KURALLAR: Kurallar = { komisyon: 25, iptalSaat: 24, gecIptalIade: 50, itirazGun: 3, fiyatMin: 300, fiyatMax: 2500, sureler: [30, 45], acikHizmetler: ['goruntulu', 'yazisma'] };
+export type Kurallar = { komisyon: number; iptalSaat: number; gecIptalIade: number; itirazGun: number; reklamFiyat: number; reklamGun: number; reklamEnCok: number; fiyatMin: number; fiyatMax: number; sureler: number[]; acikHizmetler: HizmetTuru[] };
+export const VARSAYILAN_KURALLAR: Kurallar = { komisyon: 25, iptalSaat: 24, gecIptalIade: 50, itirazGun: 3, reklamFiyat: 1500, reklamGun: 30, reklamEnCok: 6, fiyatMin: 300, fiyatMax: 2500, sureler: [30, 45], acikHizmetler: ['goruntulu', 'yazisma'] };
 export const gecerliHizmetler = (h: Hizmet[], k: Kurallar) => h.filter((x) => k.acikHizmetler.includes(x.tur) && k.sureler.includes(x.sure));
 
 export const SAAT_BILINMIYOR = 'bilinmiyor';
@@ -61,6 +61,27 @@ const baglanti = (v: unknown, siteler: readonly string[]) => {
   try { const u = new URL(/^[a-z]+:/i.test(s) ? s : `https://${s}`); return /^https?:$/.test(u.protocol) && !u.username && siteler.some((x) => u.hostname === x || u.hostname.endsWith(`.${x}`)) ? u.href : ''; } catch { return ''; }
 };
 
+export function baglantilariTemizle(g: any) {
+  const b: Partial<Record<BaglantiTuru, string>> = {};
+  for (const [tur, [, ...siteler]] of Object.entries(BAGLANTILAR)) {
+    const u = baglanti(g?.[tur], siteler);
+    if (u) b[tur as BaglantiTuru] = u;
+  }
+  return b;
+}
+// Reklamdaki web sitesi. Mesajlaşma bağlantısı kabul edilmez; boşsa '', geçersizse null.
+export function siteOku(v: unknown): string | null {
+  const s = metin(v, 300);
+  if (!s) return '';
+  try {
+    const u = new URL(/^[a-z]+:/i.test(s) ? s : `https://${s}`);
+    if (!/^https?:$/.test(u.protocol) || u.username || !/\.[a-z]{2,}$/i.test(u.hostname) || /(^|\.)(wa\.me|whatsapp\.com|t\.me|telegram\.(me|org))$/i.test(u.hostname)) return null;
+    return u.href;
+  } catch { return null; }
+}
+export const REKLAM_DURUM = { odeme_bekliyor: 'Ödeme bekleniyor', incelemede: 'İnceleniyor', yayinda: 'Yayında', bitti: 'Süresi bitti', reddedildi: 'Reddedildi', kaldirildi: 'Yayından kaldırıldı', suresi_doldu: 'Ödeme süresi doldu' } as const;
+export type ReklamDurumu = keyof typeof REKLAM_DURUM;
+
 // Gelen veriyi yalnızca bilinen alanlara indirger.
 export function basvuruTemizle(g: any): BasvuruAlanlari {
   const deneyim = g?.deneyim === '' || g?.deneyim == null ? NaN : Number(g.deneyim);
@@ -70,11 +91,7 @@ export function basvuruTemizle(g: any): BasvuruAlanlari {
     if (!HIZMET_TURLERI.includes(h?.tur) || !Number.isInteger(sure) || hizmetler.some((x) => x.tur === h.tur && x.sure === sure)) continue;
     hizmetler.push({ tur: h.tur, sure, fiyat: Math.round(Number(h.fiyat)) || 0 });
   }
-  const baglantilar: BasvuruAlanlari['baglantilar'] = {};
-  for (const [tur, [, ...siteler]] of Object.entries(BAGLANTILAR)) {
-    const b = baglanti(g?.baglantilar?.[tur], siteler);
-    if (b) baglantilar[tur as BaglantiTuru] = b;
-  }
+  const baglantilar = baglantilariTemizle(g?.baglantilar);
   return {
     adSoyad: metin(g?.adSoyad, 80), gorunenAd: metin(g?.gorunenAd, 40), telefon: metin(g?.telefon, 20), baslik: metin(g?.baslik, 60),
     kategori: KATEGORILER.includes(g?.kategori) ? g.kategori : '',

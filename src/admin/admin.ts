@@ -3,7 +3,7 @@
 import { parse as yamlOku, stringify as yamlYaz } from 'yaml';
 import { marked } from 'marked';
 import { HIZMET } from '../data/hizmetler';
-import { type BasvuruAlanlari, BELGE_TURLERI, type Durum, DURUMLAR, HIZMET_TURLERI, type HizmetTuru, type Kurallar, METIN_SURUMU, TEK_DOSYA } from '../uye/ortak';
+import { type BasvuruAlanlari, BELGE_TURLERI, type Durum, DURUMLAR, HIZMET_TURLERI, type HizmetTuru, type Kurallar, METIN_SURUMU, REKLAM_DURUM, type ReklamDurumu, TEK_DOSYA } from '../uye/ortak';
 import { kesinti, para, RANDEVU_DURUM, type RandevuDurumu } from '../uye/randevu';
 import { SEMBOL, svg } from '../data/ikonlar';
 import { SITE as SITE_AYAR } from '../site.config';
@@ -79,7 +79,7 @@ window.addEventListener('beforeunload', (e) => { if (degisti) e.preventDefault()
 // ---------- giriş ----------
 function girisGoster() { $('#giris').hidden = false; $('#panel').hidden = true; }
 async function baslat() {
-  try { const ben = await api<{ email: string }>('/api/ben'); $('#kullanici').textContent = ben.email; $('#giris').hidden = true; $('#panel').hidden = false; yonlendir(); basvurulariAl().catch(() => {}); randevulariAl().catch(() => {}); }
+  try { const ben = await api<{ email: string }>('/api/ben'); $('#kullanici').textContent = ben.email; $('#giris').hidden = true; $('#panel').hidden = false; yonlendir(); basvurulariAl().catch(() => {}); randevulariAl().catch(() => {}); reklamlariAl().catch(() => {}); }
   catch { girisGoster(); }
 }
 $('#giris-form').addEventListener('submit', async (e) => {
@@ -98,7 +98,7 @@ $('#menu-ac').addEventListener('click', () => $('aside').classList.toggle('acik'
 const ana = () => $('#icerik');
 const BOLUMLER: Record<string, (param: string) => Promise<void>> = {
   ozet: genelBakis, haftalik: haftalikListe, hafta: haftaDuzenle, blog: blogListe, yazi: yaziDuzenle, medya: medya, astrologlar: astrologListe,
-  basvurular: basvuruListe, basvuru: basvuruDetay, randevular: randevuListe, randevu: randevuDetay, odemeler, ayarlar: ayarlarSayfasi,
+  basvurular: basvuruListe, basvuru: basvuruDetay, randevular: randevuListe, randevu: randevuDetay, odemeler, reklamlar: reklamListe, ayarlar: ayarlarSayfasi,
   videolar: videoPlani, instagram: instagramDurumu,
 };
 async function yonlendir() {
@@ -624,12 +624,12 @@ async function randevuDetay(id: string) {
 // ---------- ödemeler ----------
 type Hareket = { id: string; danisan_ad: string; astrolog_ad: string; baslangic: number; durum: RandevuDurumu; tutar: number; iade: number; net: number; pay: number; aktarim: number | null; deneme: number };
 async function odemeler() {
-  const v = await api<{ bagli: boolean; ozet: { tahsilat: number; iade: number; platform: number; aktarilan: number; gercek: number }; astrologlar: { id: string; ad: string; hazir: number; hazirAdet: number; bekleyen: number }[]; hareketler: Hareket[] }>('/api/odemeler');
+  const v = await api<{ bagli: boolean; ozet: { tahsilat: number; iade: number; platform: number; aktarilan: number; reklam: number; gercek: number }; astrologlar: { id: string; ad: string; hazir: number; hazirAdet: number; bekleyen: number }[]; hareketler: Hareket[] }>('/api/odemeler');
   if (!v.bagli) { ana().innerHTML = '<div class="ust"><h1>Ödemeler</h1></div><div class="kart">Veritabanı henüz bağlanmadı.</div>'; return; }
   const o = v.ozet;
   ana().innerHTML = `<div class="ust"><h1>Ödemeler</h1></div>
     <div class="bilgi"><div><b>Deneme ortamı</b><br>Buradaki tutarlar gerçek değildir, kimseden para çekilmez. Gerçek ödeme, şirket kurulup ödeme kuruluşuyla anlaşılınca bağlanacak.</div></div>
-    <div class="tutarlar">${[['Alınan', o.tahsilat], ['İade edilen', o.iade], ['Platform payı', o.platform], ['Astrologlara aktarılan', o.aktarilan]].map(([a, t]) => `<div class="kart"><span class="etk">${a}</span><b>${para(t as number)}</b></div>`).join('')}</div>
+    <div class="tutarlar">${[['Alınan', o.tahsilat], ['İade edilen', o.iade], ['Platform payı', o.platform], ['Astrologlara aktarılan', o.aktarilan], ['Video reklamları', o.reklam]].map(([a, t]) => `<div class="kart"><span class="etk">${a}</span><b>${para(t as number)}</b></div>`).join('')}</div>
     <div class="kart tablo-kap" style="margin-bottom:16px"><h2>Astrologlara ödenecek</h2><table><thead><tr><th>Astrolog</th><th>Ödenmeye hazır</th><th>Süresi dolmayan</th><th></th></tr></thead><tbody>
       ${v.astrologlar.map((a, i) => `<tr><td><b>${kacis(a.ad)}</b></td><td>${para(a.hazir)}${a.hazirAdet ? ` <span class="etk">(${a.hazirAdet} randevu)</span>` : ''}</td><td>${para(a.bekleyen)}</td><td style="text-align:right">${a.hazir ? `<button class="btn ikinci" data-aktar="${i}">Aktarıldı işaretle</button>` : ''}</td></tr>`).join('') || '<tr><td class="etk" colspan="4">Bekleyen ödeme yok.</td></tr>'}
       </tbody></table><p class="etk" style="margin-bottom:0">Görüşme bitip sorun bildirme süresi dolunca tutar ödenmeye hazır olur. Açık sorunu olan randevu bekletilir.</p></div>
@@ -645,9 +645,40 @@ async function odemeler() {
   }));
 }
 
+// ---------- video reklamları ----------
+type ReklamSatiri = { id: string; ad: string; video: string; site: string; baglantilar: Record<string, string>; durum: ReklamDurumu; tutar: number; gun: number; odeme_zaman: number; deneme: number; iade: number; baslangic: number | null; bitis: number | null; mesaj: string; surum: number };
+async function reklamlariAl() {
+  const v = await api<{ bagli: boolean; acik: boolean; enCok: number; liste: ReklamSatiri[] }>('/api/reklamlar');
+  const n = v.liste.filter((r) => r.durum === 'incelemede').length, s = $('#reklam-sayac');
+  s.textContent = String(n); s.hidden = !n;
+  return v;
+}
+async function reklamListe() {
+  const v = await reklamlariAl();
+  if (!v.bagli) { ana().innerHTML = '<div class="ust"><h1>Video reklamları</h1></div><div class="kart">Veritabanı henüz bağlanmadı.</div>'; return; }
+  const bekleyen = v.liste.filter((r) => r.durum === 'incelemede'), yayin = v.liste.filter((r) => r.durum === 'yayinda'), eski = v.liste.filter((r) => !['incelemede', 'yayinda'].includes(r.durum));
+  const bag = (u: string) => (/^https?:\/\//.test(u) ? `<a href="${kacis(u)}" target="_blank" rel="noopener noreferrer">${kacis(u)}</a>` : '');
+  const kart = (r: ReklamSatiri) => `<div class="kart reklam" data-id="${kacis(r.id)}"><video src="/api/belge/${kacis(r.video)}" controls playsinline preload="metadata"></video><div>
+      <h2>${kacis(r.ad)}</h2><p class="etk">${para(r.tutar)}${r.deneme ? ' (deneme)' : ''}, ${r.durum === 'yayinda' ? `${zaman(r.bitis!)} tarihine kadar yayında` : `${r.gun} gün, ${zaman(r.odeme_zaman)} tarihinde gönderildi`}</p>
+      <dl class="bilgi-liste">${[...Object.values(r.baglantilar), r.site].filter(Boolean).map((u) => `<dd>${bag(u)}</dd>`).join('') || '<dd class="etk">Bağlantı eklenmemiş</dd>'}</dl>
+      <label for="n-${kacis(r.id)}">Astroloğa not</label><textarea id="n-${kacis(r.id)}" maxlength="1000" placeholder="${r.durum === 'yayinda' ? 'Kaldırırken' : 'Reddederken'} zorunlu"></textarea>
+      ${r.durum === 'yayinda' ? `<label for="y-${kacis(r.id)}">İade oranı (%)</label><input id="y-${kacis(r.id)}" type="number" min="0" max="100" value="0">` : ''}
+      <div class="islemler">${r.durum === 'yayinda' ? '<button class="btn tehlike" data-eylem="kaldir">Yayından kaldır</button>' : '<button class="btn ana" data-eylem="onayla">Onayla ve yayınla</button><button class="btn tehlike" data-eylem="reddet">Reddet, tam iade</button>'}</div></div></div>`;
+  ana().innerHTML = `<div class="ust"><div><h1>Video reklamları</h1><div class="etk">Reklam alma ${v.acik ? 'açık' : 'kapalı'}, ana sayfada ${yayin.length} / ${v.enCok} yer dolu. <a href="#ayarlar">Ücreti ve süreyi değiştir</a></div></div></div>
+    <h2>Onay bekleyen</h2>${bekleyen.length ? `<div class="reklam-izgara">${bekleyen.map(kart).join('')}</div>` : '<div class="kart etk">Bekleyen video yok.</div>'}
+    <h2 style="margin-top:28px">Yayında</h2>${yayin.length ? `<div class="reklam-izgara">${yayin.map(kart).join('')}</div>` : '<div class="kart etk">Yayında video yok.</div>'}
+    ${eski.length ? `<h2 style="margin-top:28px">Önceki</h2><div class="kart tablo-kap"><table><thead><tr><th>Astrolog</th><th>Ödeme</th><th>Ücret</th><th>İade</th><th>Durum</th></tr></thead><tbody>${eski.map((r) => `<tr><td><b>${kacis(r.ad)}</b></td><td>${zaman(r.odeme_zaman)}</td><td>${para(r.tutar)}</td><td>${r.iade ? para(r.iade) : ''}</td><td>${REKLAM_DURUM[r.durum]}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+  $$<HTMLButtonElement>('.reklam [data-eylem]', ana()).forEach((d) => d.addEventListener('click', async () => {
+    const k = d.closest<HTMLElement>('.reklam')!, r = v.liste.find((x) => x.id === k.dataset.id)!;
+    if (!confirm(`${r.ad}, ${d.textContent}: onaylıyor musun?`)) return;
+    d.disabled = true;
+    try { await api(`/api/reklam/${r.id}`, { method: 'POST', body: JSON.stringify({ eylem: d.dataset.eylem, surum: r.surum, mesaj: $<HTMLTextAreaElement>('textarea', k).value, yuzde: Number($<HTMLInputElement>('input', k)?.value) }) }); bildir('Kaydedildi.'); await reklamListe(); } catch (err) { bildir((err as Error).message, true); d.disabled = false; }
+  }));
+}
+
 // ---------- kurallar ve ayarlar ----------
 async function ayarlarSayfasi() {
-  const v = await api<{ bagli: boolean; eposta: boolean; uyelikAcik: boolean; basvuruAcik: boolean; randevuAcik: boolean; kurallar: Kurallar }>('/api/ayarlar');
+  const v = await api<{ bagli: boolean; eposta: boolean; uyelikAcik: boolean; basvuruAcik: boolean; randevuAcik: boolean; reklamAcik: boolean; kurallar: Kurallar }>('/api/ayarlar');
   if (!v.bagli) { ana().innerHTML = '<div class="ust"><h1>Kurallar ve ayarlar</h1></div><div class="kart">Veritabanı henüz bağlanmadı.</div>'; return; }
   const k = v.kurallar;
   const alan = (ad: string, etiket: string, deger: unknown, ek = 'type="number" min="0"') => `<div><label for="k-${ad}">${etiket}</label><input id="k-${ad}" name="${ad}" value="${kacis(deger)}" ${ek} required></div>`;
@@ -657,6 +688,8 @@ async function ayarlarSayfasi() {
     <form id="ayar-form" style="display:grid;gap:16px;max-width:760px">
       <div class="kart"><h2>Üyelik</h2>${kutu('uyelikAcik', 'Üyelik açık', 'Kapalıyken yeni hesap açılamaz, var olan üyeler girebilir.', v.uyelikAcik)}${kutu('basvuruAcik', 'Astrolog başvuruları açık', 'Üyelik de açık olmalı.', v.basvuruAcik)}</div>
       <div class="kart"><h2>Randevu</h2>${kutu('randevuAcik', 'Randevu alma açık (deneme ödemesi)', 'Üyeler gerçek saat ayırır ama para ödenmez. Görüntülü görüşme bağlanana kadar yalnızca denemek için aç.', v.randevuAcik)}</div>
+      <div class="kart"><h2>Video reklamları</h2>${kutu('reklamAcik', 'Reklam alma açık (deneme ödemesi)', 'Onaylı astrologlar ana sayfa için 1 dakikalık video gönderebilir. Komisyon kesilmez.', v.reklamAcik)}
+        <div class="satir">${alan('reklamFiyat', 'Ücret (TL)', k.reklamFiyat)}${alan('reklamGun', 'Yayın süresi (gün)', k.reklamGun)}${alan('reklamEnCok', 'Aynı anda en çok video', k.reklamEnCok)}</div></div>
       <div class="kart"><h2>Hizmetler</h2>${HIZMET_TURLERI.map((t) => kutu(`t-${t}`, HIZMET[t].ad, '', k.acikHizmetler.includes(t))).join('')}
         ${alan('sureler', 'Süre seçenekleri (dakika, virgülle ayır)', k.sureler.join(', '), 'inputmode="numeric"')}<p class="etk">Astrolog her süre için ayrı fiyat yazar. Bir süreyi değiştirirsen astrologların yeni süreye fiyat vermesi gerekir.</p>
         <div class="satir2">${alan('fiyatMin', 'En düşük fiyat (TL)', k.fiyatMin)}${alan('fiyatMax', 'En yüksek fiyat (TL)', k.fiyatMax)}</div></div>
@@ -670,8 +703,8 @@ async function ayarlarSayfasi() {
     if (d.has('randevuAcik') && !v.randevuAcik && !confirm('Randevu alma açılsın mı? Ödemeler deneme olur ve görüntülü görüşme henüz bağlı değil.')) return;
     await meşgul($<HTMLButtonElement>('button', f), async () => {
       try {
-        await api('/api/ayarlar', { method: 'PUT', body: JSON.stringify({ uyelikAcik: acik, basvuruAcik: d.has('basvuruAcik'), randevuAcik: d.has('randevuAcik'), kurallar: {
-          ...Object.fromEntries(['komisyon', 'iptalSaat', 'gecIptalIade', 'itirazGun', 'fiyatMin', 'fiyatMax'].map((x) => [x, Number(d.get(x))])),
+        await api('/api/ayarlar', { method: 'PUT', body: JSON.stringify({ uyelikAcik: acik, basvuruAcik: d.has('basvuruAcik'), randevuAcik: d.has('randevuAcik'), reklamAcik: d.has('reklamAcik'), kurallar: {
+          ...Object.fromEntries(['komisyon', 'iptalSaat', 'gecIptalIade', 'itirazGun', 'reklamFiyat', 'reklamGun', 'reklamEnCok', 'fiyatMin', 'fiyatMax'].map((x) => [x, Number(d.get(x))])),
           sureler: String(d.get('sureler')).split(',').map((x) => x.trim()).filter(Boolean).map(Number), acikHizmetler: HIZMET_TURLERI.filter((t) => d.has(`t-${t}`)),
         } }) });
         v.uyelikAcik = acik; v.randevuAcik = d.has('randevuAcik'); bildir('Ayarlar kaydedildi.');

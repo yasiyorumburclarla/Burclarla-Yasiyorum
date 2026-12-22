@@ -2,7 +2,7 @@
 import { epostaDuzelt, type Kurallar } from './ortak';
 
 export type UyeBilgi = { ad: string; email: string; dogrulandi: boolean; rol: 'danisan' | 'astrolog'; dogumTarihi: string | null; dogumSaati: string | null; dogumYeri: string | null };
-export type DurumBilgi = { uyelikAcik: boolean; basvuruAcik: boolean; randevuAcik: boolean; eposta: boolean; kurallar: Kurallar; uye: UyeBilgi | null };
+export type DurumBilgi = { uyelikAcik: boolean; basvuruAcik: boolean; randevuAcik: boolean; reklamAcik: boolean; eposta: boolean; kurallar: Kurallar; uye: UyeBilgi | null };
 export class ApiHatasi extends Error { constructor(mesaj: string, public durum: number, public eksikler: string[] = []) { super(mesaj); } }
 
 export async function api<T = any>(yol: string, yontem = 'GET', govde?: unknown): Promise<T> {

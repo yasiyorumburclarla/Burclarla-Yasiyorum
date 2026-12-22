@@ -11,7 +11,8 @@ export const onRequestGet: UyeIslev = async ({ env, data }) => {
   const randevular = await env.DB.prepare(`SELECT CASE WHEN astrolog_id = ?1 THEN 'astrolog' ELSE 'danışan' END AS rol, tur, sure, baslangic, durum, tutar, iade, deneme, olusturma,
     CASE WHEN danisan_id = ?1 THEN konu ELSE '' END AS konu, CASE WHEN (sorun_kim = 'astrolog') = (astrolog_id = ?1) THEN sorun ELSE '' END AS sorun FROM randevular WHERE danisan_id = ?1 OR astrolog_id = ?1 ORDER BY baslangic`).bind(uye.id).all();
   const mesajlar = await env.DB.prepare(`SELECT m.randevu_id, m.metin, m.zaman FROM mesajlar m JOIN randevular r ON r.id = m.randevu_id WHERE (r.danisan_id = ?1 AND m.kim = 'danisan') OR (r.astrolog_id = ?1 AND m.kim = 'astrolog') ORDER BY m.id`).bind(uye.id).all();
-  return json({ uye, basvuru: b && { ...b, alanlar: JSON.parse(b.alanlar) }, profil, belgeler: await belgeleriAl(env, uye.id), randevular: randevular.results, mesajlarim: mesajlar.results }, 200, { 'content-disposition': 'attachment; filename="burclarla-yasiyorum-verilerim.json"' });
+  const reklamlar = await env.DB.prepare('SELECT site, baglantilar, durum, tutar, iade, gun, baslangic, bitis, mesaj, olusturma FROM reklamlar WHERE uye_id = ?').bind(uye.id).all();
+  return json({ uye, basvuru: b && { ...b, alanlar: JSON.parse(b.alanlar) }, profil, belgeler: await belgeleriAl(env, uye.id), randevular: randevular.results, mesajlarim: mesajlar.results, reklamlar: reklamlar.results }, 200, { 'content-disposition': 'attachment; filename="burclarla-yasiyorum-verilerim.json"' });
 };
 
 export const onRequestPut: UyeIslev = async ({ request, env, data }) => {
@@ -38,6 +39,7 @@ export const onRequestDelete: UyeIslev = async ({ request, env, data }) => {
   await env.DB.batch([
     ...['belgeler', 'profiller', 'basvurular', 'takvimler', 'oturumlar', 'jetonlar'].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE uye_id = ?`).bind(id)),
     env.DB.prepare(`DELETE FROM mesajlar WHERE randevu_id IN (SELECT id FROM randevular WHERE danisan_id = ?1 OR astrolog_id = ?1)`).bind(id),
+    env.DB.prepare(`UPDATE reklamlar SET durum = CASE WHEN durum IN ('odeme_bekliyor', 'incelemede', 'yayinda') THEN 'kaldirildi' ELSE durum END, uye_id = 'silindi', ad = 'Silinmiş astrolog', site = '', baglantilar = '{}', surum = surum + 1 WHERE uye_id = ?`).bind(id),
     // Ödeme kaydı kalır, kişiyle bağı kesilir.
     env.DB.prepare(`UPDATE randevular SET danisan_id = 'silindi', danisan_ad = 'Silinmiş üye', konu = '', sorun = '' WHERE danisan_id = ?`).bind(id),
     env.DB.prepare(`UPDATE randevular SET astrolog_id = 'silindi', astrolog_ad = 'Silinmiş astrolog', sorun = '' WHERE astrolog_id = ?`).bind(id),

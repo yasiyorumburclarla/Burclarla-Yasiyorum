@@ -51,5 +51,9 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Randevu alma varsayılan kapalıdır (Kurallar ve ayarlar).
 - Görüşme odası: `src/uye/oda.ts` + `functions/uye/oda/[id].ts`. Randevudan 10 dakika önce açılır, süre dolunca kapanır. Yazışma 3 saniyede bir yoklanır, sorun bildirme süresi dolunca silinir, yöneticiye hiçbir uçtan dönmez. Görüntülü altyapı henüz seçilmedi.
 
+## Astrologların video reklamı
+- Astrolog panelinden (`src/uye/reklamim.ts`, `functions/uye/reklam/*`) 1 dakikalık video + sosyal medya + web sitesi; tek ücret (1.500 TL), komisyon yok, ödeme deneme. Yönetici onayı: `functions/api/{reklamlar,reklam/[id]}`. Yayındakiler: `GET /vitrin/reklamlar`. Ücret, süre ve yer sayısı panelden değişir; varsayılan kapalı.
+- DİKKAT: Ticari Reklam Yönetmeliği md. 27/3 astrolog hizmet reklamını yasaklar. Hukuki görüş alınmadan gerçek reklam açma.
+
 ## İletişim bilgileri
 - E-posta, şehir ve Instagram `src/site.config.ts` içinde; alt bilgi ve `/iletisim/` oradan okur. Alan adına ait e-posta alınınca yalnızca `eposta` değişir.

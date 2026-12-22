@@ -14,7 +14,7 @@ export const onRequestGet: UyeIslev = async ({ env, data }) => {
   return json({
     durum: b?.durum || null, alanlar: b ? JSON.parse(b.alanlar) : { ...BOS_BASVURU, gorunenAd: data.uye!.ad }, degisiklik: Boolean(b?.degisiklik),
     mesaj: b?.mesaj || '', gonderme: b?.gonderme || null, profil: profil && { slug: profil.slug, goster: Boolean(profil.goster) },
-    belgeler: belgeler.map(({ id, tur, ad, mime, boyut }) => ({ id, tur, ad, mime, boyut, yayinda: id === profil?.foto || id === profil?.video })),
+    belgeler: belgeler.filter((x) => x.tur !== 'reklam').map(({ id, tur, ad, mime, boyut }) => ({ id, tur, ad, mime, boyut, yayinda: id === profil?.foto || id === profil?.video })),
   });
 };
 

@@ -3,7 +3,7 @@ import { json } from '../_lib/ortak';
 import { ayarlariOku, bagliMi, type UyeIslev } from '../_lib/uyelik';
 
 export const onRequestGet: UyeIslev = async ({ env, data }) => {
-  if (!bagliMi(env)) return json({ uyelikAcik: false, basvuruAcik: false, randevuAcik: false, kurallar: VARSAYILAN_KURALLAR, eposta: false, uye: null });
+  if (!bagliMi(env)) return json({ uyelikAcik: false, basvuruAcik: false, randevuAcik: false, reklamAcik: false, kurallar: VARSAYILAN_KURALLAR, eposta: false, uye: null });
   const u = data.uye;
   return json({
     ...(await ayarlariOku(env)), eposta: Boolean(env.RESEND_API_KEY),

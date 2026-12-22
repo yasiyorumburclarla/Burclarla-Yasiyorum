@@ -59,14 +59,14 @@ export async function cokDeneme(env: UyeEnv, ad: string, sinir: number, sure: nu
 export const ipAnahtari = (istek: Request) => istek.headers.get('cf-connecting-ip') || 'yerel';
 export const COK_DENEME = () => hata('Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.', 429);
 
-export type Ayarlar = { uyelikAcik: boolean; basvuruAcik: boolean; randevuAcik: boolean; kurallar: Kurallar };
+export type Ayarlar = { uyelikAcik: boolean; basvuruAcik: boolean; randevuAcik: boolean; reklamAcik: boolean; kurallar: Kurallar };
 export async function ayarlariOku(env: UyeEnv): Promise<Ayarlar> {
-  const r = await env.DB.prepare(`SELECT anahtar, deger FROM ayarlar WHERE anahtar IN ('uyelik', 'basvuru', 'randevu', 'kurallar')`).all<{ anahtar: string; deger: string }>();
+  const r = await env.DB.prepare(`SELECT anahtar, deger FROM ayarlar WHERE anahtar IN ('uyelik', 'basvuru', 'randevu', 'reklam', 'kurallar')`).all<{ anahtar: string; deger: string }>();
   const a = Object.fromEntries(r.results.map((x) => [x.anahtar, x.deger]));
   const uyelikAcik = a.uyelik === '1';
   const k = a.kurallar ? JSON.parse(a.kurallar) : {};
   const kurallar: Kurallar = { ...VARSAYILAN_KURALLAR, ...k };
-  return { uyelikAcik, basvuruAcik: uyelikAcik && a.basvuru === '1', randevuAcik: a.randevu === '1', kurallar };
+  return { uyelikAcik, basvuruAcik: uyelikAcik && a.basvuru === '1', randevuAcik: a.randevu === '1', reklamAcik: a.reklam === '1', kurallar };
 }
 export const kayitYaz = (env: UyeEnv, kim: string, eylem: string, hedef: string) =>
   env.DB.prepare('INSERT INTO kayitlar (zaman, kim, eylem, hedef) VALUES (?, ?, ?, ?)').bind(simdi(), kim, eylem, hedef);

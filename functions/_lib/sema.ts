@@ -43,6 +43,14 @@ const SURUMLER: string[][] = [[
   `CREATE INDEX IF NOT EXISTS mesaj_randevu ON mesajlar (randevu_id, id)`,
   // Görüşme odasına kim, ne zaman girdi; son: en son ne zaman oradaydı
   `CREATE TABLE IF NOT EXISTS katilimlar (randevu_id TEXT NOT NULL, kim TEXT NOT NULL, giris INTEGER NOT NULL, son INTEGER NOT NULL, PRIMARY KEY (randevu_id, kim))`,
+], [
+  // Astroloğun ana sayfadaki ücretli tanıtım videosu. Tutarlar kuruş, komisyon yok.
+  `CREATE TABLE IF NOT EXISTS reklamlar (
+    id TEXT PRIMARY KEY, uye_id TEXT NOT NULL, ad TEXT NOT NULL, video TEXT NOT NULL, site TEXT NOT NULL DEFAULT '', baglantilar TEXT NOT NULL DEFAULT '{}', durum TEXT NOT NULL,
+    tutma INTEGER NOT NULL, tutar INTEGER NOT NULL, gun INTEGER NOT NULL, odeme_zaman INTEGER, deneme INTEGER NOT NULL DEFAULT 1, iade INTEGER NOT NULL DEFAULT 0,
+    baslangic INTEGER, bitis INTEGER, mesaj TEXT NOT NULL DEFAULT '', beyan TEXT NOT NULL, surum INTEGER NOT NULL DEFAULT 1, olusturma INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS reklam_durum ON reklamlar (durum, bitis)`,
+  `CREATE INDEX IF NOT EXISTS reklam_uye ON reklamlar (uye_id, olusturma)`,
 ]];
 
 let hazir: Promise<void> | null = null;

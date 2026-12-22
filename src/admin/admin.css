@@ -108,3 +108,5 @@ body:has(.v-cubuk:not([hidden])) #bildirim{bottom:96px}
 .i-izgara img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:var(--lila)}
 .i-izgara .ic{padding:14px;display:grid;gap:4px;font-size:15px}
 @media(max-width:480px){.v-izgara{grid-template-columns:1fr}.i-izgara{grid-template-columns:1fr 1fr;gap:12px}}
+.reklam-izgara{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}.reklam{display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:start}.reklam video{width:100%;aspect-ratio:9/16;border-radius:14px;background:var(--side);object-fit:cover}.reklam textarea{min-height:64px}.reklam .btn{justify-content:center}
+@media(max-width:560px){.reklam{grid-template-columns:1fr}.reklam video{max-width:200px}}
