@@ -15,3 +15,6 @@ export const hizmetOzeti = (hizmetler: Hizmet[]) => {
 export const enDusuk = (hizmetler: Hizmet[]) => Math.min(...hizmetler.map((h) => h.fiyat));
 export const hizmetSatiri = (h: Hizmet) =>
   `<li><span class="ikon">${svg(IKON[HIZMET[h.tur].ikon], 26)}</span><span><strong>${HIZMET[h.tur].ad}</strong><span class="soluk kucuk">${Number(h.sure)} dakika</span></span><strong class="fiyat">${tl(h.fiyat)}</strong></li>`;
+export type Puan = { ort: number; adet: number };
+export const puanYaz = (p?: Puan | null) => (p?.adet ? `<strong>${p.ort.toFixed(1).replace('.', ',')}</strong> (${p.adet} değerlendirme)` : 'Henüz değerlendirme yok');
+export const yildizlar = (n: number) => `<span class="yildiz" role="img" aria-label="5 üzerinden ${n}">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span>`;

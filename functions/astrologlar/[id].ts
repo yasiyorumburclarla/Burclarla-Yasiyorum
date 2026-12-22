@@ -1,7 +1,12 @@
-import { enDusuk, hizmetSatiri, metinKacis, tl } from '../../src/data/hizmetler';
+import { enDusuk, hizmetSatiri, metinKacis, puanYaz, tl, yildizlar } from '../../src/data/hizmetler';
 import { BAGLANTILAR, type BaglantiTuru } from '../../src/uye/ortak';
+import { trTarih } from '../../src/uye/randevu';
+import { astrologYorumlari, type Yorum } from '../_lib/yorum';
 import { type Profil, profilAc } from '../_lib/profil';
 import { ayarlariOku, bagliMi, semaHazirla, type UyeEnv } from '../_lib/uyelik';
+
+const gun = (t: number) => new Date(`${trTarih(t)}T12:00:00Z`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const yorumHtml = (y: Yorum) => `<article class="kart danisan-yorumu"><div class="yorum-bas">${yildizlar(y.puan)}<strong>${metinKacis(y.ad)}</strong><span class="soluk kucuk">${gun(y.zaman)}${y.deneme ? ', deneme görüşmesi' : ''}</span></div>${y.metin ? `<p>${metinKacis(y.metin)}</p>` : ''}${y.yanit ? `<div class="yanit"><strong>Astroloğun yanıtı</strong><p>${metinKacis(y.yanit)}</p></div>` : ''}</article>`;
 
 // Örnek profiller statik sayfadır. Statik karşılığı olmayan adreste onaylı astroloğun sayfası şablondan üretilir.
 export const onRequestGet: PagesFunction<UyeEnv> = async (ctx) => {
@@ -11,7 +16,7 @@ export const onRequestGet: PagesFunction<UyeEnv> = async (ctx) => {
   const satir = await ctx.env.DB.prepare('SELECT * FROM profiller WHERE slug = ? AND goster = 1').bind(String(ctx.params.id)).first<Profil>();
   if (!satir) return statik;
   const url = new URL(ctx.request.url);
-  const { kurallar, randevuAcik } = await ayarlariOku(ctx.env);
+  const [{ kurallar, randevuAcik }, yorum] = await Promise.all([ayarlariOku(ctx.env), astrologYorumlari(ctx.env, satir.uye_id)]);
   const p = profilAc(satir, kurallar), adres = `https://burclarlayasiyorum.com/astrologlar/${p.id}/`, baslik = `${p.ad}, ${p.alan} | Burçlarla Yaşıyorum`;
   const sablon = await ctx.env.ASSETS.fetch(new URL('/astrolog-sablonu/', url));
   if (!sablon.ok) return statik;
@@ -19,6 +24,8 @@ export const onRequestGet: PagesFunction<UyeEnv> = async (ctx) => {
     foto: (e) => { e.setAttribute('src', p.foto); e.setAttribute('alt', p.ad); },
     ad: (e) => { e.setInnerContent(p.ad); },
     alan: (e) => { e.setInnerContent(p.alan); },
+    puan: (e) => { e.setInnerContent(puanYaz(yorum.puan), { html: true }); },
+    yorumlar: (e) => { if (yorum.liste.length) e.setInnerContent(yorum.liste.map(yorumHtml).join(''), { html: true }); },
     etiketler: (e) => { e.setInnerContent(p.etiketler.map((x) => `<span class="rozet beyaz">${metinKacis(x)}</span>`).join(''), { html: true }); },
     fiyat: (e) => { e.setInnerContent(p.hizmetler.length ? tl(enDusuk(p.hizmetler)) : 'Yakında'); },
     deneyim: (e) => { e.setInnerContent(p.deneyim ? `${p.deneyim} yıl` : 'Yeni başlıyor'); },

@@ -1,5 +1,5 @@
-// Randevu sunucu yardımcıları. Ödeme şimdilik yalnızca denemedir: hiçbir yerden para çekilmez.
-import { BOS_TAKVIM, KONU_SAKLAMA_GUN, ODA_ERKEN, kesinti, para, type RandevuDurumu, type Takvim, zamanYaz } from '../../src/uye/randevu';
+// Randevu sunucu yardımcıları. Ödeme havale iledir (functions/_lib/havale.ts); deneme açıkken gerçek hesap gösterilmez.
+import { BOS_TAKVIM, KONU_SAKLAMA_GUN, ODA_ERKEN, kesinti, para, puanVerilebilir, type RandevuDurumu, type Takvim, zamanYaz } from '../../src/uye/randevu';
 import { HIZMET } from '../../src/data/hizmetler';
 import type { HizmetTuru } from '../../src/uye/ortak';
 import { epostaGonder, simdi, type UyeEnv } from './uyelik';
@@ -49,7 +49,7 @@ export function uyeGorunumu(r: Randevu, uyeId: string) {
   const benAstrolog = r.astrolog_id === uyeId, t = simdi();
   const { id, tur, sure, baslangic, bitis, durum, konu, tutma, tutar, iade, iptal_saat, gec_iade, deneme, aciklama, sorun_durum } = r;
   return {
-    id, tur, sure, baslangic, bitis, durum, konu, tutma, tutar, iade, iptal_saat, gec_iade, deneme, aciklama, sorun_durum, benAstrolog, oda: odaDurumu(r, t),
+    puanlanabilir: !benAstrolog && puanVerilebilir(r, t), id, tur, sure, baslangic, bitis, durum, konu, tutma, tutar, iade, iptal_saat, gec_iade, deneme, aciklama, sorun_durum, benAstrolog, oda: odaDurumu(r, t),
     odendi: Boolean(r.odeme_zaman), kisi: benAstrolog ? r.danisan_ad : r.astrolog_ad,
     sorunBildirilebilir: !sorun_durum && !r.aktarim && t >= baslangic && t <= bitis + r.itiraz_gun * 86400 && ['onaylandi', 'tamamlandi'].includes(durum),
     ...(benAstrolog ? { net: r.odeme_zaman ? tutar - iade - kesinti(tutar, iade, r.komisyon) : 0, komisyon: r.komisyon, aktarim: r.aktarim, odemeGunu: bitis + r.itiraz_gun * 86400 } : {}),

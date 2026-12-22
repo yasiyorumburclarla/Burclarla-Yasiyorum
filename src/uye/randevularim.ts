@@ -1,25 +1,30 @@
 // Üye panelinde randevular: liste, ayrıntı, deneme ödemesi, iptal, sorun bildirme ve astroloğun takvimi.
-import { HIZMET } from '../data/hizmetler';
+import { HIZMET, yildizlar } from '../data/hizmetler';
 import { $, $$, ana, bildir, form as durumu, hataBildir, kacis, tarih } from './arayuz';
 import { api, formBagla } from './istemci';
+import type { HavaleBilgi } from './havale';
+import { havaleBagla, havaleKarti } from './odemelerim';
 import { type HizmetTuru, SAAT_BILINMIYOR } from './ortak';
-import { ADIM, GUNLER, ODA_ERKEN, iptalIadesi, para, RANDEVU_DURUM, type RandevuDurumu, type Takvim, trTarih, zamanYaz } from './randevu';
+import { ADIM, GUNLER, ODA_ERKEN, iptalIadesi, para, PUAN_GUN, RANDEVU_DURUM, type RandevuDurumu, type Takvim, trTarih, YORUM_EN_UZUN, zamanYaz } from './randevu';
 
 type Randevum = {
   id: string; tur: HizmetTuru; sure: number; baslangic: number; bitis: number; durum: RandevuDurumu; konu: string; tutma: number; tutar: number; iade: number; iptal_saat: number; gec_iade: number;
   deneme: number; aciklama: string; sorun_durum: string; benAstrolog: boolean; odendi: boolean; kisi: string; sorunBildirilebilir: boolean; oda: 'acik' | 'okunur' | 'kapali';
+  puanlanabilir: boolean; yorum?: { puan: number; metin: string; yanit: string; gizli: number; gizli_neden: string; zaman: number } | null;
+  havale?: HavaleBilgi | null;
   net?: number; komisyon?: number; aktarim?: number | null; odemeGunu?: number; dogum?: { tarih: string; saat: string; yer: string } | null;
 };
 const simdi = () => Math.floor(Date.now() / 1000);
 const hizmetAdi = (r: Randevum) => `${HIZMET[r.tur].ad}, ${r.sure} dakika`;
 const rozet = (r: Randevum) => `<span class="rozet ${r.durum === 'onaylandi' || r.durum === 'tamamlandi' ? 'yayinda' : 'taslak'}">${RANDEVU_DURUM[r.durum]}</span>`;
 const yakin = (r: Randevum) => ['onaylandi', 'odeme_bekliyor'].includes(r.durum);
-const kart = (r: Randevum) => `<a class="randevu" href="#randevu/${kacis(r.id)}"><span><b>${zamanYaz(r.baslangic)}</b><br><span class="etk">${kacis(r.kisi)}${r.benAstrolog ? ' (danışanın)' : ''}, ${hizmetAdi(r).toLocaleLowerCase('tr')}</span></span>${rozet(r)}</a>`;
+const kart = (r: Randevum) => `<a class="randevu" href="#randevu/${kacis(r.id)}"><span><b>${zamanYaz(r.baslangic)}</b><br><span class="etk">${kacis(r.kisi)}${r.benAstrolog ? ' (danışanın)' : ''}, ${hizmetAdi(r).toLocaleLowerCase('tr')}</span></span>${r.puanlanabilir ? '<span class="rozet taslak">Değerlendir</span>' : rozet(r)}</a>`;
 
 export async function yaklasanKarti(acik: boolean) {
-  const l = (await api<Randevum[]>('randevular')).filter(yakin).reverse();
-  if (!l.length && !acik) return '<div class="kart"><h2>Randevular</h2><p>Randevu alma yakında açılıyor. Randevuların burada görünecek.</p></div>';
-  return `<div class="kart"><h2>Yaklaşan randevular</h2>${l.slice(0, 3).map(kart).join('') || '<p>Yaklaşan randevun yok.</p>'}<a class="btn ikinci" style="margin-top:14px" href="${l.length ? '#randevular">Tümünü gör' : '/astrologlar/">Astrolog seç'}</a></div>`;
+  const hepsi = await api<Randevum[]>('randevular'), l = hepsi.filter(yakin).reverse(), puanla = hepsi.filter((r) => r.puanlanabilir);
+  const puanKarti = puanla.length ? `<div class="kart vurgu"><h2>Görüşmeni değerlendir</h2>${puanla.slice(0, 3).map(kart).join('')}</div>` : '';
+  if (!l.length && !acik) return puanKarti + '<div class="kart"><h2>Randevular</h2><p>Randevu alma yakında açılıyor. Randevuların burada görünecek.</p></div>';
+  return `${puanKarti}<div class="kart"><h2>Yaklaşan randevular</h2>${l.slice(0, 3).map(kart).join('') || '<p>Yaklaşan randevun yok.</p>'}<a class="btn ikinci" style="margin-top:14px" href="${l.length ? '#randevular">Tümünü gör' : '/astrologlar/">Astrolog seç'}</a></div>`;
 }
 
 export async function randevuListesi() {
@@ -29,18 +34,30 @@ export async function randevuListesi() {
     ${gecmis.length ? `<div class="kart"><h2>Geçmiş</h2>${gecmis.map(kart).join('')}</div>` : ''}`;
 }
 
+function degerlendirme(r: Randevum) {
+  if (r.puanlanabilir) return `<form class="kart vurgu" id="puan-form"><h2>Görüşmeni değerlendir</h2><p>Görüşmenin bitişinden sonra ${PUAN_GUN} gün içinde, bir kez. Sonradan değiştirilemez.</p>
+      <fieldset class="puan-sec"><legend>Puanın</legend>${[5, 4, 3, 2, 1].map((n) => `<input type="radio" id="p-${n}" name="puan" value="${n}" required><label for="p-${n}"><span class="gizli-metin">${n} yıldız</span><span aria-hidden="true">★</span></label>`).join('')}</fieldset>
+      <label for="p-metin">Yorumun (isteğe bağlı)</label><textarea id="p-metin" name="mesaj" maxlength="${YORUM_EN_UZUN}"></textarea><p class="not">Astroloğun profilinde herkese görünür. Adının yalnızca ilk harfi yazılır, astrolog kim olduğunu bilir.</p>
+      <button class="btn ana" style="margin-top:14px">Değerlendirmeyi gönder</button><div class="hata-metni" role="alert"></div></form>`;
+  const y = r.yorum;
+  if (!y) return '';
+  const yaz = (m: string) => `<p style="white-space:pre-line;overflow-wrap:anywhere">${kacis(m)}</p>`;
+  return `<div class="kart"><h2>${r.benAstrolog ? 'Danışanın değerlendirmesi' : 'Değerlendirmen'}</h2><p>${yildizlar(y.puan)}</p>${y.metin ? yaz(y.metin) : ''}${y.gizli ? `<p class="etk">Site yönetimi bu değerlendirmeyi gizledi: ${kacis(y.gizli_neden)}</p>` : ''}
+    ${y.yanit ? `<p><b>${r.benAstrolog ? 'Yanıtın' : 'Astroloğun yanıtı'}</b></p>${yaz(y.yanit)}` : r.benAstrolog ? `<form id="yanit-form"><label for="y-metin">Yanıtın</label><textarea id="y-metin" name="mesaj" maxlength="${YORUM_EN_UZUN}" required></textarea><p class="not">Profilinde yorumun altında herkese görünür. Danışanın adını ve görüşmenin ayrıntılarını yazma.</p><button class="btn ikinci" style="margin-top:14px">Yanıtla</button><div class="hata-metni" role="alert"></div></form>` : ''}</div>`;
+}
+
 export async function randevuDetay(id: string) {
   const r = await api<Randevum>(`randevu/${encodeURIComponent(id)}`), t = simdi();
   const satir = (a: string, b: string) => (b ? `<div class="satir-bilgi"><span class="etk">${a}</span><b>${b}</b></div>` : '');
   const iade = iptalIadesi(r, t), iptalOlur = r.durum === 'onaylandi' && r.baslangic > t;
   ana().innerHTML = `<div class="ust"><div><a href="#randevular">Tüm randevular</a><h1>${kacis(r.kisi)}</h1><div class="etk" style="margin-top:8px">${rozet(r)} ${zamanYaz(r.baslangic)}</div></div></div>
-    ${r.durum === 'odeme_bekliyor' ? `<div class="kart vurgu"><h2>Ödemeyi tamamla</h2><p>Bu saat senin için ayrıldı. Kalan süre: <b id="kalan"></b></p><p><b>Deneme ödemesi:</b> kart bilgisi istenmez, para çekilmez.</p>
-      <div class="dugmeler"><button class="btn ana" id="ode">Deneme ödemesini yap, ${para(r.tutar)}</button><button class="btn ikinci" id="vazgec">Vazgeç</button></div></div>` : ''}
-    ${r.durum === 'suresi_doldu' ? '<div class="kart uyari"><b>Ayrılan süre doldu.</b><p>Randevu oluşmadı. Astroloğun sayfasından yeniden saat seçebilirsin.</p></div>' : ''}
+    ${havaleKarti(r.havale, r.tutma, r.durum === 'odeme_bekliyor', 'randevun')}
+    ${r.durum === 'suresi_doldu' && r.havale?.durum !== 'iade' && !r.havale?.bildirim ? '<div class="kart uyari"><b>Ayrılan süre doldu.</b><p>Randevu oluşmadı. Astroloğun sayfasından yeniden saat seçebilirsin.</p></div>' : ''}
     ${r.aciklama ? `<div class="kart uyari"><b>${r.durum === 'iptal_astrolog' ? 'Astroloğun notu' : r.durum === 'iptal_danisan' ? 'Danışanın notu' : 'Yönetimden not'}</b><p style="white-space:pre-line">${kacis(r.aciklama)}</p></div>` : ''}
     ${r.sorun_durum === 'acik' ? '<div class="kart uyari"><b>Sorun bildirimi inceleniyor.</b><p>Sonucu burada göreceksin.</p></div>' : ''}
+    ${degerlendirme(r)}
     <div class="kart"><h2>Randevu</h2>${satir('Hizmet', hizmetAdi(r))}${satir('Zaman', `${zamanYaz(r.baslangic)} (Türkiye saati)`)}
-      ${satir(r.benAstrolog ? 'Danışanın ödediği' : 'Ücret', `${para(r.tutar)}${r.deneme && r.odendi ? ' (deneme)' : ''}`)}${satir('İade', r.iade ? para(r.iade) : '')}
+      ${satir(r.benAstrolog ? 'Danışanın ödediği' : 'Ücret', `${para(r.tutar)}${r.deneme && r.odendi ? ' (deneme)' : ''}`)}${satir('İade', r.iade ? `${para(r.iade)}${r.havale ? (r.havale.iade_gonderilen >= r.iade ? ', hesabına gönderildi' : ', paranın geldiği hesaba gönderilecek') : ''}` : '')}
       ${r.benAstrolog && r.odendi ? satir('Sana kalan', `${para(r.net!)} (platform payı %${r.komisyon})`) + satir('Aktarım', r.net ? (r.aktarim ? `${tarih(trTarih(r.aktarim))} günü aktarıldı` : `${tarih(trTarih(r.odemeGunu!))} gününden sonra`) : '') : ''}
       ${r.oda === 'acik' ? `<a class="btn ana" style="margin-top:16px" href="#oda/${kacis(r.id)}">Görüşmeye katıl</a>` : r.oda === 'okunur' ? `<a class="btn ikinci" style="margin-top:16px" href="#oda/${kacis(r.id)}">Yazışmayı oku</a>` : r.durum === 'onaylandi' ? `<p class="etk" style="margin-top:14px">Görüşme odası, randevudan ${ODA_ERKEN / 60} dakika önce burada açılır.</p>` : ''}</div>
     ${r.dogum ? `<div class="kart"><h2>Danışanın doğum bilgileri</h2>${satir('Doğum tarihi', kacis(tarih(r.dogum.tarih)))}${satir('Doğum saati', r.dogum.saat === SAAT_BILINMIYOR ? 'Bilinmiyor' : kacis(r.dogum.saat))}${satir('Doğum yeri', kacis(r.dogum.yer))}<p class="etk" style="margin-top:14px">Yalnızca bu görüşmeye hazırlanmak için kullan, kimseyle paylaşma.</p></div>` : ''}
@@ -56,23 +73,11 @@ export async function randevuDetay(id: string) {
   // Sayfa açık beklerken oda saatinde düğme kendiliğinden çıksın (form yazılıyorsa bozma).
   const kala = r.baslangic - ODA_ERKEN - t;
   if (r.durum === 'onaylandi' && kala > 0 && kala < 6 * 3600) { const u = $('.ust'); setTimeout(() => u.isConnected && !durumu.degisti && randevuDetay(id).catch(hataBildir), (kala + 1) * 1000); }
-  const kalan = $('#kalan');
-  if (kalan) {
-    const say = () => {
-      if (!kalan.isConnected) return clearInterval(z);
-      const s = r.tutma - simdi();
-      if (s <= 0) { clearInterval(z); randevuDetay(id).catch(hataBildir); return; }
-      kalan.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    };
-    const z = setInterval(say, 1000); say();
-    const dugme = (s: string, eylem: string, bitince: () => Promise<void> | void) => $(s).addEventListener('click', async (e) => {
-      const d = e.currentTarget as HTMLButtonElement; d.disabled = true;
-      try { await yap({ eylem }); await bitince(); } catch (x) { hataBildir(x); d.disabled = false; }
-    });
-    dugme('#ode', 'ode', () => yenile('Randevun onaylandı.'));
-    dugme('#vazgec', 'iptal', () => { location.hash = 'randevular'; });
-  }
+  havaleBagla(r.havale, yenile, async () => { await yap({ eylem: 'iptal' }); location.hash = 'randevular'; });
   const iptal = $<HTMLFormElement>('#iptal-form'), sorun = $<HTMLFormElement>('#sorun-form');
+  const puan = $<HTMLFormElement>('#puan-form'), yanit = $<HTMLFormElement>('#yanit-form');
+  if (puan) formBagla(puan, async (v) => { await yap({ eylem: 'degerlendir', puan: Number(v.get('puan')), mesaj: v.get('mesaj') }); await yenile('Teşekkürler, değerlendirmen yayınlandı.'); });
+  if (yanit) formBagla(yanit, async (v) => { await yap({ eylem: 'yanit', mesaj: v.get('mesaj') }); await yenile('Yanıtın yayınlandı.'); });
   if (iptal) formBagla(iptal, async (v) => { if (!confirm('Randevu iptal edilsin mi? Bu işlem geri alınamaz.')) return; await yap({ eylem: 'iptal', mesaj: v.get('mesaj'), iade }); await yenile('Randevu iptal edildi.'); });
   if (sorun) formBagla(sorun, async (v) => { await yap({ eylem: 'sorun', mesaj: v.get('mesaj') }); await yenile('Bildirimin bize ulaştı.'); });
 }

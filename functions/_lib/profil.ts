@@ -1,5 +1,6 @@
 // Onaylanmış astrologların herkese açık bilgileri. Buradan yalnızca vitrin alanları çıkar.
 import { type BaglantiTuru, gecerliHizmetler, type Kurallar } from '../../src/uye/ortak';
+import { puanlar } from './yorum';
 import { ayarlariOku, bagliMi, semaHazirla, type UyeEnv } from './uyelik';
 
 export type Profil = { uye_id: string; slug: string; ad: string; alan: string; kategori: string; etiketler: string; hakkinda: string; deneyim: number | null; hizmetler: string; foto: string; video: string | null; baglantilar: string; goster: number };
@@ -10,6 +11,6 @@ export const profilAc = (p: Profil, k: Kurallar) => ({
 export async function yayindakiler(env: UyeEnv) {
   if (!bagliMi(env)) return [];
   await semaHazirla(env.DB);
-  const [{ kurallar }, r] = await Promise.all([ayarlariOku(env), env.DB.prepare('SELECT * FROM profiller WHERE goster = 1 ORDER BY olusturma DESC LIMIT 60').all<Profil>()]);
-  return r.results.map((p) => profilAc(p, kurallar)).filter((p) => p.hizmetler.length);
+  const [{ kurallar }, r, puan] = await Promise.all([ayarlariOku(env), env.DB.prepare('SELECT * FROM profiller WHERE goster = 1 ORDER BY olusturma DESC LIMIT 60').all<Profil>(), puanlar(env)]);
+  return r.results.map((p) => ({ ...profilAc(p, kurallar), puan: puan.get(p.uye_id) ?? null })).filter((p) => p.hizmetler.length);
 }

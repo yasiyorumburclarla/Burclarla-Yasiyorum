@@ -51,6 +51,20 @@ const SURUMLER: string[][] = [[
     baslangic INTEGER, bitis INTEGER, mesaj TEXT NOT NULL DEFAULT '', beyan TEXT NOT NULL, surum INTEGER NOT NULL DEFAULT 1, olusturma INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS reklam_durum ON reklamlar (durum, bitis)`,
   `CREATE INDEX IF NOT EXISTS reklam_uye ON reklamlar (uye_id, olusturma)`,
+], [
+  // Danışan değerlendirmesi: randevu başına bir tane. ad: herkese görünen kısaltılmış ad
+  `CREATE TABLE IF NOT EXISTS yorumlar (
+    randevu_id TEXT PRIMARY KEY, danisan_id TEXT NOT NULL, astrolog_id TEXT NOT NULL, ad TEXT NOT NULL, puan INTEGER NOT NULL, metin TEXT NOT NULL DEFAULT '', yanit TEXT NOT NULL DEFAULT '',
+    gizli INTEGER NOT NULL DEFAULT 0, gizli_neden TEXT NOT NULL DEFAULT '', zaman INTEGER NOT NULL, yanit_zaman INTEGER)`,
+  `CREATE INDEX IF NOT EXISTS yorum_astrolog ON yorumlar (astrolog_id, zaman)`,
+  `CREATE INDEX IF NOT EXISTS yorum_danisan ON yorumlar (danisan_id)`,
+  // Havale siparişi: her randevu ve reklam için bir tane. hedef: randevunun ya da reklamın kimliği
+  `CREATE TABLE IF NOT EXISTS havaleler (
+    id TEXT PRIMARY KEY, kod TEXT NOT NULL UNIQUE, tur TEXT NOT NULL, hedef TEXT NOT NULL UNIQUE, uye_id TEXT NOT NULL, ad TEXT NOT NULL, tutar INTEGER NOT NULL, durum TEXT NOT NULL,
+    bildirim INTEGER, onay INTEGER, iade_gonderilen INTEGER NOT NULL DEFAULT 0, deneme INTEGER NOT NULL, olusturma INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS havale_durum ON havaleler (durum, olusturma)`,
+  `CREATE INDEX IF NOT EXISTS havale_uye ON havaleler (uye_id)`,
+  `CREATE TABLE IF NOT EXISTS ibanlar (uye_id TEXT PRIMARY KEY, iban TEXT NOT NULL, ad TEXT NOT NULL, zaman INTEGER NOT NULL, onceki TEXT NOT NULL DEFAULT '')`,
 ]];
 
 let hazir: Promise<void> | null = null;

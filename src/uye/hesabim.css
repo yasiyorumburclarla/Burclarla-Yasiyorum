@@ -37,3 +37,10 @@ form .kart+.kart,form+.kart,.kart+form{margin-top:16px}
 #yaz{display:flex;gap:10px;align-items:flex-end;padding:14px;border-top:1px solid var(--cizgi)}#yaz textarea{min-height:46px;height:46px;resize:none}#yaz .btn{flex:none}
 .sayac-kutu{text-align:right}.sayac-kutu b{display:block;font:800 28px var(--baslik);font-variant-numeric:tabular-nums}.sayac-kutu.az b{color:var(--kirmizi)}
 .satir-bilgi>.rozet{flex:none;align-self:center}
+.yildiz{color:var(--altin-yazi);letter-spacing:2px;font-size:20px}
+.puan-sec{display:inline-flex;flex-direction:row-reverse;justify-content:flex-end}.puan-sec legend{float:none}.puan-sec input,.gizli-metin{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+.puan-sec label{margin:0;padding:0 5px;font-size:40px;line-height:1.1;color:#cbb8ea;cursor:pointer}.puan-sec input:checked~label,.puan-sec label:hover,.puan-sec label:hover~label{color:var(--altin-yazi)}.puan-sec input:focus-visible+label{outline:3px solid var(--mor);border-radius:8px}
+.kopya{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.kopya .btn{min-height:40px;padding:6px 12px;font-size:14px;background:#fff}.vurgu .satir-bilgi{border-color:#d3c0f2}
+.deneme-uyari{background:var(--krem);color:var(--altin-yazi);padding:12px 14px;border-radius:12px}
+.tutarlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:16px}.tutarlar .kart+.kart{margin-top:0}.tutarlar b{display:block;font:800 26px var(--baslik);margin-top:4px}.sag{text-align:right}
+@media(max-width:560px){.sag{text-align:left}}

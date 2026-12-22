@@ -18,7 +18,7 @@ const sorular = [
         <h1 data-p="ad">{a.ad}</h1>
         <p data-p="alan">{a.alan}</p>
         <div class="etiketler" data-p="etiketler">{a.etiketler.map((e) => <span class="rozet beyaz">{e}</span>)}</div>
-        <div class="satir-ikon altin-ikon"><Ikon ad="yildiz" boy={22} /> Henüz değerlendirme yok</div>
+        <div class="satir-ikon altin-ikon"><Ikon ad="yildiz" boy={22} /> <span data-p="puan">Henüz değerlendirme yok</span></div>
         <a class="dugme" href="#hizmetler">Hizmetleri gör</a>
       </div>
       <dl class="profil-kutu">
@@ -34,8 +34,8 @@ const sorular = [
       <section><h2>Hakkında</h2>
         <div class="hakkinda" data-p="hakkinda"><p>Bu alanda astrolog kendini, eğitimini ve çalışma yaklaşımını anlatır. {a.ad} örnek bir profildir; gerçek astrologlar bu metni kendileri yazacak.</p></div>{!a.ornek && <div class="dugmeler" data-p="baglantilar"></div>}</section>
       {!a.ornek && <section data-p="video"></section>}
-      <section><h2>Danışan değerlendirmeleri</h2>
-        <div class="kart lila-kart"><h3>İlk değerlendirme henüz gelmedi</h3><p class="soluk">Yalnızca görüşmesi tamamlanan danışan puan ve yorum bırakabilecek. Astrolog yorumu silemeyecek, ama yanıt yazabilecek.</p></div></section>
+      <section id="degerlendirmeler"><h2>Danışan değerlendirmeleri</h2>
+        <div data-p="yorumlar"><div class="kart lila-kart"><h3>İlk değerlendirme henüz gelmedi</h3><p class="soluk">Yalnızca görüşmesi tamamlanan danışan puan ve yorum bırakabilecek. Astrolog yorumu silemeyecek, ama yanıt yazabilecek.</p></div></div></section>
       <section><h2>Bilmen gerekenler</h2>{sorular.map(([s, c]) => <details><summary>{s}</summary><p>{c}</p></details>)}</section>
     </div>
     <section class="kart hizmet-kutu" id="hizmetler">

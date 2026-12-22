@@ -16,6 +16,7 @@ export async function odaSayfasi(id: string) {
     ${o.tur === 'yazisma' || o.oda === 'okunur' ? '' : '<div class="kart uyari" style="margin-bottom:16px"><b>Görüntülü görüşme henüz bağlanmadı.</b><p>Şimdilik buradan yazışabilirsiniz.</p></div>'}
     <div class="kart sohbet"><div id="mesajlar" role="log" aria-label="Mesajlar" tabindex="0"></div>
       <form id="yaz" ${o.oda === 'acik' ? '' : 'hidden'}><textarea name="metin" aria-label="Mesajın" maxlength="${MESAJ_EN_UZUN}" rows="1" placeholder="Mesajını yaz"></textarea><button class="btn ana">Gönder</button></form></div>
+    <a class="btn ana" id="oda-bitti" style="margin:16px 0 4px" href="#randevu/${kacis(id)}" hidden>Görüşmenin sayfasına dön</a>
     <p class="etk">Yazışmayı yalnızca ikiniz görürsünüz. Sorun bildirme süresi dolunca kalıcı olarak silinir.</p>`;
   const kutu = $('#mesajlar'), f = $<HTMLFormElement>('#yaz'), alan = $<HTMLTextAreaElement>('textarea', f), dugme = $<HTMLButtonElement>('button', f), sayac = $('#sayac');
   const fark = o.simdi - Date.now() / 1000; // Cihaz saati yanlışsa sunucununki geçerli.
@@ -41,7 +42,7 @@ export async function odaSayfasi(id: string) {
     const asama = !acik ? 'bitti' : !basladi ? 'bekle' : s <= 300 ? 'az' : 'acik';
     if (asama !== gosterilen) {
       if (asama === 'az' && gosterilen) bildir('Görüşmenin bitmesine 5 dakika kaldı.');
-      if (asama === 'bitti') { f.hidden = true; if (gosterilen) { durumu.degisti = false; bildir('Süre doldu, görüşme kapandı.'); } }
+      if (asama === 'bitti') { f.hidden = true; $('#oda-bitti').hidden = false; if (gosterilen) { durumu.degisti = false; bildir('Süre doldu, görüşme kapandı.'); } }
       if (!kutu.querySelector('[data-id]')) kutu.innerHTML = `<p class="bos etk">${{ bekle: 'Randevu saati gelince yazabilirsin.', acik: 'Henüz mesaj yok. İlk mesajı sen yazabilirsin.', az: 'Henüz mesaj yok.', bitti: 'Bu görüşmede mesaj yok.' }[asama]}</p>`;
       gosterilen = asama;
     }

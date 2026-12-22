@@ -46,13 +46,19 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 ## Randevular ve ödemeler
 - Ortak kurallar: `src/uye/randevu.ts` (Türkiye saati, boş saat hesabı, iade). Sunucu: `functions/_lib/randevu.ts`, `functions/uye/{takvim,randevular,randevu/[id]}`, `functions/vitrin/musaitlik.ts`, `functions/api/{randevular,randevu/[id],odemeler}`. Randevu alma sayfası `/randevu/?astrolog=<ad>`.
 - Bir randevu bir ödemedir; tutarlar kuruş. Komisyon ve iptal kuralı randevu anındaki hâliyle saklanır. Güncellemeler `surum` koşuluyla yapılır.
-- Ödeme yalnızca DENEMEDİR (`deneme = 1`), para çekilmez. Gerçek ödeme şirket kurulunca `functions/uye/randevu/[id].ts` içindeki `ode` adımına bağlanır; kart bilgisi hiçbir zaman bu sunucudan geçmemeli.
+- Ödeme yalnızca havale/EFT. Randevu ve reklam için `havaleler` tablosunda bir sipariş açılır (`functions/_lib/havale.ts`, `src/uye/havale.ts`); üye "Ödemeyi yaptım" der (`functions/uye/havale/[id].ts`), yönetici bankada görünce onaylar (`functions/api/{havaleler,havale/[id]}`, `src/admin/havale.ts`). Randevu ancak o zaman kesinleşir. Süre dolduktan sonra gelen para için yeni saat seçilir ya da iade edilir.
+- Yöneticinin IBAN'ı `ayarlar` tablosunda (panelden girilir); koda, repoya veya günlüğe ASLA yazma, yalnızca ödemesi beklenen siparişin sahibine gönder. Havale denemesi varsayılan açıktır: örnek hesap gösterilir, `deneme = 1`.
+- Astrolog payı: görüşme bitip sorun bildirme süresi dolunca hazır olur. Astroloğun IBAN'ı `ibanlar` tablosunda, yalnızca kendisi (`functions/uye/kazanc.ts`, `src/uye/odemelerim.ts`) ve yönetici görür. Site para göndermez, yalnızca "gönderildi" kaydı tutar.
 - Danışanın doğum bilgisi ve notu yönetici uçlarından dönmez, yalnızca randevunun astroloğuna gider.
 - Randevu alma varsayılan kapalıdır (Kurallar ve ayarlar).
 - Görüşme odası: `src/uye/oda.ts` + `functions/uye/oda/[id].ts`. Randevudan 10 dakika önce açılır, süre dolunca kapanır. Yazışma 3 saniyede bir yoklanır, sorun bildirme süresi dolunca silinir, yöneticiye hiçbir uçtan dönmez. Görüntülü altyapı henüz seçilmedi.
 
+## Değerlendirmeler
+- Tablo `yorumlar`, ortak SQL `functions/_lib/yorum.ts`. Tamamlanan randevunun danışanı 14 gün içinde bir kez 1–5 yıldız + yorum yazar; astrolog bir kez yanıtlar, silemez. Yönetici yalnızca gerekçeyle gizler (`functions/api/yorumlar.ts`).
+- Deneme ödemeli görüşmenin yorumu profilde "deneme görüşmesi" etiketi taşır. Gerçek ödeme açılınca bunları puana katma. Örnek profillere puan ve yorum yazılmaz.
+
 ## Astrologların video reklamı
-- Astrolog panelinden (`src/uye/reklamim.ts`, `functions/uye/reklam/*`) 1 dakikalık video + sosyal medya + web sitesi; tek ücret (1.500 TL), komisyon yok, ödeme deneme. Yönetici onayı: `functions/api/{reklamlar,reklam/[id]}`. Yayındakiler: `GET /vitrin/reklamlar`. Ücret, süre ve yer sayısı panelden değişir; varsayılan kapalı.
+- Astrolog panelinden (`src/uye/reklamim.ts`, `functions/uye/reklam/*`) 1 dakikalık video + sosyal medya + web sitesi; tek ücret (1.500 TL), komisyon yok, ödeme havale ile. Yönetici onayı: `functions/api/{reklamlar,reklam/[id]}`. Yayındakiler: `GET /vitrin/reklamlar`. Ücret, süre ve yer sayısı panelden değişir; varsayılan kapalı.
 - DİKKAT: Ticari Reklam Yönetmeliği md. 27/3 astrolog hizmet reklamını yasaklar. Hukuki görüş alınmadan gerçek reklam açma.
 
 ## İletişim bilgileri

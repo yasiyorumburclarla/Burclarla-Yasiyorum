@@ -1,5 +1,5 @@
 // Üyelik ve başvuru için tarayıcı ile sunucunun birlikte kullandığı sabitler ve denetimler.
-export const METIN_SURUMU = '2026-12-22-taslak'; // Aydınlatma metni ve üyelik koşulları değişince güncelle.
+export const METIN_SURUMU = '2026-12-23-taslak'; // Aydınlatma metni ve üyelik koşulları değişince güncelle.
 export const SIFRE_EN_AZ = 10;
 export const EPOSTA_KALIBI = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const epostaDuzelt = (s: unknown) => String(s ?? '').trim().toLowerCase();

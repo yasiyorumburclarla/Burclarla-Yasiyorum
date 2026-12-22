@@ -6,7 +6,6 @@ export const RANDEVU_DURUM = {
 } as const;
 export type RandevuDurumu = keyof typeof RANDEVU_DURUM;
 
-export const TUTMA_SURESI = 15 * 60; // Ödeme tamamlanana kadar saat bu kadar saniye ayrılır.
 export const EN_ERKEN = 3 * 3600; // Randevu en geç 3 saat önceden alınır.
 export const ACIK_GUN = 28; // Takvim bugünden itibaren kaç gün ileriyi gösterir.
 export const ADIM = 30; // dakika
@@ -73,3 +72,8 @@ export function bosSaatler(t: Takvim, sure: number, dolu: [number, number][], si
   }
   return gunler;
 }
+
+// ---------- değerlendirme ----------
+export const PUAN_GUN = 14; // Görüşme bittikten sonra kaç gün puan verilebilir
+export const YORUM_EN_UZUN = 1000;
+export const puanVerilebilir = (r: { durum: RandevuDurumu; bitis: number }, t: number) => r.durum === 'tamamlandi' && t >= r.bitis && t <= r.bitis + PUAN_GUN * 86400;

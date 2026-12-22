@@ -1,4 +1,4 @@
-// Astrologların ana sayfadaki ücretli tanıtım videoları. Ödeme şimdilik yalnızca denemedir.
+// Astrologların ana sayfadaki ücretli tanıtım videoları. Ödeme havale iledir (functions/_lib/havale.ts).
 import type { ReklamDurumu } from '../../src/uye/ortak';
 import { belgeSil, simdi, type UyeEnv } from './uyelik';
 
