@@ -1,0 +1,17 @@
+---
+// Astrologların ücretli tanıtım videoları. Şimdilik yalnızca örnek reklam var (src/data/reklam.ts).
+import { ORNEK_REKLAMLAR, reklamHtml } from '../data/reklam';
+---
+{ORNEK_REKLAMLAR.length > 0 && (
+  <section class="bant krem" id="reklamlar" aria-labelledby="reklam-baslik">
+    <div class="kap reklam-duzen">
+      <div class="reklamlar" set:html={ORNEK_REKLAMLAR.map(reklamHtml).join('')} />
+      <div class="reklam-cagri">
+        <h2 id="reklam-baslik">Astrologsan kendi tanıtımını yap</h2>
+        <p>Çok yakında 1 dakikalık videonu, sosyal medya hesaplarını ve web siteni burada gösterebileceksin.</p>
+        <p><strong>Tek ücret 1.500 TL, komisyon yok.</strong></p>
+        <p class="soluk kucuk">Ayşe örnek bir profildir, bağlantıları bu yüzden kapalı.</p>
+      </div>
+    </div>
+  </section>
+)}
