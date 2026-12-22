@@ -2,7 +2,7 @@ import { HIZMET } from '../../../src/data/hizmetler';
 import { bosSaatler, para, zamanYaz } from '../../../src/uye/randevu';
 import { type Havale, HAVALE_TABLOSU, IADE_BORCU } from '../../_lib/havale';
 import { hata, json } from '../../_lib/ortak';
-import { DOLU, doluSaatler, type Randevu, randevuHaberi, randevuTazele, takvimAl } from '../../_lib/randevu';
+import { bosSaatOnerisi, CAKISMA_YOK, doluSaatler, type Randevu, randevuHaberi, randevuTazele, takvimAl } from '../../_lib/randevu';
 import { type Reklam, reklamTazele, YER_TUTAN } from '../../_lib/reklam';
 import { ayarlariOku, bagliMi, epostaGonder, govde, kayitYaz, simdi, type UyeEnv } from '../../_lib/uyelik';
 
@@ -27,8 +27,7 @@ export const onRequestGet: PagesFunction<UyeEnv> = async ({ env, params }) => {
       ayrili = r.durum === 'odeme_bekliyor';
       // Ayrılan süre dolduysa yeni saat önerilebilir.
       if (r.durum === 'suresi_doldu' && r.astrolog_id !== 'silindi') {
-        const k = await takvimAl(env, r.astrolog_id), dolu = [...await doluSaatler(env, r.astrolog_id), ...await doluSaatler(env, r.danisan_id)];
-        if (k) saatler = bosSaatler(k, r.sure, dolu, t).flatMap((g) => g.saatler).slice(0, 300);
+        saatler = await bosSaatOnerisi(env, r);
         if (saatler.includes(r.baslangic)) saatler = [r.baslangic, ...saatler.filter((s) => s !== r.baslangic)];
       }
     }
@@ -95,7 +94,7 @@ export const onRequestPost: PagesFunction<UyeEnv, any, { kullanici?: string }> =
     }
     const [s] = await DB.batch([
       DB.prepare(`UPDATE randevular SET durum = 'onaylandi', odeme_zaman = ?1, deneme = ?2, baslangic = ?3, bitis = ?4, surum = surum + 1 WHERE id = ?5 AND surum = ?6
-        AND NOT EXISTS (SELECT 1 FROM randevular x WHERE x.id <> ?5 AND ${DOLU} AND x.baslangic < ?4 AND x.bitis > ?3 AND (x.astrolog_id IN (?7, ?8) OR x.danisan_id IN (?7, ?8)))`)
+        AND ${CAKISMA_YOK}`)
         .bind(t, h.deneme, bas, bas + r.sure * 60, r.id, r.surum, r.astrolog_id, r.danisan_id),
       onayla('randevular'),
       kayitYaz(env, kim, `Havale onay işlemi, ${h.kod}`, h.hedef),

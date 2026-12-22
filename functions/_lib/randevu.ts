@@ -1,5 +1,5 @@
 // Randevu sunucu yardımcıları. Ödeme havale iledir (functions/_lib/havale.ts); deneme açıkken gerçek hesap gösterilmez.
-import { BOS_TAKVIM, KONU_SAKLAMA_GUN, ODA_ERKEN, kesinti, para, puanVerilebilir, type RandevuDurumu, type Takvim, zamanYaz } from '../../src/uye/randevu';
+import { BOS_TAKVIM, bosSaatler, KONU_SAKLAMA_GUN, ODA_ERKEN, kesinti, para, puanVerilebilir, type RandevuDurumu, type Takvim, zamanYaz } from '../../src/uye/randevu';
 import { HIZMET } from '../../src/data/hizmetler';
 import type { HizmetTuru } from '../../src/uye/ortak';
 import { epostaGonder, simdi, type UyeEnv } from './uyelik';
@@ -34,6 +34,17 @@ export async function takvimAl(env: UyeEnv, uyeId: string): Promise<Takvim | nul
   const r = await env.DB.prepare('SELECT alim, saatler, kapali FROM takvimler WHERE uye_id = ?').bind(uyeId).first<{ alim: number; saatler: string; kapali: string }>();
   return r && { ...BOS_TAKVIM, alim: Boolean(r.alim), saatler: JSON.parse(r.saatler), kapali: JSON.parse(r.kapali) };
 }
+export type AstrologAyar = { one_cikan: number; randevu: number; komisyon: number | null };
+export const astrologAyari = async (env: UyeEnv, uyeId: string): Promise<AstrologAyar> =>
+  (await env.DB.prepare('SELECT one_cikan, randevu, komisyon FROM astrolog_ayar WHERE uye_id = ?').bind(uyeId).first<AstrologAyar>()) || { one_cikan: 0, randevu: 1, komisyon: null };
+// Randevuyu taşımak için iki tarafın da boş olduğu saatler
+export async function bosSaatOnerisi(env: UyeEnv, r: Randevu) {
+  if (r.astrolog_id === 'silindi') return [];
+  const [k, a, d] = await Promise.all([takvimAl(env, r.astrolog_id), doluSaatler(env, r.astrolog_id), doluSaatler(env, r.danisan_id)]);
+  return k ? bosSaatler(k, r.sure, [...a, ...d], simdi()).flatMap((g) => g.saatler).slice(0, 300) : [];
+}
+// Yeni saatte başka randevu yok. ?1 = şimdi, ?3 = başlangıç, ?4 = bitiş, ?5 = randevu, ?7 ve ?8 = iki taraf
+export const CAKISMA_YOK = `NOT EXISTS (SELECT 1 FROM randevular x WHERE x.id <> ?5 AND ${DOLU} AND x.baslangic < ?4 AND x.bitis > ?3 AND (x.astrolog_id IN (?7, ?8) OR x.danisan_id IN (?7, ?8)))`;
 export async function doluSaatler(env: UyeEnv, uyeId: string): Promise<[number, number][]> {
   const r = await env.DB.prepare(`SELECT baslangic, bitis FROM randevular WHERE ${DOLU} AND bitis > ?1 AND (astrolog_id = ?2 OR danisan_id = ?2)`).bind(simdi(), uyeId).all<{ baslangic: number; bitis: number }>();
   return r.results.map((x) => [x.baslangic, x.bitis]);

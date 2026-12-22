@@ -29,7 +29,7 @@ export const sifreDogru = async (uye: Uye | null, anahtar: unknown) => {
 };
 
 export const COOKIE = 'byu_oturum';
-const SURE = 60 * 60 * 24 * 30;
+export const SURE = 60 * 60 * 24 * 30;
 export const cerez = (deger: string, sure = SURE) => `${COOKIE}=${deger}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${sure}`;
 export async function oturumAc(env: UyeEnv, uyeId: string) {
   const jeton = rastgele();
@@ -43,7 +43,7 @@ export async function oturumOku(env: UyeEnv, istek: Request): Promise<UyeVeri> {
   const m = (istek.headers.get('cookie') || '').match(/(?:^|;\s*)byu_oturum=([0-9a-f]{64})/);
   if (!m) return { uye: null, oturum: null };
   const oturum = await ozet(m[1]);
-  const uye = await env.DB.prepare('SELECT u.* FROM oturumlar o JOIN uyeler u ON u.id = o.uye_id WHERE o.ozet = ? AND o.bitis > ?').bind(oturum, simdi()).first<Uye>();
+  const uye = await env.DB.prepare('SELECT u.* FROM oturumlar o JOIN uyeler u ON u.id = o.uye_id WHERE o.ozet = ? AND o.bitis > ? AND u.id NOT IN (SELECT uye_id FROM dondurulan)').bind(oturum, simdi()).first<Uye>();
   return { uye, oturum: uye ? oturum : null };
 }
 

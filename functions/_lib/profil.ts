@@ -11,6 +11,6 @@ export const profilAc = (p: Profil, k: Kurallar) => ({
 export async function yayindakiler(env: UyeEnv) {
   if (!bagliMi(env)) return [];
   await semaHazirla(env.DB);
-  const [{ kurallar }, r, puan] = await Promise.all([ayarlariOku(env), env.DB.prepare('SELECT * FROM profiller WHERE goster = 1 ORDER BY olusturma DESC LIMIT 60').all<Profil>(), puanlar(env)]);
+  const [{ kurallar }, r, puan] = await Promise.all([ayarlariOku(env), env.DB.prepare('SELECT p.* FROM profiller p LEFT JOIN astrolog_ayar a ON a.uye_id = p.uye_id WHERE p.goster = 1 ORDER BY COALESCE(a.one_cikan, 0) DESC, p.olusturma DESC LIMIT 60').all<Profil>(), puanlar(env)]);
   return r.results.map((p) => ({ ...profilAc(p, kurallar), puan: puan.get(p.uye_id) ?? null })).filter((p) => p.hizmetler.length);
 }
