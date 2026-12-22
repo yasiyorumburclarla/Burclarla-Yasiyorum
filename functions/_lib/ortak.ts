@@ -89,6 +89,15 @@ export async function gh(env: Env, yol: string, secenek: RequestInit = {}) {
   return r;
 }
 
+// GitHub'ın reddettiği isteği yöneticinin anlayacağı dile çevirir.
+export function ghHatasi(r: Response) {
+  const sinir = r.status === 429 || r.headers.get('x-ratelimit-remaining') === '0' || r.headers.has('retry-after');
+  if (sinir) return hata('GitHub kısa sürede çok fazla istek aldı. Birkaç dakika sonra tekrar dene.', 503);
+  if (r.status === 401) return hata('Panelin GitHub anahtarı geçersiz ya da süresi dolmuş. GitHub’da anahtarı yenileyip Cloudflare’e yaz.', 502);
+  if (r.status === 403) return hata('Panelin GitHub anahtarının buna izni yok. GitHub’da anahtarın Contents iznini “Read and write” yap.', 502);
+  return hata(`GitHub şu an yanıt vermiyor (${r.status}). Biraz sonra tekrar dene.`, 502);
+}
+
 // Panelin dokunabileceği klasörler. Yeni bölüm eklerken buraya ekle.
 export const IZINLI_YOLLAR = [
   /^src\/content\/haftalik\/[a-z0-9-]+\.md$/,

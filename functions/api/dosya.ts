@@ -1,4 +1,4 @@
-import { type Env, ayarlar, b64ToUtf8, gh, hata, json, utf8ToB64, yolIzinliMi } from '../_lib/ortak';
+import { type Env, ayarlar, b64ToUtf8, gh, ghHatasi, hata, json, utf8ToB64, yolIzinliMi } from '../_lib/ortak';
 
 const dal = (env: Env) => ayarlar(env).dal;
 
@@ -8,7 +8,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (!yolIzinliMi(yol)) return hata('Bu dosyaya erişim yok', 403);
   const r = await gh(env, `/contents/${yol}?ref=${dal(env)}`);
   if (r.status === 404) return hata('Dosya bulunamadı', 404);
-  if (!r.ok) return hata(`GitHub hatası (${r.status})`, 502);
+  if (!r.ok) return ghHatasi(r);
   const d = (await r.json()) as { content: string; sha: string };
   return json({ icerik: b64ToUtf8(d.content), sha: d.sha });
 };
@@ -32,7 +32,7 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env, data }) =
     }),
   });
   if (r.status === 409 || r.status === 422) return hata('Dosya bu arada başka biri tarafından değişmiş. Sayfayı yenileyip tekrar dene.', 409);
-  if (!r.ok) return hata(`GitHub hatası (${r.status})`, 502);
+  if (!r.ok) return ghHatasi(r);
   const d = (await r.json()) as { content: { sha: string } };
   return json({ sha: d.content.sha });
 };
@@ -46,6 +46,6 @@ export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
     method: 'DELETE',
     body: JSON.stringify({ message: `Panel: ${yol} silindi`, sha, branch: dal(env) }),
   });
-  if (!r.ok) return hata(`GitHub hatası (${r.status})`, 502);
+  if (!r.ok) return ghHatasi(r);
   return json({ tamam: true });
 };
