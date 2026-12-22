@@ -21,6 +21,12 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Cloudflare ortam değişkenleri (Secret): `ADMIN_PASSWORD`, `GITHUB_TOKEN` (yalnızca bu repo, Contents: Read and write). İsteğe bağlı: `ADMIN_EMAIL`, `SESSION_SECRET`, `GITHUB_REPO`, `GITHUB_BRANCH`.
 - Panelin yazabildiği yollar `functions/_lib/ortak.ts` içindeki `IZINLI_YOLLAR` listesinde. Yeni bölüm eklerken oraya ve `admin.ts` içindeki `BOLUMLER`'e ekle.
 - Yerel test: `.dev.vars` dosyası (commit etme) + `npx astro build && npx wrangler pages dev dist`.
+- Ortak panel yardımcıları `src/admin/ortak.ts`. Bölümler: `pazaryeri.ts` (genel bakış, sorunlar, danışanlar, astrolog sayfası), `raporlar.ts` (gelir, işlem geçmişi), `site-metinleri.ts` (SSS, duyuru şeridi, ana sayfa ve iletişim metinleri), `arama.ts`. Sunucu: `functions/api/{ozet,sorunlar,ara,uyeler,uye,astrolog,gelir,gecmis}`; ortak rapor sorguları `functions/_lib/rapor.ts`.
+- Yeni veritabanı uçları `functions/api/_middleware.ts` içindeki `VERITABANLI` listesine eklenir. Panelin tabloları `sema.ts` içindeki `PANEL` listesinde ayrı numaralanır (`sema_panel`).
+- Yönetici uçları doğum bilgisi, danışan notu ve yazışma döndürmez.
+- Astroloğa özel komisyon `astrolog_ayar` tablosunda durur ve randevu alınırken `randevular.komisyon` alanına yazılır; eski randevular değişmez.
+- Hesap silme kuralları `functions/_lib/hesap.ts` içinde; üye ve yönetici aynı kuralları kullanır.
+- SSS: `admin-veri/sss.json`. Yalnızca `yayinda: true` sorular görünür; hiçbiri yayında değilse `/sss/` sayfası oluşmaz. Metni kullanıcı onaylamadan yayına alma.
 - Panelin yapılacaklar listesi: `admin-veri/yapilacaklar.json`.
 - Video planı (24 burç uyumu videosu): `admin-veri/video-plani.json`. `durum`: `sirada`, `ses`, `hazir`, `paylasildi`; `tarih` paylaşım günü ya da boş. Video üretilince `hazir` yap; `paylasildi` durumunu yalnızca kullanıcı işaretler. Kayıtlar `[CF-Pages-Skip]` ile siteyi yeniden yayınlatmaz.
 - Panelin Instagram bölümü: `functions/api/instagram.ts` (sitedeki videolar + bağlantı durumu).
@@ -63,7 +69,7 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - DİKKAT: Ticari Reklam Yönetmeliği md. 27/3 astrolog hizmet reklamını yasaklar. Hukuki görüş alınmadan gerçek reklam açma.
 
 ## İletişim bilgileri
-- E-posta, şehir ve Instagram `src/site.config.ts` içinde; alt bilgi ve `/iletisim/` oradan okur. Alan adına ait e-posta alınınca yalnızca `eposta` değişir.
+- E-posta, şehir ve Instagram `admin-veri/site-metinleri.json` içinde (panel: SSS ve metinler); `src/site.config.ts` oradan okur, alt bilgi ve `/iletisim/` oradan okur. Alan adına ait e-posta alınınca yalnızca `eposta` değişir.
 
 ## Reklam bölümü (ana sayfa)
 - `src/components/Reklamlar.astro` + `src/data/reklam.ts` (`reklamHtml`). Videolar `public/videolar/`. Örnek reklamı kaldırmak için `ORNEK_REKLAMLAR` listesini boşalt. Gerçek reklamlar tarayıcıda `GET /vitrin/reklamlar` ucundan eklenir.

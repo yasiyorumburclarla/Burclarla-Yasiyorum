@@ -1,0 +1,19 @@
+---
+// /sss/ sayfası. Yayında soru yokken hiç oluşmasın diye adresi buradan üretilir.
+import Ana from '../layouts/Ana.astro';
+import { SSS } from '../site.config';
+export const getStaticPaths = () => (SSS.length ? [{ params: { sss: 'sss' } }] : []);
+const bolumler = [...new Set(SSS.map((s) => s.bolum))];
+---
+<Ana baslik="Sık sorulan sorular" aciklama="Görüşmeler, iptal ve iade, puanlama ve astrolog başvurusu hakkında sık sorulan sorular.">
+  <article class="yazi sss">
+    <h1>Sık sorulan sorular</h1>
+    {bolumler.map((b) => (
+      <section>
+        <h2>{b}</h2>
+        {SSS.filter((s) => s.bolum === b).map((s) => <details id={s.id}><summary>{s.soru}</summary><p>{s.yanit}</p></details>)}
+      </section>
+    ))}
+    <p>Aradığını bulamadıysan <a href="/iletisim/">bize yaz</a>.</p>
+  </article>
+</Ana>

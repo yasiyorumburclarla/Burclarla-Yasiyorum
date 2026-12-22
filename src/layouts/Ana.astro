@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE } from '../site.config';
+import { DUYURU, SITE, SSS } from '../site.config';
 interface Props { baslik?: string; aciklama?: string; genis?: boolean; noindex?: boolean }
 const { baslik, aciklama = SITE.slogan, genis = false, noindex = false } = Astro.props;
 const tamBaslik = baslik ? `${baslik} | ${SITE.ad}` : `${SITE.ad} – Haftalık Burç Yorumları`;
@@ -36,6 +36,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet" />
   </head>
   <body>
+    {DUYURU.acik && DUYURU.metin && <div class="duyuru">{DUYURU.adres ? <a href={DUYURU.adres}>{DUYURU.metin}</a> : <span>{DUYURU.metin}</span>}</div>}
     <header class="ust">
       <div class="kap">
         <a href="/" class="logo"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="17" fill="#7650c4"/><path d="M22.5 24.5A10 10 0 1 1 22.5 9.5A8 8 0 1 0 22.5 24.5" fill="#f6d486"/><circle cx="23" cy="17" r="2.2" fill="#fff"/></svg>{SITE.ad}</a>
@@ -64,6 +65,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <nav aria-label="Üyelik"><a href="/astrolog-basvurusu/">Astrolog başvurusu</a><a href="/uyelik-kosullari/">Üyelik koşulları</a><a href="/kvkk/">Kişisel veriler</a></nav>
         <nav aria-label="İletişim">
           <a href="/iletisim/">İletişim</a>
+          {SSS.length > 0 && <a href="/sss/">Sık sorulan sorular</a>}
           {SITE.eposta && <a href={`mailto:${SITE.eposta}`}>{SITE.eposta}</a>}
           <a href={SITE.instagram} target="_blank" rel="noopener">Instagram</a>
           <a href="/rss.xml">RSS</a>

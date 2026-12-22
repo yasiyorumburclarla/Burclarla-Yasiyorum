@@ -17,10 +17,12 @@ export const onRequestGet: UyeIslev = async ({ env, data, params }) => {
   const gorur = r.astrolog_id === id && ['onaylandi', 'tamamlandi'].includes(r.durum) && simdi() <= r.bitis + r.itiraz_gun * 86400;
   const d = gorur ? await env.DB.prepare('SELECT dogum_tarihi, dogum_saati, dogum_yeri FROM uyeler WHERE id = ?').bind(r.danisan_id).first<Uye>() : null;
   const yorum = await env.DB.prepare('SELECT puan, metin, yanit, gizli, gizli_neden, zaman FROM yorumlar WHERE randevu_id = ?').bind(r.id).first(), g = uyeGorunumu(r, id);
-  return json({ ...g, puanlanabilir: g.puanlanabilir && !yorum, yorum, havale: r.danisan_id === id ? await havaleGorunumu(env, await havaleBul(env, r.id), ['odeme_bekliyor', 'suresi_doldu'].includes(r.durum)) : null, dogum: d && { tarih: d.dogum_tarihi, saat: d.dogum_saati, yer: d.dogum_yeri } });
+  const yanit = r.sorun_durum === 'acik' ? await env.DB.prepare('SELECT metin FROM sorun_yanit WHERE randevu_id = ?').bind(r.id).first<{ metin: string }>() : null;
+  const sorun = r.sorun_durum === 'acik' ? { metin: r.sorun, benim: (r.sorun_kim === 'astrolog') === (r.astrolog_id === id), yanit: yanit?.metin || '' } : null;
+  return json({ ...g, sorun, puanlanabilir: g.puanlanabilir && !yorum, yorum, havale: r.danisan_id === id ? await havaleGorunumu(env, await havaleBul(env, r.id), ['odeme_bekliyor', 'suresi_doldu'].includes(r.durum)) : null, dogum: d && { tarih: d.dogum_tarihi, saat: d.dogum_saati, yer: d.dogum_yeri } });
 };
 
-// POST { eylem: 'iptal' | 'sorun' | 'degerlendir' | 'yanit', mesaj?, iade?, puan? }
+// POST { eylem: 'iptal' | 'sorun' | 'degerlendir' | 'yanit' | 'sorun_yanit', mesaj?, iade?, puan? }
 export const onRequestPost: UyeIslev = async ({ request, env, data, params, waitUntil }) => {
   const uye = data.uye!, g = await govde(request), t = simdi(), kok = new URL(request.url).origin, mesaj = String(g.mesaj ?? '').trim().slice(0, 1000);
   await randevuTazele(env);
@@ -50,7 +52,17 @@ export const onRequestPost: UyeIslev = async ({ request, env, data, params, wait
     if (mesaj.length < 10) return hata('Ne olduğunu birkaç kelimeyle anlat');
     if (!(await guncelle(`sorun = ?, sorun_kim = ?, sorun_durum = 'acik'`, mesaj, benAstrolog ? 'astrolog' : 'danisan')).meta.changes) return DEGISTI();
     await kayitYaz(env, benAstrolog ? 'astrolog' : 'danışan', 'Sorun bildirildi', r.id).run();
-    waitUntil(yoneticiyeHaber(env, kok, 'Bir randevu için sorun bildirildi', `randevu/${r.id}`));
+    waitUntil(yoneticiyeHaber(env, kok, 'Bir randevu için sorun bildirildi', `sorunlar/${r.id}`));
+    waitUntil(randevuHaberi(env, kok, r, 'Randevu için sorun bildirildi', benAstrolog ? 'Astrolog bu görüşme için sorun bildirdi. Randevu sayfasından yanıt yazabilirsin.' : 'Bildirimin bize ulaştı.', benAstrolog ? 'Bildirimin bize ulaştı.' : 'Danışan bu görüşme için sorun bildirdi. Randevu sayfasından yanıt yazabilirsin.'));
+    return json({ tamam: true });
+  }
+  if (g.eylem === 'sorun_yanit') {
+    if (r.sorun_durum !== 'acik' || (r.sorun_kim === 'astrolog') === benAstrolog) return hata('Yanıtlanacak bir sorun bildirimi yok', 409);
+    if (mesaj.length < 10) return hata('Ne olduğunu birkaç kelimeyle anlat');
+    const s = await env.DB.prepare('INSERT INTO sorun_yanit VALUES (?, ?, ?) ON CONFLICT DO NOTHING').bind(r.id, mesaj, t).run();
+    if (!s.meta.changes) return hata('Bu bildirimi zaten yanıtladın', 409);
+    await kayitYaz(env, benAstrolog ? 'astrolog' : 'danışan', 'Sorun bildirimi yanıtlandı', r.id).run();
+    waitUntil(yoneticiyeHaber(env, kok, 'Sorun bildirimine yanıt geldi', `sorunlar/${r.id}`));
     return json({ tamam: true });
   }
   if (g.eylem === 'degerlendir') {

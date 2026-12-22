@@ -9,8 +9,12 @@ import { type BasvuruAlanlari, BELGE_TURLERI, type Durum, DURUMLAR, HIZMET_TURLE
 import { kesinti, para, RANDEVU_DURUM, type RandevuDurumu } from '../uye/randevu';
 import { SEMBOL, svg } from '../data/ikonlar';
 import { SITE as SITE_AYAR } from '../site.config';
+import { aramaBagla } from './arama';
+import { gelirRaporu, islemGecmisi } from './raporlar';
+import { astrologSayfasi, bekleyenler, danisanlar, sorunlar } from './pazaryeri';
+import { siteMetinleri } from './site-metinleri';
+import { $, $$, ana, api, bildir, type Dosya, girisGoster, kacis, kayitsiz, listele, meşgul, oku, randevuRozeti, sil, yaz, yazB64, zaman } from './ortak';
 
-type Dosya = { ad: string; yol: string; sha: string; boyut: number };
 type BurcYorum = { genel: string; ask: string; kariyer: string; saglik: string; sansliGun?: string; puan?: number };
 
 const BURCLAR = [
@@ -23,30 +27,8 @@ const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz',
 const KLASOR = { haftalik: 'src/content/haftalik', blog: 'src/content/blog', gorsel: 'public/images' };
 const SITE = 'https://burclarla-yasiyorum.pages.dev';
 
-const $ = <T extends HTMLElement = HTMLElement>(s: string, k: ParentNode = document) => k.querySelector(s) as T;
-const $$ = <T extends HTMLElement = HTMLElement>(s: string, k: ParentNode = document) => [...k.querySelectorAll(s)] as T[];
-const kacis = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-
-// ---------- API ----------
-async function api<T = any>(yol: string, secenek: RequestInit = {}): Promise<T> {
-  const r = await fetch(yol, { credentials: 'same-origin', ...secenek, headers: { 'content-type': 'application/json', ...(secenek.headers || {}) } });
-  const veri = await r.json().catch(() => ({}));
-  if (r.status === 401 && yol !== '/api/giris') { girisGoster(); throw new Error('Oturum kapandı, tekrar giriş yap.'); }
-  if (!r.ok) throw new Error(veri.hata || `Hata (${r.status})`);
-  return veri as T;
-}
-const listele = (klasor: string) => api<Dosya[]>(`/api/liste?klasor=${encodeURIComponent(klasor)}`);
-const oku = (yol: string) => api<{ icerik: string; sha: string }>(`/api/dosya?yol=${encodeURIComponent(yol)}`);
-const yaz = (yol: string, icerik: string, sha?: string, mesaj?: string) => api<{ sha: string }>('/api/dosya', { method: 'PUT', body: JSON.stringify({ yol, icerik, sha, mesaj }) });
-const yazB64 = (yol: string, base64: string, sha?: string) => api<{ sha: string }>('/api/dosya', { method: 'PUT', body: JSON.stringify({ yol, base64, sha, mesaj: `Panel: görsel yüklendi (${yol.split('/').pop()})` }) });
-const sil = (yol: string, sha: string) => api(`/api/dosya?yol=${encodeURIComponent(yol)}&sha=${encodeURIComponent(sha)}`, { method: 'DELETE' });
 
 // ---------- yardımcılar ----------
-function bildir(metin: string, hata = false) {
-  const b = $('#bildirim');
-  b.textContent = metin; b.className = hata ? 'hata' : ''; b.hidden = false;
-  clearTimeout((b as any)._t); (b as any)._t = setTimeout(() => (b.hidden = true), hata ? 7000 : 3500);
-}
 function onBilgiAyir(metin: string): { veri: any; govde: string } {
   const m = metin.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!m) return { veri: {}, govde: metin };
@@ -66,20 +48,13 @@ function sonrakiPazartesi(enSon?: string) {
   const d = new Date(); const fark = (8 - d.getDay()) % 7 || 7; d.setDate(d.getDate() + fark); return yerelIso(d);
 }
 const kisaAd = (s: string) => s.toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i' })[c]!).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70);
-function meşgul<T>(dugme: HTMLButtonElement | null, is: () => Promise<T>) {
-  const eski = dugme?.textContent; if (dugme) { dugme.disabled = true; dugme.textContent = 'Kaydediliyor…'; }
-  return is().finally(() => { if (dugme) { dugme.disabled = false; dugme.textContent = eski!; } });
-}
 let siteIcerik: { blog: { id: string; baslik: string; taslak?: boolean }[]; haftalik: { id: string; taslak?: boolean }[] } | null = null;
 async function siteIcerigi() {
   if (!siteIcerik) siteIcerik = await fetch('/admin/icerik.json').then((r) => r.json()).catch(() => ({ blog: [], haftalik: [] }));
   return siteIcerik!;
 }
-let degisti = false;
-window.addEventListener('beforeunload', (e) => { if (degisti) e.preventDefault(); });
 
 // ---------- giriş ----------
-function girisGoster() { $('#giris').hidden = false; $('#panel').hidden = true; }
 async function baslat() {
   try { const ben = await api<{ email: string }>('/api/ben'); $('#kullanici').textContent = ben.email; $('#giris').hidden = true; $('#panel').hidden = false; yonlendir(); basvurulariAl().catch(() => {}); randevulariAl().catch(() => {}); reklamlariAl().catch(() => {}); havaleleriAl().catch(() => {}); }
   catch { girisGoster(); }
@@ -97,30 +72,33 @@ $('#cikis').addEventListener('click', async () => { await api('/api/cikis', { me
 $('#menu-ac').addEventListener('click', () => $('aside').classList.toggle('acik'));
 
 // ---------- yönlendirme ----------
-const ana = () => $('#icerik');
 const BOLUMLER: Record<string, (param: string) => Promise<void>> = {
   ozet: genelBakis, haftalik: haftalikListe, hafta: haftaDuzenle, blog: blogListe, yazi: yaziDuzenle, medya: medya, astrologlar: astrologListe,
   basvurular: basvuruListe, basvuru: basvuruDetay, randevular: randevuListe, randevu: randevuDetay, odemeler, reklamlar: reklamListe, yorumlar: yorumListe, havale: (id) => havaleDetay(id, havaleAraclari), ayarlar: ayarlarSayfasi,
   videolar: videoPlani, instagram: instagramDurumu,
+  sorunlar: (id) => sorunlar(id, () => { randevulariAl().catch(() => {}); }), astrolog: astrologSayfasi, danisanlar, gelir: gelirRaporu, gecmis: islemGecmisi, metinler: siteMetinleri,
 };
+// Ayrıntı sayfaları açıkken menüde işaretli kalacak bölüm
+const UST_BOLUM: Record<string, string> = { hafta: 'haftalik', yazi: 'blog', basvuru: 'basvurular', randevu: 'randevular', havale: 'odemeler', astrolog: 'astrologlar' };
 async function yonlendir() {
-  if (degisti && !confirm('Kaydedilmemiş değişiklikler var. Çıkılsın mı?')) { history.back(); return; }
-  degisti = false;
+  if (kayitsiz.var && !confirm('Kaydedilmemiş değişiklikler var. Çıkılsın mı?')) { history.back(); return; }
+  kayitsiz.var = false;
   const [bolum, ...geri] = (location.hash.slice(1) || 'ozet').split('/');
   const fn = BOLUMLER[bolum] || genelBakis;
-  $$('.nav a').forEach((a) => a.classList.toggle('aktif', a.dataset.b === (bolum === 'hafta' ? 'haftalik' : bolum === 'yazi' ? 'blog' : bolum === 'basvuru' ? 'basvurular' : bolum === 'randevu' ? 'randevular' : bolum === 'havale' ? 'odemeler' : bolum)));
+  $$('.nav a').forEach((a) => a.classList.toggle('aktif', a.dataset.b === (UST_BOLUM[bolum] || bolum)));
   $('aside').classList.remove('acik');
   ana().innerHTML = '<div class="yukleme">Yükleniyor…</div>';
   try { await fn(decodeURIComponent(geri.join('/'))); }
   catch (err) { ana().innerHTML = `<div class="kart">${kacis((err as Error).message)}</div>`; }
 }
 window.addEventListener('hashchange', yonlendir);
+aramaBagla();
 
 // ---------- genel bakış ----------
 async function genelBakis() {
-  const [haftalar, yazilar, durum, yap] = await Promise.all([
-    listele(KLASOR.haftalik), listele(KLASOR.blog), api<{ commitler: { mesaj: string; kim: string; tarih: string }[] }>('/api/durum'),
-    oku('admin-veri/yapilacaklar.json').catch(() => ({ icerik: '{"liste":[]}', sha: undefined as unknown as string })),
+  const [haftalar, yazilar, yap, pazar] = await Promise.all([
+    listele(KLASOR.haftalik).catch(() => [] as Dosya[]), listele(KLASOR.blog).catch(() => [] as Dosya[]),
+    oku('admin-veri/yapilacaklar.json').catch(() => ({ icerik: '{"liste":[]}', sha: undefined as unknown as string })), bekleyenler(),
   ]);
   const site = await siteIcerigi();
   const sonHafta = haftalar.map((h) => h.ad.replace('.md', '')).sort().pop();
@@ -130,18 +108,12 @@ async function genelBakis() {
   ana().innerHTML = `
     <div class="ust"><div><h1>Genel bakış</h1><div class="etk">${bugun.getDate()} ${AYLAR[bugun.getMonth()]} ${bugun.getFullYear()}, ${GUNLER[(bugun.getDay() + 6) % 7]}</div></div>
       <div class="dugmeler"><a class="btn ikinci" href="#hafta/yeni">+ Haftalık yorum</a><a class="btn ana" href="#yazi/yeni">+ Blog yazısı</a></div></div>
-    <div class="kartlar">
-      <div class="kart"><div class="etk">Son haftalık yorum</div><div class="sayi" style="font-size:22px">${sonHafta ? kacis(haftaAraligi(sonHafta)) : '—'}</div><div class="etk">${haftalar.length} hafta arşivde</div></div>
-      <div class="kart"><div class="etk">Blog yazısı</div><div class="sayi">${yazilar.length}</div><div class="etk">${taslakSay} taslak</div></div>
-      <div class="kart"><div class="etk">Sonraki hafta</div><div class="sayi" style="font-size:22px">${kacis(haftaAraligi(sonrakiPazartesi(sonHafta)))}</div><div class="etk">Claude taslağı hazırlar</div></div>
-      <div class="kart"><div class="etk">Site</div><div class="sayi" style="color:var(--yesil);font-size:24px">Yayında</div><div class="etk"><a href="${SITE}" target="_blank" rel="noopener">Siteyi aç ↗</a></div></div>
-    </div>
-    <div class="iki">
-      <div class="kart"><h2>Son değişiklikler</h2><table><tbody>${durum.commitler.map((c) => `<tr><td>${kacis(c.mesaj)}</td><td class="etk">${kacis(c.kim)}</td><td class="etk" style="white-space:nowrap">${new Date(c.tarih).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td></tr>`).join('') || '<tr><td class="etk">Henüz değişiklik yok</td></tr>'}</tbody></table>
-      <p class="etk" style="margin:12px 0 0">Kaydettiğin değişiklikler 1–2 dakika içinde siteye yansır.</p></div>
+    <div class="basvuru-izgara"><div>
+      ${pazar.isler}
       <div class="kart"><h2>Yapılacaklar</h2><ul class="liste" id="yap"></ul>
         <form id="yap-form" style="display:flex;gap:8px;margin-top:12px"><input name="m" placeholder="Yeni görev…" aria-label="Yeni görev"><button class="btn ikinci">Ekle</button></form></div>
-    </div>`;
+      <div class="kart"><h2>Site</h2><dl class="bilgi-liste"><div><dt>Son haftalık yorum</dt><dd>${sonHafta ? kacis(haftaAraligi(sonHafta)) : 'Henüz yok'}</dd></div><div><dt>Blog</dt><dd>${yazilar.length} yazı, ${taslakSay} taslak</dd></div></dl></div>
+    </div><div>${pazar.yan}</div></div>`;
   const ciz = () => {
     $('#yap').innerHTML = yapVeri.liste.map((g, i) => `<li class="${g.tamam ? 'bitti' : ''}"><input type="checkbox" data-i="${i}" ${g.tamam ? 'checked' : ''} aria-label="Tamamlandı"><span>${kacis(g.metin)}</span><button class="sil" data-sil="${i}" aria-label="Sil">✕</button></li>`).join('') || '<li class="etk">Liste boş</li>';
   };
@@ -210,8 +182,8 @@ async function haftaDuzenle(id: string) {
       <div><label for="b-saglik">Sağlık</label><textarea id="b-saglik" data-a="saglik">${kacis(b.saglik)}</textarea></div>
       <div><label for="b-gun">Şanslı gün</label><select id="b-gun" data-a="sansliGun"><option value="">—</option>${GUNLER.map((g) => `<option ${g === b.sansliGun ? 'selected' : ''}>${g}</option>`).join('')}</select></div></div>
       <div style="display:flex;justify-content:space-between;margin-top:16px"><button class="btn ikinci" id="onceki">← Önceki burç</button><button class="btn ikinci" id="sonraki">Sonraki burç →</button></div>`;
-    $$<HTMLTextAreaElement>('[data-a]', $('#burc-form')).forEach((el) => el.addEventListener('input', () => { (b as any)[el.dataset.a!] = el.value; degisti = true; if (el.dataset.a === 'genel') sekmeCiz(); }));
-    $$<HTMLButtonElement>('[data-p]', $('#burc-form')).forEach((el) => el.addEventListener('click', () => { b.puan = +el.dataset.p!; degisti = true; formCiz(); }));
+    $$<HTMLTextAreaElement>('[data-a]', $('#burc-form')).forEach((el) => el.addEventListener('input', () => { (b as any)[el.dataset.a!] = el.value; kayitsiz.var = true; if (el.dataset.a === 'genel') sekmeCiz(); }));
+    $$<HTMLButtonElement>('[data-p]', $('#burc-form')).forEach((el) => el.addEventListener('click', () => { b.puan = +el.dataset.p!; kayitsiz.var = true; formCiz(); }));
     const idx = BURCLAR.findIndex(([k]) => k === secili);
     $('#onceki').addEventListener('click', () => { secili = BURCLAR[(idx + 11) % 12][0]; sekmeCiz(); formCiz(); });
     $('#sonraki').addEventListener('click', () => { secili = BURCLAR[(idx + 1) % 12][0]; sekmeCiz(); formCiz(); });
@@ -222,7 +194,7 @@ async function haftaDuzenle(id: string) {
     const v = (e.target as HTMLInputElement).value; if (!v) return;
     veri.baslangic = v; veri.bitis = isoEkle(v, 6); veri.baslik = `${haftaAraligi(v)} Haftalık Burç Yorumları`; $<HTMLInputElement>('#f-baslik').value = veri.baslik;
   });
-  ['f-baslik', 'f-ozet', 'f-govde'].forEach((i) => $('#' + i).addEventListener('input', () => (degisti = true)));
+  ['f-baslik', 'f-ozet', 'f-govde'].forEach((i) => $('#' + i).addEventListener('input', () => (kayitsiz.var = true)));
   const kaydet = async (taslak: boolean, dugme: HTMLButtonElement) => {
     veri.baslik = $<HTMLInputElement>('#f-baslik').value.trim(); veri.ozet = $<HTMLTextAreaElement>('#f-ozet').value.trim(); veri.taslak = taslak;
     if (!veri.baslik || !veri.ozet) return bildir('Başlık ve haftanın özeti boş olamaz.', true);
@@ -232,7 +204,7 @@ async function haftaDuzenle(id: string) {
     await meşgul(dugme, async () => {
       try {
         const r = await yaz(`${KLASOR.haftalik}/${dosyaId}.md`, onBilgiBirlestir(veri, $<HTMLTextAreaElement>('#f-govde').value), sha, `Panel: ${haftaAraligi(dosyaId)} ${taslak ? 'taslak kaydedildi' : 'yayınlandı'}`);
-        sha = r.sha; degisti = false; siteIcerik = null;
+        sha = r.sha; kayitsiz.var = false; siteIcerik = null;
         bildir(taslak ? 'Taslak kaydedildi.' : 'Yayınlandı! 1–2 dakika içinde sitede görünür.');
         if (yeni) location.hash = `hafta/${dosyaId}`;
       } catch (err) { bildir((err as Error).message, true); }
@@ -286,7 +258,7 @@ async function yaziDuzenle(id: string) {
       <input type="file" id="dosya-sec" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
     </div></div>`;
   const g = $<HTMLTextAreaElement>('#y-govde');
-  const yerelKaydet = () => { degisti = true; if (yeni) try { localStorage.setItem(yerelAnahtar, JSON.stringify({ veri: formOku(), govde: g.value })); } catch {} };
+  const yerelKaydet = () => { kayitsiz.var = true; if (yeni) try { localStorage.setItem(yerelAnahtar, JSON.stringify({ veri: formOku(), govde: g.value })); } catch {} };
   const formOku = () => ({ ...veri, baslik: $<HTMLInputElement>('#y-baslik').value.trim(), aciklama: $<HTMLTextAreaElement>('#y-aciklama').value.trim(), etiketler: $<HTMLInputElement>('#y-etiket').value.split(',').map((s) => s.trim()).filter(Boolean), tarih: $<HTMLInputElement>('#y-tarih').value });
   ['#y-baslik', '#y-aciklama', '#y-etiket', '#y-tarih', '#y-govde'].forEach((s) => $(s).addEventListener('input', yerelKaydet));
   if (yeni) $('#y-baslik').addEventListener('input', () => { const a = $<HTMLInputElement>('#y-adres'); if (!a.dataset.elle) a.value = kisaAd($<HTMLInputElement>('#y-baslik').value); });
@@ -312,13 +284,13 @@ async function yaziDuzenle(id: string) {
   kapak.addEventListener('dragleave', () => kapak.classList.remove('uzerinde'));
   kapak.addEventListener('drop', (e) => { e.preventDefault(); kapak.classList.remove('uzerinde'); const f = e.dataTransfer?.files[0]; if (f) { gorselHedef = 'kapak'; gorselYukle(f); } });
   dosyaSec.addEventListener('change', () => { const f = dosyaSec.files?.[0]; if (f) gorselYukle(f); dosyaSec.value = ''; });
-  $('#kapak-kaldir')?.addEventListener('click', () => { delete veri.kapak; degisti = true; kapak.textContent = 'Görseli sürükle ya da tıklayıp seç'; });
+  $('#kapak-kaldir')?.addEventListener('click', () => { delete veri.kapak; kayitsiz.var = true; kapak.textContent = 'Görseli sürükle ya da tıklayıp seç'; });
   async function gorselYukle(f: File) {
     try {
       const yol = await gorselGonder(f);
       if (gorselHedef === 'kapak') { veri.kapak = yol; kapak.innerHTML = `<img class="kapak-onizleme" src="${kacis(yol)}" alt="">`; bildir('Kapak yüklendi. Yazıyı kaydetmeyi unutma.'); }
       else ekle(`\n![${f.name.replace(/\.[^.]+$/, '')}](${yol})\n|`);
-      degisti = true;
+      kayitsiz.var = true;
     } catch (err) { bildir((err as Error).message, true); }
   }
   const kaydet = async (taslak: boolean, dugme: HTMLButtonElement) => {
@@ -332,7 +304,7 @@ async function yaziDuzenle(id: string) {
       try {
         if (yeni) { const var_ = (await listele(KLASOR.blog)).some((d) => d.ad === `${adres}.md`); if (var_) throw new Error('Bu adreste bir yazı zaten var. Adresi değiştir.'); }
         const r = await yaz(`${KLASOR.blog}/${adres}.md`, onBilgiBirlestir(v, g.value), sha, `Panel: "${v.baslik}" ${taslak ? 'taslak kaydedildi' : 'yayınlandı'}`);
-        sha = r.sha; veri = v; degisti = false; siteIcerik = null;
+        sha = r.sha; veri = v; kayitsiz.var = false; siteIcerik = null;
         try { localStorage.removeItem(yerelAnahtar); } catch {}
         bildir(taslak ? 'Taslak kaydedildi.' : 'Yayınlandı! 1–2 dakika içinde sitede görünür.');
         $('#durum-yazi').textContent = taslak ? 'Taslak' : 'Yayında';
@@ -344,7 +316,7 @@ async function yaziDuzenle(id: string) {
   $('#yayinla').addEventListener('click', (e) => kaydet(false, e.currentTarget as HTMLButtonElement));
   $('#sil')?.addEventListener('click', async () => {
     if (!confirm(`"${veri.baslik}" yazısı silinsin mi? Bu işlem siteden de kaldırır.`)) return;
-    try { await sil(`${KLASOR.blog}/${id}.md`, sha!); degisti = false; siteIcerik = null; bildir('Yazı silindi.'); location.hash = 'blog'; }
+    try { await sil(`${KLASOR.blog}/${id}.md`, sha!); kayitsiz.var = false; siteIcerik = null; bildir('Yazı silindi.'); location.hash = 'blog'; }
     catch (err) { bildir((err as Error).message, true); }
   });
 }
@@ -400,7 +372,7 @@ async function videoPlani() {
       $<HTMLInputElement>('[data-a=tarih]', kart).value = v.tarih;
       $(`label[for="vt-${v.id}"]`, kart).textContent = v.durum === 'paylasildi' ? 'Paylaşıldığı gün' : 'Paylaşım günü';
     } else v[alan] = el.value;
-    degisti = true; $('#v-cubuk').hidden = false;
+    kayitsiz.var = true; $('#v-cubuk').hidden = false;
     if (alan !== 'not') ustCiz();
   });
   const dugme = $<HTMLButtonElement>('#v-kaydet');
@@ -411,7 +383,7 @@ async function videoPlani() {
         // Plan sitede görünmediği için bu kayıt siteyi yeniden yayınlatmaz ([CF-Pages-Skip])
         sha = (await yaz(VIDEO_YOL, gonderilen, sha, '[CF-Pages-Skip] Panel: video planı güncellendi')).sha;
         if (!dugme.isConnected) return;
-        degisti = gonderilen !== JSON.stringify({ liste }, null, 2) + '\n'; $('#v-cubuk').hidden = !degisti; bildir('Video planı kaydedildi.');
+        kayitsiz.var = gonderilen !== JSON.stringify({ liste }, null, 2) + '\n'; $('#v-cubuk').hidden = !kayitsiz.var; bildir('Video planı kaydedildi.');
       } catch (err) { bildir((err as Error).message, true); }
     });
   });
@@ -462,7 +434,7 @@ async function astrologListe() {
       ${profiller.length ? `<h2>Onaylı astrologlar</h2><div class="astro-izgara" style="margin-bottom:28px">${profiller.map((p) => `<div class="kart ${p.goster ? '' : 'gizli'}"><img src="/api/belge/${kacis(p.foto)}" alt=""><div class="ic">
         <div><h2>${kacis(p.ad)}</h2><div class="etk">${kacis(p.alan)}</div></div>
         <span class="rozet ${p.goster ? 'yayinda">Vitrinde' : `taslak">${p.durum === 'askida' ? 'Askıda' : 'Gizli'}`}</span>
-        <a class="btn ikinci" href="#basvuru/${kacis(p.basvuru)}">Yönet</a></div></div>`).join('')}</div>` : ''}
+        <a class="btn ikinci" href="#astrolog/${kacis(p.uye_id)}">Yönet</a></div></div>`).join('')}</div>` : ''}
       <h2>Örnek profiller</h2><p class="etk" style="margin-top:-8px">Buradaki değişiklik 1–2 dakika içinde siteye yansır.</p>
       <div class="astro-izgara">${liste.map((a) => `<div class="kart ${a.goster ? '' : 'gizli'}"><img src="/images/astrologlar/${kacis(a.id)}.jpg" alt=""><div class="ic">
         <div><h2>${kacis(a.ad)}</h2><div class="etk">${kacis(a.alan)}</div></div>
@@ -485,11 +457,10 @@ async function astrologListe() {
 
 // ---------- astrolog başvuruları ----------
 type BasvuruSatiri = { id: string; durum: Durum; degisiklik: number; gonderme: number; guncelleme: number; adSoyad: string; kategori: string };
-type ProfilSatiri = { slug: string; ad: string; alan: string; foto: string; goster: number; basvuru: string; durum: Durum };
+type ProfilSatiri = { uye_id: string; slug: string; ad: string; alan: string; foto: string; goster: number; basvuru: string; durum: Durum };
 const BEKLEYEN: Durum[] = ['gonderildi', 'incelemede'];
 const bekliyorMu = (b: { durum: Durum; degisiklik: number }) => BEKLEYEN.includes(b.durum) || Boolean(b.degisiklik);
 const durumRozeti = (b: { durum: Durum; degisiklik: number }) => `<span class="rozet ${b.durum === 'onaylandi' && !b.degisiklik ? 'yayinda' : 'taslak'}">${b.degisiklik && b.durum === 'onaylandi' ? 'Değişiklik onayı bekliyor' : DURUMLAR[b.durum]}</span>`;
-const zaman = (sn: number) => new Date(sn * 1000).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
 async function basvurulariAl() {
   const v = await api<{ bagli: boolean; liste: BasvuruSatiri[]; profiller: ProfilSatiri[]; uyeSayisi: number }>('/api/basvurular');
   const n = v.liste.filter(bekliyorMu).length, s = $('#basvuru-sayac');
@@ -560,10 +531,9 @@ async function basvuruDetay(id: string) {
 
 // ---------- randevular ----------
 type RandevuSatiri = { id: string; danisan_ad: string; astrolog_ad: string; tur: HizmetTuru; sure: number; baslangic: number; bitis: number; durum: RandevuDurumu; tutar: number; iade: number; deneme: number; sorun_durum: string };
-const randevuRozeti = (r: { durum: RandevuDurumu; sorun_durum: string }) => (r.sorun_durum === 'acik' ? '<span class="rozet taslak">Sorun bildirildi</span>' : `<span class="rozet ${r.durum === 'onaylandi' || r.durum === 'tamamlandi' ? 'yayinda' : 'taslak'}">${RANDEVU_DURUM[r.durum]}</span>`);
 async function randevulariAl() {
   const v = await api<{ bagli: boolean; acik: boolean; liste: RandevuSatiri[] }>('/api/randevular');
-  const n = v.liste.filter((r) => r.sorun_durum === 'acik').length, s = $('#randevu-sayac');
+  const n = v.liste.filter((r) => r.sorun_durum === 'acik').length, s = $('#sorun-sayac');
   s.textContent = String(n); s.hidden = !n;
   return v;
 }

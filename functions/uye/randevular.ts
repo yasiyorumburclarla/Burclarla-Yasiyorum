@@ -3,7 +3,7 @@ import { bosSaatler } from '../../src/uye/randevu';
 import { havaleAyari, havaleEkle } from '../_lib/havale';
 import { hata, json } from '../_lib/ortak';
 import type { Profil } from '../_lib/profil';
-import { DOLU, doluSaatler, type Randevu, randevuTazele, takvimAl, uyeGorunumu } from '../_lib/randevu';
+import { astrologAyari, DOLU, doluSaatler, type Randevu, randevuTazele, takvimAl, uyeGorunumu } from '../_lib/randevu';
 import { ayarlariOku, COK_DENEME, cokDeneme, govde, simdi, type UyeIslev } from '../_lib/uyelik';
 
 export const onRequestGet: UyeIslev = async ({ env, data }) => {
@@ -30,6 +30,8 @@ export const onRequestPost: UyeIslev = async ({ request, env, data }) => {
   const h = gecerliHizmetler(JSON.parse(p.hizmetler) as Hizmet[], k).find((x) => x.tur === g.tur && x.sure === g.sure);
   if (!h) return hata('Bu hizmet şu an sunulmuyor', 409);
   if (h.fiyat !== g.fiyat) return hata('Fiyat bu arada değişti. Sayfayı yenileyip tekrar bak.', 409);
+  const ozel = await astrologAyari(env, p.uye_id);
+  if (!ozel.randevu) return hata('Bu astrolog şu an yeni randevu almıyor', 409);
   // Danışanın yarım kalan önceki seçimi, yenisini engellemesin.
   await env.DB.batch([
     env.DB.prepare(`UPDATE havaleler SET durum = 'vazgecti' WHERE uye_id = ?1 AND tur = 'randevu' AND durum = 'bekliyor' AND bildirim IS NULL AND hedef IN (SELECT id FROM randevular WHERE danisan_id = ?1 AND durum = 'odeme_bekliyor')`).bind(uye.id),
@@ -43,7 +45,7 @@ export const onRequestPost: UyeIslev = async ({ request, env, data }) => {
   const r = await env.DB.prepare(`INSERT INTO randevular (id, danisan_id, astrolog_id, danisan_ad, astrolog_ad, tur, sure, baslangic, bitis, durum, konu, tutma, tutar, komisyon, iptal_saat, gec_iade, itiraz_gun, olusturma)
     SELECT ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 'odeme_bekliyor', ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?1
     WHERE NOT EXISTS (SELECT 1 FROM randevular WHERE ${DOLU} AND baslangic < ?10 AND bitis > ?9 AND (astrolog_id IN (?3, ?4) OR danisan_id IN (?3, ?4)))`)
-    .bind(t, id, uye.id, p.uye_id, uye.ad, p.ad, h.tur, h.sure, bas, bit, String(g.konu ?? '').trim().slice(0, 1000), Math.min(t + havale.saat * 3600, bas), h.fiyat * 100, k.komisyon, k.iptalSaat, k.gecIptalIade, k.itirazGun).run();
+    .bind(t, id, uye.id, p.uye_id, uye.ad, p.ad, h.tur, h.sure, bas, bit, String(g.konu ?? '').trim().slice(0, 1000), Math.min(t + havale.saat * 3600, bas), h.fiyat * 100, ozel.komisyon ?? k.komisyon, k.iptalSaat, k.gecIptalIade, k.itirazGun).run();
   if (!r.meta.changes) return hata('Bu saatte başka bir randevu var. Başka bir saat seç.', 409);
   await havaleEkle(env, 'randevu', id, uye.id, uye.ad, h.fiyat * 100, havale.deneme, t).run();
   return json({ id }, 201);
