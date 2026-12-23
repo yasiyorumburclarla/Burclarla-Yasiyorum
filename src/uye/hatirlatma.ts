@@ -8,7 +8,7 @@ export async function hatirlatmaKarti() {
   const tercih = await tercihOku();
   if (!yer.isConnected || tercih?.randevu) return;
   const kart = (dugme: string) => { yer.innerHTML = `<div class="kart vurgu"><h2>Randevunu kaçırma</h2><p>Randevun onaylanınca ve başlamadan önce telefonuna haber verelim.</p>${dugme}</div>`; };
-  if (d === 'yukle') return kart('<a class="btn ana" href="/uygulama/">Önce uygulamayı yükle</a>');
+  if (d === 'yukle') return kart('<a class="btn ana" href="/uygulama/#yukle">Önce uygulamayı yükle</a>');
   if (d === 'engelli') return kart('<a class="btn ikinci" href="/bildirimler/">Bildirim izni nasıl açılır?</a>');
   const { anahtar } = await sunucuDurumu();
   if (!yer.isConnected) return;
