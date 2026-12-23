@@ -79,21 +79,28 @@ export async function govde<T = any>(istek: Request): Promise<T> {
 
 // ---------- e-posta ----------
 const kacis = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-export async function epostaGonder(env: UyeEnv, kime: string, konu: string, metin: string, dugme?: { ad: string; adres: string }) {
-  if (!env.RESEND_API_KEY || !EPOSTA_KALIBI.test(kime)) return false;
+type Dugme = { ad: string; adres: string };
+export const epostaGonder = async (env: UyeEnv, kime: string, konu: string, metin: string, dugme?: Dugme) =>
+  Boolean(env.RESEND_API_KEY) && EPOSTA_KALIBI.test(kime) && !(await epostaDene(env, kime, konu, metin, dugme));
+// Gönderir; sorun varsa nedenini, yoksa boş metin döndürür.
+export async function epostaDene(env: UyeEnv, kime: string, konu: string, metin: string, dugme?: Dugme): Promise<string> {
+  // Anahtar etiketiyle birlikte yapıştırılmış olabilir.
+  const anahtar = env.RESEND_API_KEY?.match(/re_\w+/)?.[0];
+  if (!anahtar) return 'RESEND_API_KEY kaydında "re_" ile başlayan anahtar bulunamadı.';
   const html = `<div style="font:16px/1.6 sans-serif;color:#33214f;max-width:520px;margin:auto;padding:24px"><p style="font-weight:700;font-size:18px">Burçlarla Yaşıyorum</p>${metin.split('\n').map((p) => `<p>${kacis(p)}</p>`).join('')}${dugme ? `<p><a href="${kacis(dugme.adres)}" style="display:inline-block;background:#7650c4;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700">${kacis(dugme.ad)}</a></p>` : ''}</div>`;
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { authorization: `Bearer ${env.RESEND_API_KEY.trim()}`, 'content-type': 'application/json' },
+      headers: { authorization: `Bearer ${anahtar}`, 'content-type': 'application/json' },
       body: JSON.stringify({
-        from: env.EPOSTA_GONDEREN || 'Burçlarla Yaşıyorum <bilgi@burclarlayasiyorum.com>', to: [kime], subject: konu, html,
+        from: env.EPOSTA_GONDEREN || 'Burçlarla Yaşıyorum <bildirim@burclarlayasiyorum.com>', to: [kime], reply_to: panelAyarlari(env).email, subject: konu, html,
         text: metin + (dugme ? `\n\n${dugme.ad}: ${dugme.adres}` : ''),
       }),
     });
-    if (!r.ok) console.error('E-posta gönderilemedi', r.status);
-    return r.ok;
-  } catch (e) { console.error('E-posta gönderilemedi', String(e)); return false; }
+    if (r.ok) return '';
+    console.error('E-posta gönderilemedi', r.status);
+    return r.status === 401 ? 'Resend anahtarı geçersiz.' : r.status === 403 ? 'Resend gönderime izin vermedi. Alan adı henüz doğrulanmamış olabilir.' : r.status === 429 ? 'Resend gönderim sınırı doldu.' : `Resend yanıtı: ${r.status}`;
+  } catch (e) { console.error('E-posta gönderilemedi', String(e)); return 'Resend’e bağlanılamadı.'; }
 }
 export const yoneticiyeHaber = (env: UyeEnv, kok: string, konu: string, bolum = 'basvurular') =>
   epostaGonder(env, panelAyarlari(env).email, konu, `${konu}.\nAyrıntılar yönetim panelinde.`, { ad: 'Paneli aç', adres: `${kok}/admin/#${bolum}` });

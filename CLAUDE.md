@@ -47,7 +47,7 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Ortak kurallar ve doğrulama: `src/uye/ortak.ts`. Üye paneli: `src/pages/hesabim.astro` + `src/uye/hesabim.ts`.
 - Şifre tarayıcıda türetilir (PBKDF2, 600.000 tur); sunucuya düz şifre gelmez. Türetmeyi değiştirmek var olan şifreleri bozar.
 - Üyelik ve başvurular panelden açılır (Kurallar ve ayarlar), varsayılan kapalıdır. Hizmet türü, süre, fiyat aralığı ve komisyon da oradadır.
-- İsteğe bağlı Secret: `RESEND_API_KEY` (doğrulama, şifre yenileme ve sonuç e-postaları). Metinler (`/kvkk`, `/uyelik-kosullari`) değişince `METIN_SURUMU`'nu güncelle.
+- İsteğe bağlı Secret: `RESEND_API_KEY` (doğrulama, şifre yenileme ve sonuç e-postaları; ücretsiz plan günde 100). Gönderen `bildirim@burclarlayasiyorum.com`, yanıtlar yönetici adresine gider. Anahtar girilince yeni üye, randevu almadan önce e-postasını doğrulamak zorundadır. Deneme: panel > Kurallar ve ayarlar > E-posta. Metinler (`/kvkk`, `/uyelik-kosullari`) değişince `METIN_SURUMU`'nu güncelle.
 - Yerel test: `npx wrangler pages dev dist --d1 DB --kv BELGELER --kv INSTAGRAM_KV`.
 
 ## Randevular ve ödemeler

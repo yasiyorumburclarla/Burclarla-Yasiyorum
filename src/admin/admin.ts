@@ -687,6 +687,7 @@ async function ayarlarSayfasi() {
   ana().innerHTML = `<div class="ust"><h1>Kurallar ve ayarlar</h1></div>${eksik.length ? `<div class="bilgi"><div><b>Gerçek üyelere açmadan önce</b><br>${eksik.join('<br>')}</div></div>` : ''}
     <form id="ayar-form" style="display:grid;gap:16px;max-width:760px">
       <div class="kart"><h2>Üyelik</h2>${kutu('uyelikAcik', 'Üyelik açık', 'Kapalıyken yeni hesap açılamaz, var olan üyeler girebilir.', v.uyelikAcik)}${kutu('basvuruAcik', 'Astrolog başvuruları açık', 'Üyelik de açık olmalı.', v.basvuruAcik)}</div>
+      <div class="kart"><h2>E-posta</h2><p class="etk" style="margin-top:-8px">Şifre yenileme, doğrulama, randevu ve ödeme bildirimleri. ${v.eposta ? 'Gönderim anahtarı kayıtlı.' : 'Gönderim anahtarı henüz yok.'}</p><button class="btn ikinci" type="button" id="e-dene">Bana deneme e-postası gönder</button><p id="e-sonuc" class="etk" role="status" style="margin:10px 0 0"></p></div>
       <div class="kart"><h2>Randevu</h2>${kutu('randevuAcik', 'Randevu alma açık', `Ödeme havale iledir. ${v.aktarma ? 'Görüntülü görüşmede Cloudflare aktarma sunucusu bağlı.' : 'Görüntülü görüşme doğrudan bağlanır; bazı ağlarda görüntü kurulamayabilir, o zaman yazışma kullanılır.'}`, v.randevuAcik)}<button class="btn ikinci" type="button" id="g-dene">Görüntülü bağlantıyı dene</button><p id="g-sonuc" class="etk" role="status" style="margin:10px 0 0"></p></div>
       <div class="kart"><h2>Havale hesabı</h2>${kutu('havaleDeneme', 'Deneme: örnek hesap göster', 'Açıkken üyeler gerçek IBAN’ı görmez ve para göndermemeleri yazılır. Kapatınca aşağıdaki hesap, yalnızca siparişi olan üyeye gösterilir.', v.havale.deneme)}
         <label for="k-iban">IBAN</label><input id="k-iban" name="iban" autocomplete="off" maxlength="40" value="${kacis(ibanYaz(v.havale.iban))}">
@@ -698,6 +699,12 @@ async function ayarlarSayfasi() {
         <div class="satir2">${alan('fiyatMin', 'En düşük fiyat (TL)', k.fiyatMin)}${alan('fiyatMax', 'En yüksek fiyat (TL)', k.fiyatMax)}</div></div>
       <div class="kart"><h2>Komisyon ve iptal</h2><p class="etk" style="margin-top:-8px">Değişiklik yalnızca yeni randevulara uygulanır.</p><div class="satir2">${alan('komisyon', 'Platform payı (%)', k.komisyon)}${alan('iptalSaat', 'Ücretsiz iptal (saat)', k.iptalSaat)}${alan('gecIptalIade', 'Geç iptalde iade (%)', k.gecIptalIade)}${alan('itirazGun', 'Sorun bildirme süresi (gün)', k.itirazGun)}</div></div>
       <div><button class="btn ana">Ayarları kaydet</button></div></form>`;
+  const epostaDugmesi = $<HTMLButtonElement>('#e-dene'), epostaSonuc = $('#e-sonuc');
+  epostaDugmesi.addEventListener('click', async () => {
+    epostaDugmesi.disabled = true; epostaSonuc.textContent = 'Gönderiliyor…';
+    try { epostaSonuc.textContent = `Gönderildi: ${(await api<{ kime: string }>('/api/eposta-dene', { method: 'POST' })).kime}. Gelen kutunu ve gereksiz klasörünü kontrol et.`; } catch (err) { epostaSonuc.textContent = `Gönderilemedi. ${(err as Error).message}`; }
+    epostaDugmesi.disabled = false;
+  });
   const f = $<HTMLFormElement>('#ayar-form'), dene = $<HTMLButtonElement>('#g-dene'), sonuc = $('#g-sonuc');
   dene.addEventListener('click', async () => {
     dene.disabled = true; sonuc.textContent = 'Deneniyor…';
