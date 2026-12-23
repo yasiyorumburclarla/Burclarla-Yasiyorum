@@ -5,7 +5,7 @@ import { SSS } from '../data/sss';
 export const getStaticPaths = () => (SSS.length ? [{ params: { sss: 'sss' } }] : []);
 const bolumler = [...new Set(SSS.map((s) => s.bolum))];
 ---
-<Ana baslik="Sık sorulan sorular" aciklama="Görüşmeler, iptal ve iade, puanlama ve astrolog başvurusu hakkında sık sorulan sorular.">
+<Ana baslik="Sık Sorulan Sorular" aciklama="Görüşmeler, iptal ve iade, puanlama ve astrolog başvurusu hakkında sık sorulan sorular.">
   <article class="yazi sss">
     <h1>Sık sorulan sorular</h1>
     {bolumler.map((b) => (

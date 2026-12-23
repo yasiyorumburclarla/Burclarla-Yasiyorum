@@ -11,6 +11,9 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 ## Blog
 `src/content/blog/<kisa-ad>.md`: `baslik`, `aciklama`, `tarih`, `etiketler`, isteğe bağlı `taslak: true`. Türkçe, samimi dil.
 
+## Meta başlık ve açıklama
+- Her sayfaya kendine özgü `baslik` ve `aciklama` ver (`Ana.astro`). Başlık site adıyla en fazla 60, açıklama 70–160 karakter. `src/data/meta.ts` uzun başlıktan site adını atar, uzun açıklamayı 160'ta keser; yine de kısa yaz. Hizmet sayfalarınınki `hizmet-sayfalari.ts` içindeki `meta` alanında. Blog `aciklama` ve haftalık `ozet` de en fazla 160 karakter.
+
 ## Kurallar
 - `.env` ve gizli anahtarları asla commit etme.
 - Yorumlar eğlence amaçlıdır; sağlık/finans tavsiyesi verme.

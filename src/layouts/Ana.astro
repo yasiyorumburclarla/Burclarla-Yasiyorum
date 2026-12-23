@@ -4,11 +4,13 @@ import '../styles/dolgun.css';
 import AltMenu from '../components/AltMenu.astro';
 import UygulamaBasi from '../components/UygulamaBasi.astro';
 import YukleSeridi from '../components/YukleSeridi.astro';
+import { metaAciklama, metaBaslik } from '../data/meta';
 import { SSS } from '../data/sss';
 import { DUYURU, SITE } from '../site.config';
 interface Props { baslik?: string; aciklama?: string; genis?: boolean; noindex?: boolean; veri?: Record<string, unknown> }
-const { baslik, aciklama = SITE.slogan, genis = false, noindex = false, veri } = Astro.props;
-const tamBaslik = baslik ? `${baslik} | ${SITE.ad}` : `${SITE.ad} – Haftalık Burç Yorumları`;
+const { baslik, aciklama: hamAciklama = SITE.slogan, genis = false, noindex = false, veri } = Astro.props;
+const tamBaslik = baslik ? metaBaslik(baslik) : `${SITE.ad} – Haftalık Burç Yorumları`;
+const aciklama = metaAciklama(hamAciklama);
 const yol = Astro.url.pathname;
 const menu = [
   { href: '/astrologlar/', ad: 'Astrologlar' },

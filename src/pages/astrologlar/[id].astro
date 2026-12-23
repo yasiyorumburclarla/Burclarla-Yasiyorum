@@ -5,6 +5,6 @@ import { astrologlar } from '../../data/astrologlar';
 export function getStaticPaths() { return astrologlar.map((a) => ({ params: { id: a.id }, props: { a } })); }
 const { a } = Astro.props;
 ---
-<Ana baslik={`${a.ad}, ${a.alan}`} aciklama={`${a.ad}: ${a.alan}`} genis noindex={a.ornek}>
+<Ana baslik={`${a.ad}, ${a.alan}`} aciklama={`${a.ad}, ${a.alan}${a.ornek ? " alanında örnek astrolog profili" : ""}. Uzmanlık alanları, hizmetleri ve görüşme seçenekleri.`} genis noindex={a.ornek}>
   <AstrologProfil a={a} foto={`/images/astrologlar/${a.id}.jpg`} />
 </Ana>

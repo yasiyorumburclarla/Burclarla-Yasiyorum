@@ -14,7 +14,7 @@ const a = BURCLAR[i], b = BURCLAR[j], aci = aciBul(i, j), ikili = ikiliAdi(i, j)
 const [ozet, ask, oneri] = UYUM[ikili], [arkadas, is] = elementUyumu(a, b);
 const ad = `${a.ad} ve ${b.ad}`;
 ---
-<Ana baslik={`${ad} Uyumu`} aciklama={`${ad} burç uyumu: aşkta, arkadaşlıkta ve işte. ${ozet}`} genis>
+<Ana baslik={`${ad} Burç Uyumu`} aciklama={`${ad} burç uyumu: aşkta, arkadaşlıkta ve işte. ${ozet}`} genis>
   <section class="lila sayfa-ust uyum-ust"><div class="kap">
     <nav class="sayfa-yolu" aria-label="Sayfa yolu"><a href="/burc-uyumu/">Burç uyumu</a> / {ad}</nav>
     <div class="uyum-cizgi"><div class="burc-daire ben"><Ikon burc={a.slug} boy={72} /></div><i></i><strong>{aci.ad}</strong><i></i><div class="burc-daire o"><Ikon burc={b.slug} boy={72} /></div></div>
