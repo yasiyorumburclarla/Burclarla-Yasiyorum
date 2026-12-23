@@ -1,0 +1,18 @@
+---
+// Bağlantı yokken açılan ekran (public/sw.js). Bağlantı gelince kendiliğinden yenilenir.
+import Ikon from '../components/Ikon.astro';
+import Ana from '../layouts/Ana.astro';
+---
+<Ana baslik="Bağlantı yok" noindex>
+  <div class="bos-sayfa">
+    <div class="burc-daire" style="margin:0 auto 24px"><Ikon ad="hilal" boy={64} /></div>
+    <h1>Bağlantı yok</h1>
+    <p class="giris-yazi">İnternet gelince sayfa kendiliğinden açılır. Bu sırada son yorumunu okuyabilirsin.</p>
+    <div class="dugmeler" style="justify-content:center"><button class="dugme" id="tekrar">Tekrar dene</button><a class="dugme ikincil" href="/burcum/">Burcumu oku</a></div>
+  </div>
+</Ana>
+<script>
+  const yenile = () => (location.pathname === '/cevrimdisi/' ? location.assign('/') : location.reload());
+  document.querySelector('#tekrar')!.addEventListener('click', yenile);
+  addEventListener('online', yenile);
+</script>

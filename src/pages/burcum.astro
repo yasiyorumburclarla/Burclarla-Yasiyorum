@@ -1,0 +1,41 @@
+---
+// Kişinin seçtiği burcun haftalık yorumu. Seçim yalnızca telefonda durur; sayfa bağlantı yokken de açılır.
+import BurcYorum from '../components/BurcYorum.astro';
+import Ikon from '../components/Ikon.astro';
+import { BURCLAR, aralikYaz } from '../data/burclar';
+import { haftalar } from '../data/icerik';
+import Ana from '../layouts/Ana.astro';
+const [h] = await haftalar();
+---
+<Ana baslik="Burcum" noindex>
+  <div class="yazi">
+    <section id="sec">
+      <h1>Burcun hangisi?</h1>
+      <p class="giris-yazi">Bir kez seç, bu haftanın yorumu her açtığında karşına çıksın.</p>
+      <div class="izgara">{BURCLAR.map((b) => <a class="kart burc-kart" href={`/burclar/${b.slug}/`} data-sec={b.slug}><Ikon burc={b.slug} boy={40} /><div class="ad">{b.ad}</div><div class="tarih">{b.tarih}</div></a>)}</div>
+    </section>
+    {BURCLAR.map((b) => (
+      <section data-burc={b.slug} hidden>
+        <div class="burcum-ust"><div class="burc-daire"><Ikon burc={b.slug} boy={48} /></div><div><h1>{b.ad}</h1>{h && <p>{aralikYaz(h.data.baslangic, h.data.bitis)}</p>}</div><button class="dugme ikincil kucuk-dugme" data-degistir>Değiştir</button></div>
+        {h && <div class="kart"><BurcYorum y={h.data.burclar[b.slug as keyof typeof h.data.burclar]} /></div>}
+        <div class="burcum-alt"><a class="dugme" href="/astrologlar/">Astroloğa danış</a><a class="dugme ikincil" href={`/burclar/${b.slug}/`}>{b.ad} özellikleri ve uyumları</a><a class="dugme ikincil" href="/bildirimler/">Yeni yorum çıkınca haber ver</a></div>
+      </section>
+    ))}
+  </div>
+</Ana>
+<script>
+  import { kayit } from '../uygulama/ortak';
+  const goster = (burc: string | null) => {
+    const var_ = Boolean(burc && document.querySelector(`[data-burc="${CSS.escape(burc)}"]`));
+    document.querySelectorAll<HTMLElement>('[data-burc]').forEach((s) => { s.hidden = s.dataset.burc !== burc; });
+    document.querySelector<HTMLElement>('#sec')!.hidden = var_;
+  };
+  goster(kayit.al('burcum'));
+  document.addEventListener('click', (e) => {
+    const h = (e.target as HTMLElement).closest<HTMLElement>('[data-sec], [data-degistir]');
+    if (!h) return;
+    e.preventDefault();
+    if (h.dataset.sec) kayit.yaz('burcum', h.dataset.sec);
+    goster(h.dataset.sec ?? null); scrollTo(0, 0);
+  });
+</script>

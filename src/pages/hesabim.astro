@@ -2,16 +2,19 @@
 // Üye paneli (danışan ve astrolog). Görünüm yönetim paneliyle ortaktır. Sunucu: functions/uye
 import '../admin/admin.css';
 import '../uye/hesabim.css';
+import AltMenu from '../components/AltMenu.astro';
+import UygulamaBasi from '../components/UygulamaBasi.astro';
 import Ikon from '../components/Ikon.astro';
 ---
 <!doctype html>
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Hesabım | Burçlarla Yaşıyorum</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <UygulamaBasi />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -31,6 +34,7 @@ import Ikon from '../components/Ikon.astro';
             <a href="#reklam" data-b="reklam" id="reklam-link" hidden><Ikon ad="kamera" boy={20} />Video reklamım</a>
             <a href="#dogum" data-b="dogum"><Ikon ad="kisi" boy={20} />Bilgilerim</a>
             <a href="#basvuru" data-b="basvuru"><Ikon ad="belge" boy={20} /><span id="basvuru-ad">Astrolog başvurusu</span></a>
+            <a href="/bildirimler/"><Ikon ad="zil" boy={20} />Bildirimler</a>
             <a href="#guvenlik" data-b="guvenlik"><Ikon ad="kilit" boy={20} />Güvenlik ve gizlilik</a>
             <a href="/astrologlar/"><Ikon ad="yildiz" boy={20} />Astrologlar</a>
           </nav>
@@ -39,6 +43,7 @@ import Ikon from '../components/Ikon.astro';
         <main id="icerik"></main>
       </div>
     </div>
+    <AltMenu />
     <div id="bildirim" hidden role="status"></div>
     <script>import '../uye/hesabim.ts';</script>
   </body>

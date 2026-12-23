@@ -1,0 +1,58 @@
+---
+// Bildirim tercihleri. Üye olmadan da açılır; her tür ayrı izin ister.
+import { BURCLAR } from '../data/burclar';
+import Ana from '../layouts/Ana.astro';
+import { BILDIRIM_TURLERI } from '../uygulama/bildirim-turleri';
+---
+<Ana baslik="Bildirimler" noindex>
+  <div class="yazi">
+    <h1>Bildirimler</h1>
+    <p class="giris-yazi">Bu telefona hangi haberlerin geleceğini seç. İstediğin zaman kapatabilirsin.</p>
+    <div class="uyari-kutu" id="engel" hidden><p style="margin:0"></p><a class="dugme" href="/uygulama/" style="margin-top:14px" hidden>Uygulamayı yükle</a></div>
+    <form id="tercih"><fieldset disabled style="border:0;margin:0;padding:0">
+      <div class="anahtarlar">
+        {Object.entries(BILDIRIM_TURLERI).map(([k, t]) => <label class="anahtar" data-uyelik={t.uyelik ? '' : undefined}><span><b>{t.ad}</b><small>{t.metin}</small></span><input type="checkbox" role="switch" name={k} /></label>)}
+      </div>
+      <p id="giris-notu" class="soluk" hidden>Randevu ve mesaj bildirimleri için <a href="/giris/?donus=/bildirimler/">giriş yap</a>.</p>
+      <label class="burc-sec"><b>Burcun</b><select name="burc"><option value="">Seçmedim</option>{BURCLAR.map((b) => <option value={b.slug}>{b.ad}</option>)}</select></label>
+      <button type="button" class="dugme ikincil" id="dene" hidden>Deneme bildirimi gönder</button>
+    </fieldset></form>
+    <p class="form-hata" role="alert" id="hata"></p><p role="status" id="durum"></p>
+  </div>
+</Ana>
+<script>
+  import { BOS_TERCIH, dene, destek, DESTEK_METNI, sunucuDurumu, tercihOku, tercihYaz } from '../uygulama/bildirim';
+  import { type BildirimTuru, TUR_ADLARI, type Tercih } from '../uygulama/bildirim-turleri';
+  import { kayit } from '../uygulama/ortak';
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const alan = $<HTMLFieldSetElement>('#tercih fieldset'), burc = $<HTMLSelectElement>('[name=burc]');
+  const kutu = (t: BildirimTuru) => $<HTMLInputElement>(`[name=${t}]`);
+  let t: Tercih = BOS_TERCIH(), anahtar = '', uye = false;
+  const ciz = () => {
+    TUR_ADLARI.forEach((x) => { kutu(x).checked = t[x]; });
+    document.querySelectorAll<HTMLElement>('[data-uyelik]').forEach((l) => { l.hidden = !uye; });
+    $('#giris-notu').hidden = uye; burc.value = t.burc; $('#dene').hidden = !TUR_ADLARI.some((x) => t[x]);
+  };
+  const engelle = (d: 'yukle' | 'engelli' | 'yok') => { $('#engel').hidden = false; $('#engel p').textContent = DESTEK_METNI[d]; $('#engel a').hidden = d !== 'yukle'; };
+  const calis = async (is: () => Promise<string>) => {
+    $('#hata').textContent = ''; $('#durum').textContent = ''; alan.disabled = true;
+    try { $('#durum').textContent = await is(); } catch (e) { $('#hata').textContent = (e as Error).message; }
+    alan.disabled = false; ciz();
+  };
+  $('#tercih').addEventListener('change', (e) => {
+    const g = e.target as HTMLInputElement, yeni: Tercih = { ...t, burc: burc.value };
+    if (g.type === 'checkbox') yeni[g.name as BildirimTuru] = g.checked;
+    if (yeni.burc) kayit.yaz('burcum', yeni.burc);
+    if (g === (burc as HTMLElement) && !TUR_ADLARI.some((x) => t[x])) { t = yeni; return; } // henüz izin yok, yalnızca burç seçildi
+    calis(async () => { await tercihYaz(yeni, anahtar); t = yeni; return 'Kaydedildi.'; });
+  });
+  $('#dene').addEventListener('click', () => calis(async () => { await dene(); return 'Gönderildi, birkaç saniye içinde gelir.'; }));
+  (async () => {
+    const d = destek();
+    ciz();
+    if (d !== 'var') return engelle(d);
+    const s = await sunucuDurumu();
+    anahtar = s.anahtar; uye = s.uye; t = (await tercihOku()) ?? t;
+    alan.disabled = false; ciz();
+  })().catch((e) => { $('#hata').textContent = (e as Error).message; });
+</script>

@@ -1,4 +1,5 @@
 import { MESAJ_EN_UZUN } from '../../../src/uye/randevu';
+import { uyeyeBildir } from '../../_lib/itme';
 import { hata, json } from '../../_lib/ortak';
 import { odaDurumu, type Randevu } from '../../_lib/randevu';
 import { COK_DENEME, cokDeneme, govde, simdi, type UyeEnv, type UyeIslev } from '../../_lib/uyelik';
@@ -34,8 +35,15 @@ export const onRequestGet: UyeIslev = async ({ request, env, data, params }) => 
   });
 };
 
+// Karşı taraf odada değilse haber verir. Arka arkaya yazılanlar için iki dakikada en çok bir bildirim gider; mesajın içeriği yazılmaz.
+async function mesajHaberi(env: UyeEnv, r: Randevu, ben: string, no: number) {
+  const t = simdi(), engel = await env.DB.prepare(`SELECT 1 FROM katilimlar WHERE randevu_id = ?1 AND kim <> ?2 AND son > ?3
+    UNION ALL SELECT 1 FROM mesajlar WHERE randevu_id = ?1 AND kim = ?2 AND id < ?4 AND zaman > ?5 LIMIT 1`).bind(r.id, ben, t - 45, no, t - 120).first();
+  if (!engel) await uyeyeBildir(env, ben === 'astrolog' ? r.danisan_id : r.astrolog_id, 'mesaj', { baslik: 'Yeni mesajın var', metin: 'Görüşme odanda seni bekliyorlar.', adres: `/hesabim/#oda/${r.id}`, etiket: `mesaj-${r.id}` }, r.bitis - t);
+}
+
 // POST { metin } Yalnızca randevu saatinde yazılabilir.
-export const onRequestPost: UyeIslev = async ({ request, env, data, params }) => {
+export const onRequestPost: UyeIslev = async ({ request, env, data, params, waitUntil }) => {
   const o = await oku(env, params.id, data.uye!.id);
   if (!o) return hata('Randevu bulunamadı', 404);
   if (o.oda !== 'acik') return KAPALI();
@@ -45,5 +53,6 @@ export const onRequestPost: UyeIslev = async ({ request, env, data, params }) =>
   if (metin.length > MESAJ_EN_UZUN) return hata(`Mesaj en fazla ${MESAJ_EN_UZUN} karakter olabilir`);
   if (await cokDeneme(env, `mesaj:${data.uye!.id}`, 40, 60)) return COK_DENEME();
   const m = await env.DB.prepare('INSERT INTO mesajlar (randevu_id, kim, metin, zaman) VALUES (?, ?, ?, ?) RETURNING id, metin, zaman').bind(o.r.id, o.ben, metin, simdi()).first();
+  waitUntil(mesajHaberi(env, o.r, o.ben, Number(m!.id)));
   return json({ ...m, ben: true }, 201);
 };

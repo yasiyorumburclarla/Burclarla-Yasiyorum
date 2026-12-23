@@ -2,6 +2,7 @@
 import { BOS_TAKVIM, bosSaatler, KONU_SAKLAMA_GUN, ODA_ERKEN, kesinti, para, puanVerilebilir, type RandevuDurumu, type Takvim, zamanYaz } from '../../src/uye/randevu';
 import { HIZMET } from '../../src/data/hizmetler';
 import type { HizmetTuru } from '../../src/uye/ortak';
+import { uyeyeBildir } from './itme';
 import { epostaGonder, simdi, type UyeEnv } from './uyelik';
 
 export type Randevu = {
@@ -68,10 +69,12 @@ export function uyeGorunumu(r: Randevu, uyeId: string) {
   };
 }
 
-export async function randevuHaberi(env: UyeEnv, kok: string, r: Randevu, konu: string, danisanMetni: string, astrologMetni: string) {
+export async function randevuHaberi(env: UyeEnv, kok: string, r: Randevu, konu: string, danisanMetni: string, astrologMetni: string, astrologBaslik = konu) {
+  const ne = `${zamanYaz(r.baslangic)}, ${HIZMET[r.tur].ad.toLocaleLowerCase('tr')}, ${r.sure} dakika.`;
+  // Kilit ekranında görünebileceği için telefon bildiriminde ad yazılmaz.
+  await Promise.all([r.danisan_id, r.astrolog_id].map((id) => uyeyeBildir(env, id, 'randevu', { baslik: id === r.astrolog_id ? astrologBaslik : konu, metin: ne, adres: `/hesabim/#randevu/${r.id}`, etiket: `randevu-${r.id}` })));
   if (!env.RESEND_API_KEY) return;
   const u = await env.DB.prepare('SELECT id, email FROM uyeler WHERE id IN (?, ?)').bind(r.danisan_id, r.astrolog_id).all<{ id: string; email: string }>();
-  const ne = `${zamanYaz(r.baslangic)}, ${HIZMET[r.tur].ad.toLocaleLowerCase('tr')}, ${r.sure} dakika.`;
   await Promise.all(u.results.map((x) => epostaGonder(env, x.email, konu, `${x.id === r.astrolog_id ? astrologMetni : danisanMetni}\n${ne}${r.deneme ? '\nBu bir denemedir, ücret alınmadı.' : ''}`, { ad: 'Randevuyu aç', adres: `${kok}/hesabim/#randevu/${r.id}` })));
 }
 export const iadeMetni = (r: Randevu, iade: number) => (r.odeme_zaman ? (iade ? `İade tutarı ${para(iade)}.` : 'Bu iptalde iade yapılmıyor.') : '');

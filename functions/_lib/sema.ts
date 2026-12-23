@@ -85,6 +85,20 @@ const PANEL: string[][] = [[
     ucret INTEGER, taslak INTEGER NOT NULL DEFAULT 1, gosterim INTEGER NOT NULL DEFAULT 0, tiklama INTEGER NOT NULL DEFAULT 0, olusturma INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS mecra_yer ON mecralar (yer, burc, bitis)`,
 ]];
+// Telefon uygulaması: bildirim izinleri ve gönderimler. Diğer listelerle çakışmasın diye ayrı numaralanır.
+const UYGULAMA: string[][] = [[
+  // Bir telefonun bildirim izni. adres ve anahtarlar tarayıcıdan gelir; uye_id üye girişi yoksa boştur. oturum: çıkışta bağı kesmek için
+  `CREATE TABLE IF NOT EXISTS aboneler (
+    no INTEGER PRIMARY KEY AUTOINCREMENT, adres TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, uye_id TEXT, oturum TEXT,
+    randevu INTEGER NOT NULL, mesaj INTEGER NOT NULL, haftalik INTEGER NOT NULL, tanitim INTEGER NOT NULL, burc TEXT NOT NULL DEFAULT '', olusturma INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS abone_uye ON aboneler (uye_id)`,
+  // Gönderilmiş randevu hatırlatmaları. Saat değişirse başlangıç da değiştiği için yeniden hatırlatılır.
+  `CREATE TABLE IF NOT EXISTS hatirlatmalar (randevu_id TEXT NOT NULL, baslangic INTEGER NOT NULL, an TEXT NOT NULL, PRIMARY KEY (randevu_id, baslangic, an))`,
+  // son: en son gönderilen abone no; bitis_no: gönderim başladığındaki son abone
+  `CREATE TABLE IF NOT EXISTS duyurular (
+    id TEXT PRIMARY KEY, tur TEXT NOT NULL, burc TEXT NOT NULL, baslik TEXT NOT NULL, metin TEXT NOT NULL, adres TEXT NOT NULL, durum TEXT NOT NULL,
+    son INTEGER NOT NULL, bitis_no INTEGER NOT NULL, hedef INTEGER NOT NULL, giden INTEGER NOT NULL, olusturma INTEGER NOT NULL)`,
+]];
 
 let hazir: Promise<void> | null = null;
 export function semaHazirla(db: D1Database) {
@@ -92,12 +106,12 @@ export function semaHazirla(db: D1Database) {
   return hazir;
 }
 async function kur(db: D1Database) {
-  const kayit = await db.prepare(`SELECT anahtar, deger FROM ayarlar WHERE anahtar IN ('sema', 'sema_panel')`).all<{ anahtar: string; deger: string }>().catch((e) => {
+  const kayit = await db.prepare(`SELECT anahtar, deger FROM ayarlar WHERE anahtar IN ('sema', 'sema_panel', 'sema_uygulama')`).all<{ anahtar: string; deger: string }>().catch((e) => {
     if (/no such table/i.test(String(e))) return null;
     throw e;
   });
   const isler: D1PreparedStatement[] = [];
-  for (const [anahtar, adimlar] of [['sema', SURUMLER], ['sema_panel', PANEL]] as const) {
+  for (const [anahtar, adimlar] of [['sema', SURUMLER], ['sema_panel', PANEL], ['sema_uygulama', UYGULAMA]] as const) {
     const su = Number(kayit?.results.find((x) => x.anahtar === anahtar)?.deger || 0);
     if (su >= adimlar.length) continue;
     isler.push(...adimlar.slice(su).flat().map((s) => db.prepare(s)), db.prepare('INSERT INTO ayarlar VALUES (?1, ?2) ON CONFLICT (anahtar) DO UPDATE SET deger = ?2').bind(anahtar, String(adimlar.length)));

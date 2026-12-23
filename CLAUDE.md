@@ -88,3 +88,11 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Astrologların video reklamından ayrıdır. Yerler `src/data/mecra.ts` (`MECRA_YER`: ana, burc, haftalik, blog), bileşen `src/components/Mecra.astro`. Yayında reklam yoksa alan hiç görünmez; yalnızca Cloudflare önizlemesinde örnek kart çıkar.
 - Tablo `mecralar`, görsel KV `BELGELER` içinde `mecra:<kimlik>`. Sunucu: `functions/api/{alanlar,alan/[id]}`, `functions/vitrin/alan/*` (gösterim ve tıklama sayacı). Panel: `src/admin/alanlar.ts`. Aynı yerde aynı günlerde tek reklam; tek burca verilen reklam genelden önce gelir.
 - Adres ve sınıf adlarında "reklam" kullanma: reklam engelleyiciler gizler. Kartta "Reklam" etiketi hep kalır. `/reklam-ver/` sayfasında fiyat yazmaz.
+
+## Telefon uygulaması ve bildirimler
+- Site telefona yüklenebilir (PWA): `public/manifest.webmanifest`, `public/sw.js`, simgeler `public/uygulama/`, `<head>` etiketleri `src/components/UygulamaBasi.astro`, alt menü `AltMenu.astro`, davet `YukleSeridi.astro`, stil `src/styles/uygulama.css`, tarayıcı kodu `src/uygulama/`. Sayfalar: `/uygulama/` (yükleme), `/burcum/` (seçim yalnızca telefonda durur), `/bildirimler/`, `/cevrimdisi/`.
+- `sw.js` yalnızca `ACIK_SAYFA` listesindeki sayfaları saklar. Üyelik, ödeme, randevu, görüşme ve yönetim adreslerini ASLA bu listeye ekleme. Saklananları sıfırlamak için `SURUM`'u artır.
+- Bildirim türleri `src/uygulama/bildirim-turleri.ts`; her biri ayrı izindir, `tanitim` kendiliğinden açılmaz. Gönderme `functions/_lib/itme.ts` (Web Push, aracı hizmet yok; anahtar çifti ilk kullanımda üretilip `ayarlar.vapid` içinde durur, silme ve hiçbir uçtan gizli kısmı döndürme). Üyeye bildirim için `uyeyeBildir`. Kilit ekranında görünebileceği için ad, mesaj içeriği ve doğum bilgisi yazma.
+- İzinler `aboneler` tablosunda (`functions/bildirim/abone.ts`); çıkışta, şifre değişiminde ve dondurmada üyeyle bağı kesilir. Tablolar `sema.ts` içindeki `UYGULAMA` listesinde (`sema_uygulama`).
+- Panelden duyuru: `src/admin/duyurular.ts`, `functions/api/duyurular.ts`, `functions/_lib/duyuru.ts` (15'er telefonluk parçalar). Kullanıcı istemeden duyuru gönderme.
+- Hatırlatmalar `POST /bildirim/zaman` ile gider (1 saat ve 10 dakika kala). Bunu ayrı bir Cloudflare Worker beş dakikada bir çağırır: `isci/hatirlatma`. Pages kendi başına zamanlanmış iş çalıştıramaz.

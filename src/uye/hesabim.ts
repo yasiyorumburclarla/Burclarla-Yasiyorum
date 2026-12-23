@@ -1,5 +1,6 @@
 // Üye paneli: genel bakış, bilgiler, astrolog başvurusu/profili, güvenlik.
 import { HIZMET } from '../data/hizmetler';
+import { tercihOku } from '../uygulama/bildirim';
 import { videoHazirla } from './video';
 import { $, $$, ana, bildir, form as durumu, hataBildir, kacis, tarih } from './arayuz';
 import { odaSayfasi } from './oda';
@@ -224,6 +225,7 @@ async function baslat() {
   if (basvuru.profil) { $('#basvuru-ad').textContent = 'Astrolog profilim'; $('#takvim-link').hidden = false; $('#kazanc-link').hidden = false; $('#reklam-link').hidden = !durum.reklamAcik; }
   $('#bekle').hidden = true; $('#panel').hidden = false;
   await yonlendir();
+  tercihOku().catch(() => {}); // bildirim izni olan telefonu bu üyeye bağlar
 }
 window.addEventListener('hashchange', yonlendir);
 window.addEventListener('beforeunload', (e) => { if (durumu.degisti) e.preventDefault(); });
