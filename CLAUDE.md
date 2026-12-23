@@ -72,6 +72,11 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Astrolog panelinden (`src/uye/reklamim.ts`, `functions/uye/reklam/*`) 1 dakikalık video + sosyal medya + web sitesi; tek ücret (1.500 TL), komisyon yok, ödeme havale ile. Yönetici onayı: `functions/api/{reklamlar,reklam/[id]}`. Yayındakiler: `GET /vitrin/reklamlar`. Ücret, süre ve yer sayısı panelden değişir; varsayılan kapalı.
 - DİKKAT: Ticari Reklam Yönetmeliği md. 27/3 astrolog hizmet reklamını yasaklar. Hukuki görüş alınmadan gerçek reklam açma.
 
+## Astrologlara web sitesi kampanyası
+- Yalnızca astrologlar görür (kullanıcı kararı): herkese açık sayfalara, duyurulara ve danışan paneline ekleme. Sunucu danışana kampanyayı döndürmez (`astrologMu`, `functions/_lib/site-kampanyasi.ts`).
+- Fiyat, son gün ve açık/kapalı panelden değişir (Web siteleri, `src/admin/siteler.ts`, `functions/api/site-talepleri.ts`); varsayılanlar `src/uye/site-kampanyasi.ts`: 2.500 TL, 31 Ocak 2027, 45 saniyelik video hediye. normal fiyat 5.000 TL. Kampanyanın adı son günün ayından gelir. Kampanya uzatılabilir: “Kampanya bitince 5.000 TL” yaz, “son şans” deme. Paket içeriği `PAKET` listesinde (alan adı, hosting ve SSL ilk yıl dahil).
+- Astrolog tarafı `src/uye/sitem.ts` (kayıttan sonra bir kez açılan pencere, genel bakış kartı, `#site`), uç `functions/uye/site-talebi.ts`, tablo `site_talepleri`. Ödeme siteden alınmaz, yönetici arar.
+
 ## İletişim bilgileri
 - E-posta, şehir ve Instagram `admin-veri/site-metinleri.json` içinde (panel: SSS ve metinler); `src/site.config.ts` oradan okur, alt bilgi ve `/iletisim/` oradan okur. Alan adına ait e-posta alınınca yalnızca `eposta` değişir.
 

@@ -6,6 +6,7 @@ import { $, $$, ana, bildir, form as durumu, hataBildir, kacis, tarih } from './
 import { odaSayfasi } from './oda';
 import { kazancSayfasi } from './odemelerim';
 import { reklamSayfasi } from './reklamim';
+import { kampanyaPenceresi, siteKampanyasiAl, siteKarti, siteSayfasi } from './sitem';
 import { randevuDetay, randevuListesi, takvimSayfasi, yaklasanKarti } from './randevularim';
 import { anahtarTuret, api, ApiHatasi, type DurumBilgi, formBagla } from './istemci';
 import { type BaglantiTuru, BAGLANTILAR, type BasvuruAlanlari, type Durum, DURUMLAR, DUZENLENEBILIR, enBuyuk, ETIKETLER, HIZMET_TURLERI, KATEGORILER, SAAT_BILINMIYOR, SIFRE_EN_AZ, TEK_DOSYA } from './ortak';
@@ -41,6 +42,7 @@ async function genel() {
       <a class="btn ana" href="#basvuru">${d === 'taslak' ? 'Devam et' : 'Ayrıntıları gör'}</a>
       ${sira < 4 ? `<ol class="asamalar">${['Hazırlık', 'Gönderildi', 'İnceleme', 'Onay'].map((a, i) => `<li class="${i < sira ? 'tamam' : ''}">${a}</li>`).join('')}</ol>` : ''}</div>` : ''}
     ${randevular}
+    ${siteKarti()}
     <div class="kart"><h2>Doğum bilgilerin</h2>
       ${[['Doğum tarihi', u.dogumTarihi && tarih(u.dogumTarihi)], ['Doğum saati', u.dogumSaati === SAAT_BILINMIYOR ? 'Bilinmiyor' : u.dogumSaati], ['Doğum yeri', u.dogumYeri]].map(([a, b]) => `<div class="satir-bilgi"><span class="etk">${a}</span><b>${kacis(b || 'Girilmedi')}</b></div>`).join('')}
       <p class="etk">Randevu aldığın astrolog hazırlanırken görür.</p><a class="btn ikinci" href="#dogum">Bilgileri düzenle</a></div>
@@ -201,7 +203,7 @@ function guvenlik() {
 }
 
 // ---------- yönlendirme ----------
-const BOLUMLER: Record<string, (param: string) => void | Promise<void>> = { genel, dogum, randevular: randevuListesi, randevu: randevuDetay, oda: odaSayfasi, reklam: () => reklamSayfasi(durum), odemelerim: kazancSayfasi, takvim: takvimSayfasi, basvuru: basvuruSayfasi, guvenlik };
+const BOLUMLER: Record<string, (param: string) => void | Promise<void>> = { genel, dogum, randevular: randevuListesi, randevu: randevuDetay, oda: odaSayfasi, reklam: () => reklamSayfasi(durum), odemelerim: kazancSayfasi, site: siteSayfasi, takvim: takvimSayfasi, basvuru: basvuruSayfasi, guvenlik };
 let onceki = '', oncekiAdres = '';
 async function yonlendir() {
   const [b, jeton] = location.hash.slice(1).split('/');
@@ -223,8 +225,10 @@ async function baslat() {
   basvuru = await api('basvuru');
   $('#kullanici').textContent = durum.uye.email;
   if (basvuru.profil) { $('#basvuru-ad').textContent = 'Astrolog profilim'; $('#takvim-link').hidden = false; $('#kazanc-link').hidden = false; $('#reklam-link').hidden = !durum.reklamAcik; }
+  if (durum.uye.rol === 'astrolog' || basvuru.durum) await siteKampanyasiAl();
   $('#bekle').hidden = true; $('#panel').hidden = false;
   await yonlendir();
+  kampanyaPenceresi(durum.uye.email);
   tercihOku().catch(() => {}); // bildirim izni olan telefonu bu üyeye bağlar
 }
 window.addEventListener('hashchange', yonlendir);

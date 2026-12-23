@@ -49,3 +49,11 @@ form .kart+.kart,form+.kart,.kart+form{margin-top:16px}
 .deneme-uyari{background:var(--krem);color:var(--altin-yazi);padding:12px 14px;border-radius:12px}
 .tutarlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:16px}.tutarlar .kart+.kart{margin-top:0}.tutarlar b{display:block;font:800 26px var(--baslik);margin-top:4px}.sag{text-align:right}
 @media(max-width:560px){.sag{text-align:left}}
+/* Astrologlara web sitesi kampanyası */
+.kampanya p{margin:0 0 12px}.kampanya .kampanya-ad{display:inline-block;background:var(--altin);font-weight:700;font-size:15px;padding:4px 12px;border-radius:8px}.kampanya h2{font-size:clamp(24px,5vw,30px);line-height:1.15;margin-bottom:10px;outline:0}
+.kampanya .kampanya-fiyat{font:800 42px/1 var(--baslik);color:var(--mor)}.kampanya-hediye{display:flex;align-items:center;gap:10px}.kampanya-hediye svg{flex:none;color:var(--mor)}
+.kampanya-paket{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}.kampanya-paket li{display:flex;gap:10px;align-items:flex-start}.kampanya-paket svg{flex:none;margin-top:2px;color:var(--mor)}
+.kampanya-kart{background:var(--krem);border-color:var(--altin)}
+.kampanya-pencere{width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;padding:0 26px 26px}.kampanya-pencere .kampanya{background:var(--krem);margin:0 -26px;padding:26px 26px 10px}.kampanya-pencere .dugmeler{justify-content:flex-start}
+@media(min-width:800px){.kampanya-pencere{width:860px;padding:0}.kampanya-pencere[open]{display:grid;grid-template-columns:1fr 1fr}.kampanya-pencere .kampanya{margin:0;padding:30px}.kampanya-pencere form{padding:44px 30px 30px}}
+.pencere-kapat{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--yazi);font-size:20px;cursor:pointer}

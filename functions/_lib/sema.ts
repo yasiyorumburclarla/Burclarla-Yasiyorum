@@ -68,6 +68,10 @@ const SURUMLER: string[][] = [[
 ], [
   // Görüntülü görüşmede her tarafın son bağlantı notu. Görüşme bitince silinir.
   `CREATE TABLE IF NOT EXISTS sinyaller (randevu_id TEXT NOT NULL, kim TEXT NOT NULL, oturum TEXT NOT NULL, metin TEXT NOT NULL, surum INTEGER NOT NULL, PRIMARY KEY (randevu_id, kim))`,
+], [
+  // Astroloğun web sitesi kampanyası talebi, üye başına bir tane. fiyat TL, talep anındaki hâliyle saklanır.
+  `CREATE TABLE IF NOT EXISTS site_talepleri (
+    uye_id TEXT PRIMARY KEY, telefon TEXT NOT NULL, alan_adi TEXT NOT NULL, mesaj TEXT NOT NULL DEFAULT '', fiyat INTEGER NOT NULL, durum TEXT NOT NULL, olusturma INTEGER NOT NULL)`,
 ]];
 // Yönetim panelinin tabloları. Ayrı numaralanır; böylece üyelik tarafıyla aynı anda geliştirilirken adımlar çakışmaz.
 const PANEL: string[][] = [[

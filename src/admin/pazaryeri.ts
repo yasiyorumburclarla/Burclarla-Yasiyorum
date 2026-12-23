@@ -24,7 +24,7 @@ const adresYaz = (h: string) => { if (location.hash !== `#${h}`) history.pushSta
 type Is = { adet: number; toplam?: number; ilk?: number | null };
 type Ozet = {
   bagli: boolean; simdi: number; havale: Is; iade: Is; aktarim: Is; sorun: (Is & { id: string; danisan_ad: string; astrolog_ad: string; sorun_kim: string }) | null;
-  basvuru: (Is & { id: string; ad: string }) | null; reklam: (Is & { ad: string; tutar: number }) | null; randevular: RandevuSatiri[];
+  basvuru: (Is & { id: string; ad: string }) | null; reklam: (Is & { ad: string; tutar: number }) | null; site: (Is & { ad: string }) | null; randevular: RandevuSatiri[];
   ay: { gorusme: number; odeme: number; komisyon: number; reklam: number; yeniUye: number; deneme: number };
 };
 export async function bekleyenler() {
@@ -43,6 +43,7 @@ export async function bekleyenler() {
     v.iade.adet ? is('cuzdan', `${v.iade.adet} iade gönderilecek`, `Toplam ${para(v.iade.toplam!)}`, '', 'odemeler', 'Ödemeleri aç') : '',
     v.basvuru ? is('belge', `${v.basvuru.adet} astrolog başvurusu`, kacis(v.basvuru.ad), yas(v.basvuru.ilk), v.basvuru.adet > 1 ? 'basvurular' : `basvuru/${kacis(v.basvuru.id)}`, 'Başvuruyu incele') : '',
     v.reklam ? is('kamera', `${v.reklam.adet} video reklamı`, `${kacis(v.reklam.ad)}, ${para(v.reklam.tutar)}`, yas(v.reklam.ilk), 'reklamlar', 'Videoyu izle') : '',
+    v.site ? is('tarayici', `${v.site.adet} web sitesi talebi`, `${kacis(v.site.ad)} aranmayı bekliyor`, yas(v.site.ilk), 'siteler', 'Talepleri aç') : '',
     v.aktarim.adet ? is('cuzdan', `${v.aktarim.adet} astroloğa ödeme hazır`, `Toplam ${para(v.aktarim.toplam!)} gönderilecek`, '', 'odemeler', 'Ödemeleri aç') : '',
   ].join('');
   const durum = (r: RandevuSatiri) => (r.durum === 'onaylandi' && r.sorun_durum !== 'acik' && r.baslangic <= v.simdi ? '<span class="rozet taslak">Şu an sürüyor</span>' : randevuRozeti(r));
