@@ -15,8 +15,9 @@ export const onRequestGet: UyeIslev = async ({ env, data }) => {
   const havaleler = await env.DB.prepare('SELECT kod, tur, tutar, durum, bildirim, onay, iade_gonderilen, deneme, olusturma FROM havaleler WHERE uye_id = ?').bind(uye.id).all();
   const iban = await env.DB.prepare('SELECT iban, ad FROM ibanlar WHERE uye_id = ?').bind(uye.id).first();
   const bildirimler = await env.DB.prepare('SELECT randevu, mesaj, haftalik, tanitim, burc, olusturma FROM aboneler WHERE uye_id = ?').bind(uye.id).all();
+  const siteTalebi = await env.DB.prepare('SELECT telefon, alan_adi, mesaj, fiyat, durum, olusturma FROM site_talepleri WHERE uye_id = ?').bind(uye.id).first();
   const reklamlar = await env.DB.prepare('SELECT site, baglantilar, durum, tutar, iade, gun, baslangic, bitis, mesaj, olusturma FROM reklamlar WHERE uye_id = ?').bind(uye.id).all();
-  return json({ uye, basvuru: b && { ...b, alanlar: JSON.parse(b.alanlar) }, profil, belgeler: await belgeleriAl(env, uye.id), randevular: randevular.results, mesajlarim: mesajlar.results, reklamlar: reklamlar.results, degerlendirmelerim: yorumlar.results, havaleler: havaleler.results, iban, bildirimIzinleri: bildirimler.results }, 200, { 'content-disposition': 'attachment; filename="burclarla-yasiyorum-verilerim.json"' });
+  return json({ uye, basvuru: b && { ...b, alanlar: JSON.parse(b.alanlar) }, profil, belgeler: await belgeleriAl(env, uye.id), randevular: randevular.results, mesajlarim: mesajlar.results, reklamlar: reklamlar.results, degerlendirmelerim: yorumlar.results, havaleler: havaleler.results, iban, siteTalebi, bildirimIzinleri: bildirimler.results }, 200, { 'content-disposition': 'attachment; filename="burclarla-yasiyorum-verilerim.json"' });
 };
 
 export const onRequestPut: UyeIslev = async ({ request, env, data }) => {

@@ -5,6 +5,7 @@ import { marked } from 'marked';
 import { havaleDetay, type HavaleSatiri, havaleKutusu, iadeBekleyen, kontrolBekleyen } from './havale';
 import { type HavaleAyari, ibanYaz } from '../uye/havale';
 import { HIZMET, yildizlar } from '../data/hizmetler';
+import { siteTalepleri, siteTalepleriAl } from './siteler';
 import { type BasvuruAlanlari, BELGE_TURLERI, type Durum, DURUMLAR, HIZMET_TURLERI, type HizmetTuru, type Kurallar, METIN_SURUMU, REKLAM_DURUM, type ReklamDurumu, TEK_DOSYA } from '../uye/ortak';
 import { kesinti, para, RANDEVU_DURUM, type RandevuDurumu } from '../uye/randevu';
 import { SEMBOL, svg } from '../data/ikonlar';
@@ -59,7 +60,7 @@ async function siteIcerigi() {
 
 // ---------- giriş ----------
 async function baslat() {
-  try { const ben = await api<{ email: string }>('/api/ben'); $('#kullanici').textContent = ben.email; $('#giris').hidden = true; $('#panel').hidden = false; yonlendir(); basvurulariAl().catch(() => {}); randevulariAl().catch(() => {}); reklamlariAl().catch(() => {}); havaleleriAl().catch(() => {}); }
+  try { const ben = await api<{ email: string }>('/api/ben'); $('#kullanici').textContent = ben.email; $('#giris').hidden = true; $('#panel').hidden = false; yonlendir(); basvurulariAl().catch(() => {}); randevulariAl().catch(() => {}); reklamlariAl().catch(() => {}); havaleleriAl().catch(() => {}); siteTalepleriAl().catch(() => {}); }
   catch { girisGoster(); }
 }
 $('#giris-form').addEventListener('submit', async (e) => {
@@ -78,7 +79,7 @@ $('#menu-ac').addEventListener('click', () => $('aside').classList.toggle('acik'
 const BOLUMLER: Record<string, (param: string) => Promise<void>> = {
   ozet: genelBakis, haftalik: haftalikListe, hafta: haftaDuzenle, blog: blogListe, yazi: yaziDuzenle, medya: medya, astrologlar: astrologListe,
   basvurular: basvuruListe, basvuru: basvuruDetay, randevular: randevuListe, randevu: randevuDetay, odemeler, reklamlar: reklamListe, alanlar: alanListe, duyurular: duyuruSayfasi, alan: alanDuzenle, yorumlar: yorumListe, havale: (id) => havaleDetay(id, havaleAraclari), ayarlar: ayarlarSayfasi,
-  videolar: videoPlani, instagram: instagramDurumu,
+  siteler: siteTalepleri, videolar: videoPlani, instagram: instagramDurumu,
   sorunlar: (id) => sorunlar(id, () => { randevulariAl().catch(() => {}); }), astrolog: astrologSayfasi, danisanlar, gelir: gelirRaporu, gecmis: islemGecmisi, metinler: siteMetinleri,
 };
 // Ayrıntı sayfaları açıkken menüde işaretli kalacak bölüm
