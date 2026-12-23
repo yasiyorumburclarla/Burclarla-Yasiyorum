@@ -1,0 +1,36 @@
+/* Telefon uygulaması: alt menü, yükleme daveti, Burcum ve bildirim ayarları. Site ve üye paneli ortak kullanır. */
+.altmenu { display: none; }
+@media (max-width: 760px) {
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .altmenu { position: fixed; inset: auto 0 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--cizgi); }
+  .altmenu a { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 56px; border-radius: 12px; color: var(--soluk); font: 500 12px/1.2 var(--metin); text-decoration: none; }
+  .altmenu .ikon { color: inherit; padding: 3px 14px; border-radius: 14px; }
+  .altmenu a[aria-current] { color: var(--mor-koyu); font-weight: 700; } .altmenu a[aria-current] .ikon { background: var(--lila); color: var(--mor); }
+  .altmenu a:focus-visible { outline: 3px solid var(--mor); outline-offset: -3px; }
+  body.odada { padding-bottom: 0; } body.odada .altmenu { display: none; }
+  #bildirim { bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+}
+
+.yukle-serit { display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 16px; background: var(--krem); }
+.yukle-serit img { border-radius: 10px; } .yukle-serit p { flex: 1; margin: 0; line-height: 1.3; font-size: .95rem; } .yukle-serit p > * { display: block; } .yukle-serit span { color: var(--altin-yazi); font-size: .88rem; }
+.yukle-serit .dugme { min-height: 44px; padding: 0 16px; } .yukle-serit button { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--soluk); font: 400 1.6rem/1 var(--metin); cursor: pointer; }
+@media (max-width: 380px) { .yukle-serit span { display: none; } }
+
+/* yükleme sayfası */
+.yukle-ust { text-align: center; } .yukle-ust > .kap { max-width: 640px; } .yukle-ust img { border-radius: 26px; box-shadow: 0 10px 24px #40207a33; margin-bottom: 20px; } .yukle-ust h1 { margin-bottom: 12px; } .yukle-ust p { margin: 0 auto 22px; font-size: 1.1rem; }
+.anlatim { max-width: 640px; margin: 0 auto; display: grid; gap: 40px; } .anlatim ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: n; }
+.anlatim li { counter-increment: n; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: var(--acik-lila, var(--side)); } .anlatim li::before { content: counter(n); font: 900 1.9rem/1 var(--baslik); color: var(--mor); text-align: center; }
+.anlatim li .simge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #fff; color: var(--mor); }
+.uyari-kutu { padding: 18px 20px; border-radius: 16px; background: var(--krem); } .uyari-kutu p { margin: 4px 0 0; }
+
+/* Burcum */
+.burcum-ust { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; } .burcum-ust > div:nth-child(2) { flex: 1; } .burcum-ust h1 { margin: 0; } .burcum-ust p { margin: 4px 0 0; color: var(--soluk); }
+.burcum-ust .burc-daire { width: 84px; } .burcum-alt { display: grid; gap: 12px; margin-top: 24px; } .burcum-alt .dugme { width: 100%; }
+
+/* bildirim ayarları */
+.anahtarlar { display: grid; margin: 0 0 8px; } .anahtar:not([hidden]) { display: flex !important; } .anahtar { align-items: center; gap: 16px; margin: 0 !important; padding: 16px 0; border-bottom: 1px solid var(--cizgi); font-weight: 400 !important; font-size: 1rem !important; cursor: pointer; }
+.anahtar > span { flex: 1; } .anahtar b, .anahtar small { display: block; } .anahtar small { color: var(--soluk); font-size: .92rem; line-height: 1.4; }
+.anahtar input { appearance: none; flex: none; position: relative; width: 52px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 16px; background: #a896c4; cursor: pointer; transition: background .15s; }
+.anahtar input::after { content: ''; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: translate .15s; } .anahtar input:checked { background: var(--mor); } .anahtar input:checked::after { translate: 20px; }
+.anahtar input:focus-visible { outline: 3px solid var(--mor); outline-offset: 3px; } .anahtar input:disabled { opacity: .5; cursor: not-allowed; }
+.burc-sec { display: flex; align-items: center; gap: 12px; padding: 14px 0; } .burc-sec select { flex: 1; min-height: 48px; padding: 0 12px; border: 1.5px solid #cdb9ea; border-radius: 12px; background: #fff; color: var(--yazi); font: 1rem var(--metin); }

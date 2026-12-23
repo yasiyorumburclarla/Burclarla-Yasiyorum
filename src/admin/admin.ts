@@ -10,6 +10,7 @@ import { kesinti, para, RANDEVU_DURUM, type RandevuDurumu } from '../uye/randevu
 import { SEMBOL, svg } from '../data/ikonlar';
 import { SITE as SITE_AYAR } from '../site.config';
 import { alanDuzenle, alanListe } from './alanlar';
+import { duyuruSayfasi } from './duyurular';
 import { aramaBagla } from './arama';
 import { aktarmaDene } from './goruntu-dene';
 import { gelirRaporu, islemGecmisi } from './raporlar';
@@ -76,7 +77,7 @@ $('#menu-ac').addEventListener('click', () => $('aside').classList.toggle('acik'
 // ---------- yönlendirme ----------
 const BOLUMLER: Record<string, (param: string) => Promise<void>> = {
   ozet: genelBakis, haftalik: haftalikListe, hafta: haftaDuzenle, blog: blogListe, yazi: yaziDuzenle, medya: medya, astrologlar: astrologListe,
-  basvurular: basvuruListe, basvuru: basvuruDetay, randevular: randevuListe, randevu: randevuDetay, odemeler, reklamlar: reklamListe, alanlar: alanListe, alan: alanDuzenle, yorumlar: yorumListe, havale: (id) => havaleDetay(id, havaleAraclari), ayarlar: ayarlarSayfasi,
+  basvurular: basvuruListe, basvuru: basvuruDetay, randevular: randevuListe, randevu: randevuDetay, odemeler, reklamlar: reklamListe, alanlar: alanListe, duyurular: duyuruSayfasi, alan: alanDuzenle, yorumlar: yorumListe, havale: (id) => havaleDetay(id, havaleAraclari), ayarlar: ayarlarSayfasi,
   videolar: videoPlani, instagram: instagramDurumu,
   sorunlar: (id) => sorunlar(id, () => { randevulariAl().catch(() => {}); }), astrolog: astrologSayfasi, danisanlar, gelir: gelirRaporu, gecmis: islemGecmisi, metinler: siteMetinleri,
 };

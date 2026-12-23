@@ -2,6 +2,7 @@
 import { HIZMET, yildizlar } from '../data/hizmetler';
 import { $, $$, ana, bildir, form as durumu, hataBildir, kacis, tarih } from './arayuz';
 import { api, formBagla } from './istemci';
+import { hatirlatmaKarti } from './hatirlatma';
 import type { HavaleBilgi } from './havale';
 import { havaleBagla, havaleKarti } from './odemelerim';
 import { type HizmetTuru, SAAT_BILINMIYOR } from './ortak';
@@ -30,8 +31,10 @@ export async function yaklasanKarti(acik: boolean) {
 export async function randevuListesi() {
   const hepsi = await api<Randevum[]>('randevular'), acik = hepsi.filter(yakin).reverse(), gecmis = hepsi.filter((r) => !yakin(r));
   ana().innerHTML = `<div class="ust"><h1>Randevularım</h1><a class="btn ikinci" href="/astrologlar/">Yeni randevu</a></div>
+    <div id="hatirlatma" style="margin-bottom:16px"></div>
     <div class="kart"><h2>Yaklaşan</h2>${acik.map(kart).join('') || '<p>Yaklaşan randevun yok.</p>'}</div>
     ${gecmis.length ? `<div class="kart"><h2>Geçmiş</h2>${gecmis.map(kart).join('')}</div>` : ''}`;
+  hatirlatmaKarti().catch(() => {}); // bildirim sorunu listeyi bozmaz
 }
 
 function sorunKarti({ sorun: s }: Randevum) {

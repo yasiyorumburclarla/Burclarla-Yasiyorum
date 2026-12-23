@@ -36,4 +36,4 @@ export function formBagla(form: HTMLFormElement, is: (v: FormData) => Promise<vo
   });
 }
 // Yalnızca site içi yönlendirme
-export const donus = () => { const d = new URLSearchParams(location.search).get('donus') || ''; return /^\/(hesabim\/(#[a-z]+)?|randevu\/\?astrolog=[a-z0-9-]+)$/.test(d) ? d : '/hesabim/'; };
+export const donus = () => { const d = new URLSearchParams(location.search).get('donus') || ''; return /^\/(hesabim\/(#[a-z]+)?|bildirimler\/|randevu\/\?astrolog=[a-z0-9-]+)$/.test(d) ? d : '/hesabim/'; };

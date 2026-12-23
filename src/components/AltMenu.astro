@@ -1,0 +1,28 @@
+---
+// Telefonda ekranın altında duran uygulama menüsü.
+import '../styles/uygulama.css';
+import Ikon from './Ikon.astro';
+const yol = Astro.url.pathname;
+const secili = yol === '/' ? 'ana' : /^\/(astrologlar|randevu)\//.test(yol) ? 'astrologlar' : yol === '/burcum/' ? 'burcum' : /^\/(hesabim|giris|uye-ol)\//.test(yol) ? 'hesabim' : '';
+const menu = [
+  ['ana', '/', 'ev', 'Ana sayfa'], ['astrologlar', '/astrologlar/', 'yildiz', 'Astrologlar'], ['randevular', '/hesabim/#randevular', 'takvim', 'Randevularım'],
+  ['burcum', '/burcum/', 'hilal', 'Burcum'], ['hesabim', '/hesabim/#genel', 'kisi', 'Hesabım'],
+] as const;
+---
+<nav class="altmenu" id="altmenu" aria-label="Uygulama menüsü">
+  {menu.map(([k, href, ikon, ad]) => <a href={href} data-k={k} aria-current={k === secili ? 'page' : undefined}><Ikon ad={ikon} boy={24} /><span>{ad}</span></a>)}
+</nav>
+<script>
+  import { betikKaydet } from '../uygulama/ortak';
+  betikKaydet();
+  // Üye panelinde bölümler adresin # kısmındadır. Görüşme odasında menü yazı alanını kapatmasın diye gizlenir.
+  if (location.pathname.startsWith('/hesabim')) {
+    const menu = document.querySelector<HTMLElement>('#altmenu')!;
+    const isaretle = () => {
+      const b = location.hash.slice(1).split('/')[0], k = ['randevular', 'randevu', 'oda'].includes(b) ? 'randevular' : 'hesabim';
+      menu.querySelectorAll<HTMLElement>('a').forEach((a) => (a.dataset.k === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+      document.body.classList.toggle('odada', b === 'oda');
+    };
+    addEventListener('hashchange', isaretle); isaretle();
+  }
+</script>

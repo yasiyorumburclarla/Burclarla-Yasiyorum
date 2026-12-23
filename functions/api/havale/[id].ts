@@ -1,6 +1,7 @@
 import { HIZMET } from '../../../src/data/hizmetler';
 import { bosSaatler, para, zamanYaz } from '../../../src/uye/randevu';
 import { type Havale, HAVALE_TABLOSU, IADE_BORCU } from '../../_lib/havale';
+import { uyeyeBildir } from '../../_lib/itme';
 import { hata, json } from '../../_lib/ortak';
 import { bosSaatOnerisi, CAKISMA_YOK, doluSaatler, type Randevu, randevuHaberi, randevuTazele, takvimAl } from '../../_lib/randevu';
 import { type Reklam, reklamTazele, YER_TUTAN } from '../../_lib/reklam';
@@ -45,8 +46,10 @@ export const onRequestPost: PagesFunction<UyeEnv, any, { kullanici?: string }> =
   const g = await govde(request), t = simdi(), DB = env.DB, kok = new URL(request.url).origin, kim = String(data.kullanici || 'yönetici');
   const DEGISTI = () => hata('Sipariş bu arada değişti. Sayfayı yenileyip tekrar bak.', 409);
   const haber = (konu: string, metin: string) => waitUntil((async () => {
+    const yer = `/hesabim/${h.tur === 'randevu' ? `#randevu/${h.hedef}` : '#reklam'}`;
+    await uyeyeBildir(env, h.uye_id, 'randevu', { baslik: konu, metin, adres: yer, etiket: `odeme-${h.id}` });
     const u = await DB.prepare('SELECT email FROM uyeler WHERE id = ?').bind(h.uye_id).first<{ email: string }>();
-    if (u) await epostaGonder(env, u.email, konu, metin, { ad: 'Hesabımı aç', adres: `${kok}/hesabim/${h.tur === 'randevu' ? `#randevu/${h.hedef}` : '#reklam'}` });
+    if (u) await epostaGonder(env, u.email, konu, metin, { ad: 'Hesabımı aç', adres: `${kok}${yer}` });
   })());
 
   if (g.eylem === 'iade_gonderildi') {
@@ -101,7 +104,7 @@ export const onRequestPost: PagesFunction<UyeEnv, any, { kullanici?: string }> =
     ]);
     if (!s.meta.changes) return hata('Bu saat bu arada doldu ya da randevu değişti. Sayfayı yenile.', 409);
     const yeni = { ...r, baslangic: bas, deneme: h.deneme };
-    waitUntil(randevuHaberi(env, kok, yeni, 'Randevun onaylandı', `Ödemen alındı, ${r.astrolog_ad} ile randevun onaylandı.`, `${r.danisan_ad} senden randevu aldı. Doğum bilgileri randevu sayfasında.`));
+    waitUntil(randevuHaberi(env, kok, yeni, 'Randevun onaylandı', `Ödemen alındı, ${r.astrolog_ad} ile randevun onaylandı.`, `${r.danisan_ad} senden randevu aldı. Doğum bilgileri randevu sayfasında.`, 'Yeni randevun var'));
     return json({ tamam: true });
   }
   const r = await reklamOku(env, h.hedef), { kurallar } = await ayarlariOku(env);

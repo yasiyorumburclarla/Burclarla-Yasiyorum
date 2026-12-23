@@ -11,6 +11,7 @@ export const onRequestPut: UyeIslev = async ({ request, env, data }) => {
   await env.DB.batch([
     env.DB.prepare('UPDATE uyeler SET tuz = ?, sifre = ? WHERE id = ?').bind(tuz, await sifreOzeti(tuz, g.yeni), uye.id),
     env.DB.prepare('DELETE FROM oturumlar WHERE uye_id = ? AND ozet <> ?').bind(uye.id, data.oturum),
+    env.DB.prepare('UPDATE aboneler SET uye_id = NULL, oturum = NULL WHERE uye_id = ? AND oturum <> ?').bind(uye.id, data.oturum),
   ]);
   return json({ tamam: true });
 };

@@ -1,0 +1,18 @@
+---
+// Telefonda, uygulama yüklü değilken sayfanın üstünde görünen kısa davet. Kapatılırsa 30 gün çıkmaz.
+---
+<div class="yukle-serit" id="yukle-serit" hidden>
+  <img src="/uygulama/simge-192.png" width="44" height="44" alt="" />
+  <p><strong>Uygulamayı yükle</strong><span>Tamamen ücretsiz</span></p>
+  <a class="dugme" href="/uygulama/">Yükle</a>
+  <button type="button" aria-label="Kapat">×</button>
+</div>
+<script>
+  import { cihaz, kayit, uygulamada, yukle } from '../uygulama/ortak';
+  const s = document.querySelector<HTMLElement>('#yukle-serit')!;
+  if (!uygulamada() && cihaz() !== 'bilgisayar' && Number(kayit.al('yukle-kapali') || 0) < Date.now()) s.hidden = false;
+  const kapat = () => { s.hidden = true; kayit.yaz('yukle-kapali', String(Date.now() + 30 * 86400_000)); };
+  s.querySelector('button')!.addEventListener('click', kapat);
+  s.querySelector('a')!.addEventListener('click', async (e) => { if (!window.yuklemeIstegi) return; e.preventDefault(); if (await yukle()) kapat(); });
+  addEventListener('appinstalled', () => { s.hidden = true; });
+</script>

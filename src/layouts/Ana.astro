@@ -1,6 +1,9 @@
 ---
 import '../styles/global.css';
 import '../styles/dolgun.css';
+import AltMenu from '../components/AltMenu.astro';
+import UygulamaBasi from '../components/UygulamaBasi.astro';
+import YukleSeridi from '../components/YukleSeridi.astro';
 import { SSS } from '../data/sss';
 import { DUYURU, SITE } from '../site.config';
 interface Props { baslik?: string; aciklama?: string; genis?: boolean; noindex?: boolean }
@@ -14,7 +17,7 @@ const menu = [
   { href: '/burc-uyumu/', ad: 'Burç uyumu' },
   { href: '/blog/', ad: 'Blog' },
 ];
-const altMenu = [...menu, { href: '/hizmetler/', ad: 'Hizmetler' }, { href: '/hakkimizda/', ad: 'Hakkımızda' }, { href: '/reklam-ver/', ad: 'Reklam ver' }];
+const altMenu = [...menu, { href: '/hizmetler/', ad: 'Hizmetler' }, { href: '/hakkimizda/', ad: 'Hakkımızda' }, { href: '/reklam-ver/', ad: 'Reklam ver' }, { href: '/uygulama/', ad: 'Telefon uygulaması' }];
 const hesapSayfasi = ['/giris/', '/uye-ol/'].includes(yol);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -22,7 +25,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{tamBaslik}</title>
     <meta name="description" content={aciklama} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -33,6 +36,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="tr_TR" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <UygulamaBasi />
     <link rel="alternate" type="application/rss+xml" title={SITE.ad} href="/rss.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -56,6 +60,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         </details>
       </div>
     </header>
+    {!/^\/(uygulama|bildirimler|cevrimdisi)\//.test(yol) && <YukleSeridi />}
     {genis ? <main><slot /></main> : <main class="dar"><div class="kap"><slot /></div></main>}
     <footer>
       <div class="kap">
@@ -76,5 +81,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         </nav>
       </div>
     </footer>
+    <AltMenu />
   </body>
 </html>

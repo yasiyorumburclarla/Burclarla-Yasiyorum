@@ -1,0 +1,15 @@
+---
+// Telefona yüklenebilen uygulamanın <head> etiketleri. Site ve üye paneli ortak kullanır.
+const ACILIS = [[375, 667, 2], [414, 896, 2], [375, 812, 3], [414, 896, 3], [390, 844, 3], [393, 852, 3], [402, 874, 3], [420, 912, 3], [428, 926, 3], [430, 932, 3], [440, 956, 3]];
+---
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Burçlarla" />
+<link rel="apple-touch-icon" href="/uygulama/simge-iphone.png" />
+{ACILIS.map(([w, h, o]) => <link rel="apple-touch-startup-image" media={`(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${o}) and (orientation: portrait)`} href={`/uygulama/acilis-${w * o}x${h * o}.png`} />)}
+<script is:inline>
+  // Yükleme isteği sayfa betiğinden önce gelebilir, burada tutulur.
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.yuklemeIstegi = e; dispatchEvent(new Event('yuklenebilir')); });
+</script>

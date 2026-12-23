@@ -1,0 +1,38 @@
+---
+// Telefon uygulamasını yükleme sayfası. Paylaşılabilir kısa adres: /uygulama/
+import Ikon from '../components/Ikon.astro';
+import Ana from '../layouts/Ana.astro';
+---
+<Ana baslik="Telefon uygulaması" aciklama="Burçlarla Yaşıyorum uygulamasını telefonuna ücretsiz yükle. Haftalık yorumun, randevuların ve hatırlatmaların tek dokunuşta." genis>
+  <section class="bant lila yukle-ust"><div class="kap">
+    <img src="/uygulama/simge-512.png" width="112" height="112" alt="" />
+    <h1>Burçlarla Yaşıyorum telefonunda</h1>
+    <p id="aciklama">Haftalık yorumun ve randevuların ana ekranında. Ücretsiz, telefonunda neredeyse yer kaplamaz.</p>
+    <button class="dugme" id="yukle" hidden>Uygulamayı yükle</button>
+    <a class="dugme" id="ayarla" href="/bildirimler/" hidden>Bildirimleri ayarla</a>
+  </div></section>
+  <section class="bant"><div class="kap"><div class="anlatim">
+    <div class="uyari-kutu" id="gomulu" hidden><strong>Önce sayfayı tarayıcıda aç</strong><p>Instagram içinden yüklenemez. Sağ üstteki üç noktaya dokun, <strong>Tarayıcıda aç</strong> seçeneğini seç.</p></div>
+    <div data-cihaz="iphone"><h2>iPhone’a yükle</h2><ol>
+      <li><span>Safari’de <strong>Paylaş</strong> düğmesine dokun. Görmüyorsan önce üç noktaya dokun.</span><span class="simge"><Ikon ad="paylas" /></span></li>
+      <li><span>Listeyi kaydır, <strong>Ana Ekrana Ekle</strong> seçeneğine dokun.</span><span class="simge"><Ikon ad="arti" /></span></li>
+      <li><span>Sağ üstte <strong>Ekle</strong>’ye dokun. Simge ana ekranına gelir.</span><span class="simge"><Ikon ad="tik" /></span></li>
+    </ol></div>
+    <div data-cihaz="android"><h2>Android telefona yükle</h2><ol>
+      <li><span>Chrome’da sağ üstteki <strong>üç noktaya</strong> dokun.</span><span class="simge"><Ikon ad="nokta" /></span></li>
+      <li><span><strong>Ana ekrana ekle</strong> seçeneğine, sonra <strong>Yükle</strong>’ye dokun.</span><span class="simge"><Ikon ad="arti" /></span></li>
+    </ol></div>
+  </div></div></section>
+</Ana>
+<script>
+  import { cihaz, gomuluTarayici, uygulamada, yukle } from '../uygulama/ortak';
+  const $ = (s: string) => document.querySelector<HTMLElement>(s)!, c = cihaz();
+  const dugme = $('#yukle') as HTMLButtonElement;
+  if (c !== 'bilgisayar') document.querySelectorAll<HTMLElement>('[data-cihaz]').forEach((k) => { k.hidden = k.dataset.cihaz !== c; });
+  const yuklendi = () => { dugme.hidden = true; $('#ayarla').hidden = false; $('#aciklama').textContent = 'Uygulama yüklü. İstersen randevu ve haftalık yorum bildirimlerini aç.'; document.querySelector<HTMLElement>('.anlatim')!.hidden = true; };
+  const goster = () => { dugme.hidden = !window.yuklemeIstegi; };
+  if (uygulamada()) yuklendi(); else { $('#gomulu').hidden = !gomuluTarayici(); goster(); }
+  addEventListener('yuklenebilir', goster);
+  addEventListener('appinstalled', yuklendi);
+  dugme.addEventListener('click', async () => { await yukle(); goster(); });
+</script>

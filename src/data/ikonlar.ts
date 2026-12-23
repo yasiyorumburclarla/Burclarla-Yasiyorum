@@ -31,6 +31,11 @@ export const IKON = {
   uyari: 'M12 4l9 16H3zM12 10v5M12 17.4v.2',
   liste: 'M9 6h11M9 12h11M9 18h11M4.5 6h.5M4.5 12h.5M4.5 18h.5',
   grafik: 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
+  nokta: 'M12 5v.1M12 12v.1M12 19v.1',
+  hilal: 'M20 14.5A8.5 8.5 0 1 1 9.5 4A7 7 0 0 0 20 14.5z',
+  zil: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21.5h4',
+  paylas: 'M12 15V3M8 7l4-4l4 4M7 11H5v10h14V11h-2',
+  arti: 'M4 4h16v16H4zM12 8v8M8 12h8',
   tel: 'M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4c0 1-1 2-2 2C10 21 3 14 3 6c0-1 1-2 2-2',
 };
 export const svg = (d: string, boy = 20) => `<svg aria-hidden="true" width="${boy}" height="${boy}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;

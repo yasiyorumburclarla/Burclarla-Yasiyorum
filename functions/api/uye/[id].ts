@@ -35,6 +35,7 @@ export const onRequestPost: PagesFunction<UyeEnv, any, { kullanici?: string }> =
     await env.DB.batch([
       env.DB.prepare('INSERT INTO dondurulan VALUES (?, ?, ?) ON CONFLICT DO NOTHING').bind(u.id, neden, t),
       env.DB.prepare('DELETE FROM oturumlar WHERE uye_id = ?').bind(u.id),
+      env.DB.prepare('UPDATE aboneler SET uye_id = NULL, oturum = NULL WHERE uye_id = ?').bind(u.id),
       kayitYaz(env, kim, 'Üye hesabı donduruldu', u.id),
     ]);
     return json({ tamam: true });
