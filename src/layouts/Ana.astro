@@ -6,8 +6,8 @@ import UygulamaBasi from '../components/UygulamaBasi.astro';
 import YukleSeridi from '../components/YukleSeridi.astro';
 import { SSS } from '../data/sss';
 import { DUYURU, SITE } from '../site.config';
-interface Props { baslik?: string; aciklama?: string; genis?: boolean; noindex?: boolean }
-const { baslik, aciklama = SITE.slogan, genis = false, noindex = false } = Astro.props;
+interface Props { baslik?: string; aciklama?: string; genis?: boolean; noindex?: boolean; veri?: Record<string, unknown> }
+const { baslik, aciklama = SITE.slogan, genis = false, noindex = false, veri } = Astro.props;
 const tamBaslik = baslik ? `${baslik} | ${SITE.ad}` : `${SITE.ad} – Haftalık Burç Yorumları`;
 const yol = Astro.url.pathname;
 const menu = [
@@ -20,6 +20,12 @@ const menu = [
 const altMenu = [...menu, { href: '/hizmetler/', ad: 'Hizmetler' }, { href: '/hakkimizda/', ad: 'Hakkımızda' }, { href: '/reklam-ver/', ad: 'Reklam ver' }, { href: '/uygulama/', ad: 'Telefon uygulaması' }];
 const hesapSayfasi = ['/giris/', '/uye-ol/'].includes(yol);
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Google'ın sonuçlarda site adını ve sayfanın türünü tanıması için.
+const siteVerisi = {
+  '@type': 'WebSite', name: SITE.ad, url: `${SITE.url}/`, inLanguage: 'tr',
+  publisher: { '@type': 'Organization', name: SITE.ad, url: `${SITE.url}/`, logo: `${SITE.url}/uygulama/simge-512.png`, ...(SITE.instagram ? { sameAs: [SITE.instagram] } : {}) },
+};
+const yapisal = [yol === '/' && siteVerisi, veri].filter(Boolean);
 ---
 <!doctype html>
 <html lang="tr">
@@ -35,6 +41,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="tr_TR" />
+    {yapisal.map((v) => <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...(v as object) }).replace(/</g, '\\u003c')} />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <UygulamaBasi />
     <link rel="alternate" type="application/rss+xml" title={SITE.ad} href="/rss.xml" />
