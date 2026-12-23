@@ -33,6 +33,13 @@ const adimlar = [
     <div class="kap">{guvence.map(([i, b, m]) => <div><span class="ikon-daire"><Ikon ad={i} /></span><div><h3>{b}</h3><p>{m}</p></div></div>)}</div>
   </section>
 
+  <section class="bant film-bant" aria-label="Tanıtım filmi">
+    <div class="kap">
+      <TanitimVideo ad="film-yatay" en={1280} boy={720} dugme="Filmi sesli izle" etiket="Burçlarla Yaşıyorum tanıtım filmi. Seslendirmeli ve altyazılı." />
+      <TanitimVideo ad="film-dikey" en={720} boy={1280} dugme="Filmi sesli izle" etiket="Burçlarla Yaşıyorum tanıtım filmi. Seslendirmeli ve altyazılı." />
+    </div>
+  </section>
+
   <section class="bant acik-lila" id="astrologlar">
     <div class="kap">
       <div class="bolum-ust"><div><h2>Astrologlar</h2><p>Uzmanlık alanına göre seç, profilini incele.</p></div></div>
@@ -44,7 +51,7 @@ const adimlar = [
 
   <section class="bant" id="nasil">
     <div class="kap tanitim-duzen">
-      <TanitimVideo ad="danisan" etiket="Danışanlar için tanıtım videosu" />
+      <TanitimVideo ad="danisan" etiket="Danışanlar için tanıtım videosu. Yazılı anlatım, konuşma yok." />
       <div>
         <h2>Randevudan görüşmeye dört adım</h2>
         <p class="giris-yazi">Astroloğunu seçmekten değerlendirmeye kadar her şey site içinde.</p>
@@ -100,7 +107,7 @@ const adimlar = [
         <p class="giris-yazi">Fiyatını ve saatlerini sen belirle. Tamamlanan her görüşmenin %75’i senin.</p>
         <a class="dugme" href="/astrolog-basvurusu/">Nasıl başvurulur?</a>
       </div>
-      <TanitimVideo ad="astrolog" etiket="Astrologlar için tanıtım videosu" />
+      <TanitimVideo ad="astrolog" etiket="Astrologlar için tanıtım videosu. Yazılı anlatım, konuşma yok." />
     </div>
   </section>
 </Ana>

@@ -81,6 +81,7 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 
 ## Tanıtım videoları
 - `src/components/TanitimVideo.astro` (`ad="danisan"` ya da `"astrolog"`), dosyalar `public/videolar/{danisan,astrolog}.{mp4,jpg}` (720x900, 30 sn). Ana sayfada `#nasil` ve `#astrolog-ol`, ayrıca `/astrolog-basvurusu/`. Komisyon, süre veya ödeme kuralı değişirse videolar da yenilenmeli.
+- Aynı bileşenle: `uygulama` (`/uygulama/` sayfasının altı) ve seslendirmeli reklam filmi `film-yatay` + `film-dikey` (ana sayfada astrologlardan önce; 640 pikselden dar ekranda dikey sürüm).
 
 ## Burç, uyum ve hizmet sayfaları
 - Giriş çarkı: `src/components/UyumCarki.astro` (başlık ve açıklama panelden, `site-metinleri.json`). Stiller `src/styles/dolgun.css`.
