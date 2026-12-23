@@ -1,6 +1,7 @@
 ---
 // Telefon uygulamasını yükleme sayfası. Paylaşılabilir kısa adres: /uygulama/
 import Ikon from '../components/Ikon.astro';
+import TanitimVideo from '../components/TanitimVideo.astro';
 import Ana from '../layouts/Ana.astro';
 ---
 <Ana baslik="Telefon uygulaması" aciklama="Burçlarla Yaşıyorum uygulamasını telefonuna ücretsiz yükle. Haftalık yorumun, randevuların ve hatırlatmaların tek dokunuşta." genis>
@@ -23,6 +24,9 @@ import Ana from '../layouts/Ana.astro';
       <li><span><strong>Ana ekrana ekle</strong> seçeneğine, sonra <strong>Yükle</strong>’ye dokun.</span><span class="simge"><Ikon ad="arti" /></span></li>
     </ol></div>
   </div></div></section>
+  <section class="bant krem"><div class="kap">
+    <TanitimVideo ad="uygulama" etiket="Telefon uygulaması tanıtım videosu. Yazılı anlatım, konuşma yok." />
+  </div></section>
 </Ana>
 <script>
   import { cihaz, gomuluTarayici, uygulamada, yukle } from '../uygulama/ortak';
