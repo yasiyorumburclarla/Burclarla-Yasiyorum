@@ -15,7 +15,7 @@ const p = BILGI[b.slug];
 const [buHafta] = await haftalar();
 const y = buHafta?.data.burclar[b.slug as keyof typeof buHafta.data.burclar];
 ---
-<Ana baslik={`${b.ad} Burcu Özellikleri ve Haftalık Yorumu`} aciklama={`${b.ad} burcu özellikleri, aşkta ve işte ${b.ad}, burç uyumları ve bu haftanın yorumu. ${p.slogan}`} genis>
+<Ana baslik={`${b.ad} Burcu Özellikleri ve Yorumu`} aciklama={`${b.ad} burcu özellikleri, aşkta ve işte ${b.ad}, burç uyumları ve bu haftanın yorumu. ${p.slogan}`} genis>
   <section class="lila sayfa-ust"><div class="kap">
     <nav class="sayfa-yolu" aria-label="Sayfa yolu"><a href="/burclar/">Burçlar</a> / {b.ad}</nav>
     <div class="burc-kimlik">

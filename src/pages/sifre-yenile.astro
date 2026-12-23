@@ -2,7 +2,7 @@
 import Form from '../layouts/Form.astro';
 import { SIFRE_EN_AZ } from '../uye/ortak';
 ---
-<Form baslik="Yeni şifre belirle">
+<Form baslik="Yeni şifre belirle" aciklama="Burçlarla Yaşıyorum hesabın için yeni bir şifre belirle ve hesabına yeniden giriş yap.">
   <form id="form" method="post">
     <input type="email" name="email" autocomplete="username" readonly aria-label="E-posta" />
     <label for="sifre">Yeni şifre</label><input id="sifre" name="sifre" type="password" autocomplete="new-password" minlength={SIFRE_EN_AZ} required />

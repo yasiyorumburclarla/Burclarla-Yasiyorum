@@ -1,4 +1,5 @@
 import { enDusuk, hizmetSatiri, metinKacis, puanYaz, tl, yildizlar } from '../../src/data/hizmetler';
+import { metaAciklama, metaBaslik } from '../../src/data/meta';
 import { BAGLANTILAR, type BaglantiTuru } from '../../src/uye/ortak';
 import { trTarih } from '../../src/uye/randevu';
 import { astrologYorumlari, type Yorum } from '../_lib/yorum';
@@ -17,7 +18,8 @@ export const onRequestGet: PagesFunction<UyeEnv> = async (ctx) => {
   if (!satir) return statik;
   const url = new URL(ctx.request.url);
   const [{ kurallar, randevuAcik }, yorum] = await Promise.all([ayarlariOku(ctx.env), astrologYorumlari(ctx.env, satir.uye_id)]);
-  const p = profilAc(satir, kurallar), adres = `https://burclarlayasiyorum.com/astrologlar/${p.id}/`, baslik = `${p.ad}, ${p.alan} | Burçlarla Yaşıyorum`;
+  const p = profilAc(satir, kurallar), adres = `https://burclarlayasiyorum.com/astrologlar/${p.id}/`, baslik = metaBaslik(`${p.ad}, ${p.alan}`);
+  const aciklama = metaAciklama(`${p.ad}, ${p.alan}. ${p.hakkinda}`);
   const sablon = await ctx.env.ASSETS.fetch(new URL('/astrolog-sablonu/', url));
   if (!sablon.ok) return statik;
   const yaz: Record<string, (e: Element) => void> = {
@@ -44,7 +46,7 @@ export const onRequestGet: PagesFunction<UyeEnv> = async (ctx) => {
     .on('[data-p]', { element: (e) => yaz[e.getAttribute('data-p')!]?.(e) })
     .on('title', { element: (e) => { e.setInnerContent(baslik); } })
     .on('meta[name=robots]', { element: (e) => { e.remove(); } })
-    .on('meta[name=description]', meta(`${p.ad}: ${p.alan}`)).on('meta[property="og:description"]', meta(`${p.ad}: ${p.alan}`))
+    .on('meta[name=description]', meta(aciklama)).on('meta[property="og:description"]', meta(aciklama))
     .on('meta[property="og:title"]', meta(baslik)).on('meta[property="og:url"]', meta(adres))
     .on('link[rel=canonical]', { element: (e) => { e.setAttribute('href', adres); } })
     .transform(sablon);

@@ -5,11 +5,17 @@ import Mecra from '../../components/Mecra.astro';
 import { render } from 'astro:content';
 import { tarihYaz } from '../../data/burclar';
 import { yazilar } from '../../data/icerik';
+import { SITE } from '../../site.config';
 export async function getStaticPaths() { return (await yazilar()).map((y) => ({ params: { yazi: y.id }, props: { y } })); }
 const { y } = Astro.props;
 const { Content } = await render(y);
+const veri = {
+  '@type': 'BlogPosting', headline: y.data.baslik, description: y.data.aciklama, datePublished: y.data.tarih, inLanguage: 'tr',
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+  author: { '@type': 'Organization', name: SITE.ad, url: `${SITE.url}/` },
+};
 ---
-<Ana baslik={y.data.baslik} aciklama={y.data.aciklama}>
+<Ana baslik={y.data.baslik} aciklama={y.data.aciklama} veri={veri}>
   <article class="yazi">
     <div class="soluk kucuk">{tarihYaz(y.data.tarih)}{y.data.etiketler.length ? ` · ${y.data.etiketler.join(', ')}` : ''}</div>
     <h1>{y.data.baslik}</h1>

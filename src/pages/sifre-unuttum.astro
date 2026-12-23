@@ -1,7 +1,7 @@
 ---
 import Form from '../layouts/Form.astro';
 ---
-<Form baslik="Şifreni yenile" giris="E-posta adresini yaz, sana yeni şifre belirleyebileceğin bir bağlantı gönderelim.">
+<Form baslik="Şifreni yenile" aciklama="Şifreni mi unuttun? E-posta adresini yaz, yeni şifre belirleyebileceğin bağlantıyı sana gönderelim." giris="E-posta adresini yaz, sana yeni şifre belirleyebileceğin bir bağlantı gönderelim.">
   <form id="form" method="post">
     <label for="email">E-posta</label><input id="email" name="email" type="email" autocomplete="username" required />
     <button class="dugme">Bağlantı gönder</button>
