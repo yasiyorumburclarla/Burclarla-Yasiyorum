@@ -20,8 +20,21 @@
 .yukle-ust { text-align: center; } .yukle-ust > .kap { max-width: 640px; } .yukle-ust img { border-radius: 26px; box-shadow: 0 10px 24px #40207a33; margin-bottom: 20px; } .yukle-ust h1 { margin-bottom: 12px; } .yukle-ust p { margin: 0 auto 22px; font-size: 1.1rem; }
 .anlatim { max-width: 640px; margin: 0 auto; display: grid; gap: 40px; } .anlatim ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: n; }
 .anlatim li { counter-increment: n; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: var(--acik-lila, var(--side)); } .anlatim li::before { content: counter(n); font: 900 1.9rem/1 var(--baslik); color: var(--mor); text-align: center; }
-.anlatim li .simge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #fff; color: var(--mor); }
+.anlatim li .simge { display: grid; place-items: center; width: 32px; color: var(--soluk); } .anlatim li .ikon { color: inherit; } .anlatim .not { margin: 0 0 14px; }
 .uyari-kutu { padding: 18px 20px; border-radius: 16px; background: var(--krem); } .uyari-kutu p { margin: 4px 0 0; }
+
+/* iPhone anlatımı: tam ekranda adımlar üstte kalır ki Safari menüsü açılınca da görünsün, ok tarayıcının düğmesini gösterir */
+.bant:has(> .kap > .anlatim > #iphone.kapali) { padding: 0; } #iphone.kapali { display: none; }
+#iphone:focus { outline: none; } #iphone .kapat, #iphone .hedef { display: none; } #iphone .ipucu { margin: 14px 0 0; color: var(--soluk); font-size: .95rem; } #iphone .kopyala { width: 100%; }
+#iphone.tam { position: fixed; inset: 0; z-index: 30; overflow: auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom)); background: #fff; }
+#iphone.tam h2 { margin: 6px 52px 14px 0; font-size: 1.6rem; } #iphone.tam ol { gap: 8px; } #iphone.tam li { padding: 9px 12px; line-height: 1.35; } #iphone.tam [data-yol='gomulu'] ol { margin: 14px 0; }
+#iphone.tam .kapat { display: block; position: absolute; right: 8px; top: calc(8px + env(safe-area-inset-top)); width: 48px; height: 48px; padding: 0; border: 0; background: none; color: var(--soluk); font: 400 2rem/1 var(--metin); }
+#iphone.tam .hedef { position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 2px; margin: 0; color: var(--mor-koyu); font-weight: 700; } #iphone.tam .hedef .ikon { animation: zipla 1s ease-in-out infinite alternate; }
+#iphone.tam .hedef.sol { left: 18px; justify-items: start; } #iphone.tam .hedef.sag { right: 18px; justify-items: end; } #iphone.tam .hedef.orta { left: 50%; translate: -50% 0; }
+#iphone.tam .hedef.yukari { position: absolute; bottom: auto; right: 14px; top: calc(8px + env(safe-area-inset-top)); justify-items: end; } #iphone.tam .hedef.yukari .ikon { rotate: 180deg; } #iphone.tam p:not(.hedef) { margin: 0 0 14px; } #iphone.tam .ipucu { margin-top: 14px !important; } #iphone.tam:has([data-yol='gomulu']:not([hidden])) .kapat { right: auto; left: 8px; } #iphone.tam:has([data-yol='gomulu']:not([hidden])) h2 { margin: 76px 0 8px; }
+body.anlatimda { overflow: hidden; }
+@keyframes zipla { to { transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { #iphone.tam .hedef .ikon { animation: none; } }
 
 /* Burcum */
 .burcum-ust { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; } .burcum-ust > div:nth-child(2) { flex: 1; } .burcum-ust h1 { margin: 0; } .burcum-ust p { margin: 4px 0 0; color: var(--soluk); }

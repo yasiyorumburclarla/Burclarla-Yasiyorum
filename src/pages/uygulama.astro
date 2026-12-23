@@ -3,6 +3,16 @@
 import Ikon from '../components/Ikon.astro';
 import TanitimVideo from '../components/TanitimVideo.astro';
 import Ana from '../layouts/Ana.astro';
+// iPhone'da siteden tek dokunuşla yükleme yoktur; ilk düğme tarayıcıya göre değişir, sonrası aynıdır.
+const ILK = {
+  safari27: [['cizgiler', 'Adres çubuğunun <strong>solundaki üç çizgiye</strong> dokun.'], ['paylas', '<strong>Paylaş</strong>’a dokun.']],
+  safari26: [['noktalar', 'Adres çubuğunun <strong>sağındaki üç noktaya</strong> dokun.'], ['paylas', '<strong>Paylaş</strong>’a dokun.']],
+  safari18: [['paylas', 'Ekranın altındaki <strong>Paylaş</strong> düğmesine dokun.']],
+  ipad: [['paylas', 'Adres çubuğunun yanındaki <strong>Paylaş</strong> düğmesine dokun.']],
+  chrome: [['paylas', 'Adres çubuğunun <strong>sağındaki Paylaş</strong> düğmesine dokun.']],
+} as const;
+const SON = [['asagi', '<strong>Aşağı ok</strong> düğmesine dokun. Yoksa listeyi kaydır.'], ['arti', '<strong>Ana Ekrana Ekle</strong>’ye dokun.'], ['tik', 'Sağ üstte <strong>Ekle</strong>’ye dokun. Bitti!']] as const;
+const OK_YERI: Record<string, string> = { safari27: 'sol', safari26: 'sag', safari18: 'orta' };
 ---
 <Ana baslik="Telefon Uygulaması" aciklama="Burçlarla Yaşıyorum uygulamasını telefonuna ücretsiz yükle. Haftalık yorumun, randevuların ve hatırlatmaların tek dokunuşta." genis>
   <section class="bant lila yukle-ust"><div class="kap">
@@ -13,12 +23,31 @@ import Ana from '../layouts/Ana.astro';
     <a class="dugme" id="ayarla" href="/bildirimler/" hidden>Bildirimleri ayarla</a>
   </div></section>
   <section class="bant"><div class="kap"><div class="anlatim">
-    <div class="uyari-kutu" id="gomulu" hidden><strong>Önce sayfayı tarayıcıda aç</strong><p>Instagram içinden yüklenemez. Sağ üstteki üç noktaya dokun, <strong>Tarayıcıda aç</strong> seçeneğini seç.</p></div>
-    <div data-cihaz="iphone"><h2>iPhone’a yükle</h2><ol>
-      <li><span>Safari’de <strong>Paylaş</strong> düğmesine dokun. Görmüyorsan önce üç noktaya dokun.</span><span class="simge"><Ikon ad="paylas" /></span></li>
-      <li><span>Listeyi kaydır, <strong>Ana Ekrana Ekle</strong> seçeneğine dokun.</span><span class="simge"><Ikon ad="arti" /></span></li>
-      <li><span>Sağ üstte <strong>Ekle</strong>’ye dokun. Simge ana ekranına gelir.</span><span class="simge"><Ikon ad="tik" /></span></li>
-    </ol></div>
+    <div class="uyari-kutu" id="gomulu" hidden><strong>Önce sayfayı tarayıcıda aç</strong><p>Instagram gibi uygulamaların içinden yüklenemez. Sağ üstteki üç noktaya dokun, tarayıcıda açma seçeneğini seç.</p></div>
+    <div data-cihaz="iphone" id="iphone" tabindex="-1">
+      <button type="button" class="kapat" aria-label="Anlatımı kapat">×</button>
+      <h2>iPhone’a yükle</h2>
+      <p class="not" data-yol={Object.keys(ILK).join(' ')}>Bu düğmeler sayfada değil, <strong>tarayıcının kendi çubuğunda</strong>.</p>
+      {Object.entries(ILK).map(([yol, ilk]) => <div data-yol={yol} hidden={yol !== 'safari27'}>
+        <ol>{[...ilk, ...SON].map(([ikon, metin]) => <li><span set:html={metin} /><span class="simge"><Ikon ad={ikon} /></span></li>)}</ol>
+        {yol === 'safari27' && <p class="ipucu">Safari ayarların farklıysa Paylaş düğmesi doğrudan görünür, ona dokun.</p>}
+        {OK_YERI[yol] && <p class:list={['hedef', OK_YERI[yol]]}><span>Buradan başla</span><Ikon ad="ok" boy={40} /></p>}
+      </div>)}
+      <div data-yol="gomulu" hidden>
+        <p class="hedef yukari"><Ikon ad="ok" boy={40} /><span>Buradan başla</span></p>
+        <p>Bu uygulamanın içinden yükleme yapılamıyor. Sayfayı önce Safari’de aç.</p>
+        <ol>
+          <li><span>Sağ üstteki <strong>üç noktaya</strong> dokun.</span><span class="simge"><Ikon ad="noktalar" /></span></li>
+          <li><span><strong>Tarayıcıda aç</strong> yazan seçeneğe dokun.</span><span class="simge"><Ikon ad="tarayici" /></span></li>
+        </ol>
+        <p>Bulamazsan bağlantıyı kopyala, Safari’yi açıp adres çubuğuna yapıştır.</p>
+        <button type="button" class="dugme kopyala">Bağlantıyı kopyala</button>
+      </div>
+      <div data-yol="diger" hidden>
+        <p>En kolay yükleme Safari ile. Bağlantıyı kopyala, Safari’yi açıp adres çubuğuna yapıştır.</p>
+        <button type="button" class="dugme kopyala">Bağlantıyı kopyala</button>
+      </div>
+    </div>
     <div data-cihaz="android"><h2>Android telefona yükle</h2><ol>
       <li><span>Chrome’da sağ üstteki <strong>üç noktaya</strong> dokun.</span><span class="simge"><Ikon ad="nokta" /></span></li>
       <li><span><strong>Ana ekrana ekle</strong> seçeneğine, sonra <strong>Yükle</strong>’ye dokun.</span><span class="simge"><Ikon ad="arti" /></span></li>
@@ -29,14 +58,34 @@ import Ana from '../layouts/Ana.astro';
   </div></section>
 </Ana>
 <script>
-  import { cihaz, gomuluTarayici, uygulamada, yukle } from '../uygulama/ortak';
+  import { cihaz, gomuluTarayici, iphoneYolu, uygulamada, yukle } from '../uygulama/ortak';
   const $ = (s: string) => document.querySelector<HTMLElement>(s)!, c = cihaz();
-  const dugme = $('#yukle') as HTMLButtonElement;
+  const dugme = $('#yukle') as HTMLButtonElement, anlatim = $('#iphone');
   if (c !== 'bilgisayar') document.querySelectorAll<HTMLElement>('[data-cihaz]').forEach((k) => { k.hidden = k.dataset.cihaz !== c; });
+  if (c === 'iphone') anlatim.classList.add('kapali'); // simgeler düğme sanılmasın diye sayfada yalnızca "iPhone'a yükle" düğmesi durur
   const yuklendi = () => { dugme.hidden = true; $('#ayarla').hidden = false; $('#aciklama').textContent = 'Uygulama yüklü. İstersen randevu ve haftalık yorum bildirimlerini aç.'; document.querySelector<HTMLElement>('.anlatim')!.hidden = true; };
-  const goster = () => { dugme.hidden = !window.yuklemeIstegi; };
-  if (uygulamada()) yuklendi(); else { $('#gomulu').hidden = !gomuluTarayici(); goster(); }
+  const goster = () => { dugme.hidden = c !== 'iphone' && !window.yuklemeIstegi; };
+
+  // iPhone: düğme, adımları tam ekranda açar ve tarayıcının basılacak düğmesini okla gösterir.
+  const ac = () => { anlatim.classList.replace('kapali', 'tam'); document.body.classList.add('anlatimda'); anlatim.focus(); };
+  const kapat = () => { anlatim.classList.replace('tam', 'kapali'); document.body.classList.remove('anlatimda'); dugme.focus(); };
+  if (uygulamada()) yuklendi();
+  else {
+    if (c === 'iphone') {
+      const yol = iphoneYolu();
+      anlatim.querySelectorAll<HTMLElement>('[data-yol]').forEach((k) => { k.hidden = !k.dataset.yol!.split(' ').includes(yol); });
+      dugme.textContent = 'iPhone’a yükle';
+      if (location.hash === '#yukle') ac();
+    } else $('#gomulu').hidden = !gomuluTarayici();
+    goster();
+  }
   addEventListener('yuklenebilir', goster);
   addEventListener('appinstalled', yuklendi);
-  dugme.addEventListener('click', async () => { await yukle(); goster(); });
+  dugme.addEventListener('click', async () => { if (c === 'iphone') return ac(); await yukle(); goster(); });
+  anlatim.querySelector('.kapat')!.addEventListener('click', kapat);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && anlatim.classList.contains('tam')) kapat(); });
+  anlatim.querySelectorAll<HTMLButtonElement>('.kopyala').forEach((k) => k.addEventListener('click', async () => {
+    const adres = `${location.origin}/uygulama/`;
+    try { await navigator.clipboard.writeText(adres); k.textContent = 'Kopyalandı'; } catch { k.textContent = adres.replace('https://', ''); }
+  }));
 </script>

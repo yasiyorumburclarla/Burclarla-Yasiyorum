@@ -8,7 +8,7 @@ import { BILDIRIM_TURLERI } from '../uygulama/bildirim-turleri';
   <div class="yazi">
     <h1>Bildirimler</h1>
     <p class="giris-yazi">Bu telefona hangi haberlerin geleceğini seç. İstediğin zaman kapatabilirsin.</p>
-    <div class="uyari-kutu" id="engel" hidden><p style="margin:0"></p><a class="dugme" href="/uygulama/" style="margin-top:14px" hidden>Uygulamayı yükle</a></div>
+    <div class="uyari-kutu" id="engel" hidden><p style="margin:0"></p><a class="dugme" href="/uygulama/#yukle" style="margin-top:14px" hidden>Uygulamayı yükle</a></div>
     <form id="tercih"><fieldset disabled style="border:0;margin:0;padding:0">
       <div class="anahtarlar">
         {Object.entries(BILDIRIM_TURLERI).map(([k, t]) => <label class="anahtar" data-uyelik={t.uyelik ? '' : undefined}><span><b>{t.ad}</b><small>{t.metin}</small></span><input type="checkbox" role="switch" name={k} /></label>)}
