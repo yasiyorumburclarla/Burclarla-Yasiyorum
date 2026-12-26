@@ -1,9 +1,10 @@
 ---
 // Tanıtım videosu: kapakla açılır, video ancak oynatılınca iner. Dosyalar public/videolar/<ad>.{mp4,jpg}
-interface Props { ad: 'danisan' | 'astrolog' | 'uygulama' | 'film-yatay' | 'film-dikey'; etiket: string; en?: number; boy?: number; dugme?: string }
-const { ad, etiket, en = 720, boy = 900, dugme = '30 saniyede izle' } = Astro.props;
+// sessiz: ekrana gelince sessiz ve döngüde oynar, düğme baştan ve sesli başlatır.
+interface Props { ad: 'danisan' | 'astrolog' | 'uygulama' | 'film-yatay' | 'film-dikey' | 'cark'; etiket: string; en?: number; boy?: number; dugme?: string; sessiz?: boolean }
+const { ad, etiket, en = 720, boy = 900, dugme = '30 saniyede izle', sessiz = false } = Astro.props;
 ---
-<div class:list={['tvideo', ad]}>
+<div class:list={['tvideo', ad]} data-sessiz={sessiz ? '' : undefined}>
   <video controls playsinline preload="none" poster={`/videolar/${ad}.jpg`} width={en} height={boy} style={`aspect-ratio:${en}/${boy}`} aria-label={etiket}>
     <source src={`/videolar/${ad}.mp4`} type="video/mp4" />
   </video>
@@ -13,15 +14,24 @@ const { ad, etiket, en = 720, boy = 900, dugme = '30 saniyede izle' } = Astro.pr
   document.querySelectorAll<HTMLElement>('.tvideo').forEach((k) => {
     const video = k.querySelector('video')!, dugme = k.querySelector('button')!;
     video.controls = false; dugme.hidden = false;
-    dugme.addEventListener('click', () => { video.controls = true; dugme.hidden = true; video.focus(); video.play().catch(() => {}); });
-    video.addEventListener('play', () => document.querySelectorAll('video').forEach((v) => v !== video && v.pause()));
+    const sessiz = 'sessiz' in k.dataset;
+    dugme.addEventListener('click', () => { if (sessiz) { video.muted = video.loop = false; video.currentTime = 0; } video.controls = true; dugme.hidden = true; video.focus(); video.play().catch(() => {}); });
+    video.addEventListener('play', () => video.muted || document.querySelectorAll('video').forEach((v) => v !== video && v.pause()));
     video.addEventListener('ended', () => { video.load(); video.controls = false; dugme.hidden = false; });
+    const tasarruf = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (sessiz && !tasarruf && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      new IntersectionObserver(([g]) => {
+        if (dugme.hidden) return; // sesli izleniyorsa karışma
+        if (!g.isIntersecting) video.pause();
+        else if (![...document.querySelectorAll('video')].some((v) => !v.paused && !v.muted)) { video.muted = video.loop = true; video.play().catch(() => {}); }
+      }, { threshold: .4 }).observe(k);
+    }
   });
 </script>
 <style>
   .tvideo { position: relative; width: 100%; max-width: 400px; margin: 0 auto 28px; }
   video { display: block; width: 100%; height: auto; border: 6px solid #fff; border-radius: 28px; object-fit: cover; background: var(--lila); box-shadow: 0 12px 32px #40207a2e; }
-  .film-yatay { max-width: 960px; } .film-dikey { display: none; max-width: 340px; }
+  .cark { max-width: 320px; } .film-yatay { max-width: 960px; } .film-dikey { display: none; max-width: 340px; }
   @media (max-width: 640px) { .film-yatay { display: none; } .film-dikey { display: block; } }
   button { position: absolute; left: 50%; bottom: -28px; translate: -50% 0; display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 26px 0 20px; border: 0; border-radius: 27px; background: var(--mor); color: #fff; font: 700 1.05rem var(--metin); white-space: nowrap; cursor: pointer; box-shadow: 0 8px 22px #40207a4d; }
   .film-yatay button { left: 75%; }

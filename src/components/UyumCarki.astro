@@ -8,7 +8,7 @@ const nokta = (r: number, derece: number) => [300 + r * Math.cos((derece * Math.
 const [a, b] = [0, 4];
 const veri = { adlar: BURCLAR.map((x) => x.ad), kisa: BURCLAR.map((x) => x.slug), aci: ACI, ozet: Object.fromEntries(Object.entries(UYUM).map(([k, v]) => [k, v[0]])) };
 ---
-<section class="bant lila giris-cark">
+<section class="bant lila giris-cark" id="cark">
   <div class="kap">
     <div class="gc-yazi">
       <h1>{ANA_SAYFA.baslik}</h1>
