@@ -123,6 +123,7 @@ details { border-top: 1px solid var(--cizgi); padding: 14px 0; } .menu-dar { bor
 .yazi img { border-radius: 18px; }
 .yazi blockquote { margin: 1.4em 0; padding: 18px 22px; border-radius: 14px; background: var(--acik-lila); } .yazi blockquote p { margin: 0; }
 .yazi-sembol { margin-bottom: 8px; }
+.yazi table { width: 100%; margin: 1.2em 0; border-collapse: collapse; } .yazi :is(th, td) { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--cizgi); } .yazi th { color: var(--mor); }
 .yorum-kart { margin-bottom: 18px; } .yorum-kart h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 !important; } .yorum-kart h2 .soluk { font: 400 .95rem var(--metin); letter-spacing: 0; }
 .yorum h3 { font: 700 1rem var(--metin); letter-spacing: 0; color: var(--mor); margin: 16px 0 2px; } .yorum p { margin: 0; }
 .bilgi { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 24px; } .bilgi span { background: var(--acik-lila); padding: 5px 12px; border-radius: 8px; font-size: .92rem; }
