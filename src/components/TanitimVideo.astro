@@ -4,7 +4,7 @@
 interface Props { ad: 'danisan' | 'astrolog' | 'uygulama' | 'film-yatay' | 'film-dikey' | 'cark'; etiket: string; en?: number; boy?: number; dugme?: string; sessiz?: boolean }
 const { ad, etiket, en = 720, boy = 900, dugme = '30 saniyede izle', sessiz = false } = Astro.props;
 ---
-<div class:list={['tvideo', ad]} data-sessiz={sessiz ? '' : undefined}>
+<div class:list={['tvideo', 'v-' + ad]} data-sessiz={sessiz ? '' : undefined}>
   <video controls playsinline preload="none" poster={`/videolar/${ad}.jpg`} width={en} height={boy} style={`aspect-ratio:${en}/${boy}`} aria-label={etiket}>
     <source src={`/videolar/${ad}.mp4`} type="video/mp4" />
   </video>
@@ -31,9 +31,9 @@ const { ad, etiket, en = 720, boy = 900, dugme = '30 saniyede izle', sessiz = fa
 <style>
   .tvideo { position: relative; width: 100%; max-width: 400px; margin: 0 auto 28px; }
   video { display: block; width: 100%; height: auto; border: 6px solid #fff; border-radius: 28px; object-fit: cover; background: var(--lila); box-shadow: 0 12px 32px #40207a2e; }
-  .cark { max-width: 320px; } .film-yatay { max-width: 960px; } .film-dikey { display: none; max-width: 340px; }
-  @media (max-width: 640px) { .film-yatay { display: none; } .film-dikey { display: block; } }
+  .v-cark { max-width: min(320px, (100svh - 220px) * .5625); } .v-film-yatay { max-width: 960px; } .v-film-dikey { display: none; max-width: 340px; }
+  @media (max-width: 640px) { .v-film-yatay { display: none; } .v-film-dikey { display: block; } }
   button { position: absolute; left: 50%; bottom: -28px; translate: -50% 0; display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 26px 0 20px; border: 0; border-radius: 27px; background: var(--mor); color: #fff; font: 700 1.05rem var(--metin); white-space: nowrap; cursor: pointer; box-shadow: 0 8px 22px #40207a4d; }
-  .film-yatay button { left: 75%; }
+  .v-film-yatay button { left: 75%; }
   button[hidden] { display: none; } button:hover { background: var(--mor-koyu); } button:focus-visible { outline: 3px solid var(--mor); outline-offset: 3px; }
 </style>
