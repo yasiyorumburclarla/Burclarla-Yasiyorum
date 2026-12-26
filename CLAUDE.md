@@ -36,6 +36,7 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 
 ## Instagram videoları (ana sayfa)
 - Bölüm: `src/components/Instagram.astro`. Sunucu: `functions/instagram/*` + `functions/_lib/instagram.ts` (herkese açık, `/api` girişinin dışında).
+- Instagram bağlantısı çalışmazken yeni videolar `admin-veri/instagram-elle.json` ile eklenir (kapak: `public/images/instagram/<gönderi kodu>.jpg`). Bağlantı düzelince aynı gönderiler iki kez görünmez, dosya boşaltılabilir (`[]`).
 - Son 10 video saatte bir Instagram API'den alınır. Ayar yoksa bölüm yalnızca takip çağrısı gösterir.
 - Cloudflare: Secret `INSTAGRAM_TOKEN` + KV bağlantısı `INSTAGRAM_KV`. Anahtar Meta uygulama panelindeki "Birleşik giriş ile API kurulumu" sayfasında üretilir (graph.facebook.com; graph.instagram.com bu anahtarı kabul etmez).
 

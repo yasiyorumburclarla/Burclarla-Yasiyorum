@@ -35,6 +35,7 @@ const hesap = new URL(SITE.instagram).pathname.replaceAll('/', '');
   <dialog class="insta-pencere" aria-label="Video">
     <button type="button" class="insta-kapat" aria-label="Kapat">×</button>
     <video controls playsinline></video>
+    <iframe title="Instagram videosu" allow="autoplay; encrypted-media; fullscreen" hidden></iframe>
     <a target="_blank" rel="noopener">Instagram'da aç</a>
   </dialog>
 </section>
@@ -49,13 +50,16 @@ const hesap = new URL(SITE.instagram).pathname.replaceAll('/', '');
   const sablon = bul<HTMLTemplateElement>('template');
   const pencere = bul<HTMLDialogElement>('dialog');
   const oynatici = bul<HTMLVideoElement>('video');
+  const gomulu = bul<HTMLIFrameElement>('iframe');
   const pencereLink = bul<HTMLAnchorElement>('dialog a');
   const oklar = [...bolum.querySelectorAll<HTMLButtonElement>('[data-yon]')];
 
   function ac(v: Video) {
-    // Instagram video dosyasını vermediyse (telifli müzik) doğrudan gönderiye git
-    if (!v.video) { window.open(v.link, '_blank', 'noopener'); return; }
     pencereLink.href = v.link;
+    oynatici.hidden = !v.video;
+    gomulu.hidden = !!v.video;
+    // Video dosyası yoksa (telifli müzik ya da elle eklenen) Instagram'ın kendi oynatıcısı açılır
+    if (!v.video) { gomulu.src = `${v.link}embed/`; pencere.showModal(); return; }
     oynatici.poster = v.kapak;
     oynatici.src = v.video;
     pencere.showModal();
@@ -89,7 +93,7 @@ const hesap = new URL(SITE.instagram).pathname.replaceAll('/', '');
   window.addEventListener('resize', oklariAyarla);
   bul('.insta-kapat').addEventListener('click', () => pencere.close());
   pencere.addEventListener('click', (e) => { if (e.target === pencere) pencere.close(); });
-  pencere.addEventListener('close', () => { oynatici.pause(); oynatici.removeAttribute('src'); oynatici.load(); });
+  pencere.addEventListener('close', () => { oynatici.pause(); oynatici.removeAttribute('src'); oynatici.load(); gomulu.removeAttribute('src'); });
 
   try {
     const r = await fetch('/instagram/videolar');
@@ -145,6 +149,8 @@ const hesap = new URL(SITE.instagram).pathname.replaceAll('/', '');
   .insta-pencere { border: 0; padding: 0; background: none; color: var(--i-yazi); text-align: center; overflow: visible; }
   .insta-pencere::backdrop { background: var(--i-perde); }
   .insta-pencere video { display: block; height: min(78vh, 760px); max-width: 92vw; aspect-ratio: 9 / 16; border-radius: 18px; background: #ddd0f0; box-shadow: 0 16px 48px #33214f33; }
+  .insta-pencere iframe { display: block; width: min(400px, 92vw); height: min(78vh, 760px); border: 0; border-radius: 18px; background: #fff; box-shadow: 0 16px 48px #33214f33; }
+  .insta-pencere [hidden] { display: none; }
   .insta-pencere a { display: inline-block; margin-top: 14px; color: var(--i-mor); font-weight: 600; }
   .insta-kapat { position: absolute; z-index: 1; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--i-yazi); font-size: 1.6rem; line-height: 1; cursor: pointer; }
   @media (max-width: 720px) {
