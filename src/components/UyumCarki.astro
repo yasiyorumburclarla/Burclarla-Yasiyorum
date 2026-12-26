@@ -22,7 +22,7 @@ const veri = { adlar: BURCLAR.map((x) => x.ad), kisa: BURCLAR.map((x) => x.slug)
       </svg>
       <div class="gc-orta" aria-hidden="true">
         <div><span class="gc-ben" set:html={svg(SEMBOL[BURCLAR[a].slug], 48)} /><span class="gc-o" set:html={svg(SEMBOL[BURCLAR[b].slug], 48)} /></div>
-        <strong>{ACI[4].ad}</strong>
+        <strong><span class="gc-aci">{ACI[4].ad}</span><span class="gc-kisa">{ACI[4].baslik}</span></strong>
       </div>
       {BURCLAR.map((x, i) => {
         const d = ((i * 30 + 15) * Math.PI) / 180;
@@ -62,11 +62,14 @@ const veri = { adlar: BURCLAR.map((x) => x.ad), kisa: BURCLAR.map((x) => x.slug)
     yol.style.animation = 'none';
     yol.setAttribute('d', tam && o !== ben ? `M${nokta(ben)}L${nokta(o)}` : '');
     void yol.getBoundingClientRect(); yol.style.animation = '';
-    bul('.gc-orta strong').textContent = tam ? aci.ad : 'Şimdi onun burcu';
+    bul('.gc-aci').textContent = tam ? aci.ad : 'Şimdi onun burcu';
+    bul('.gc-kisa').textContent = tam ? aci.baslik : 'Şimdi onun burcu'; // telefonda sonuç çarkın içinde de görünür
     bul('.gc-ikili').textContent = tam ? `${v.adlar[ben]} ve ${v.adlar[o]}` : v.adlar[ben];
     bul('.gc-sonuc h2').textContent = tam ? aci.baslik : 'Peki ya o?';
     bul('.gc-sonuc p').textContent = tam ? v.ozet[anahtar] : 'Çarkta onun burcuna dokun, aranızdaki açıyı çizelim.';
     oku.href = tam ? `/burc-uyumu/${anahtar}/` : `/burclar/${v.kisa[ben]}/`;
     oku.textContent = tam ? 'Uyumunuzu oku' : `${v.adlar[ben]} burcunu oku`;
+    // Telefonda sonuç alt menünün arkasında kalmasın
+    if (tam && matchMedia('(max-width: 640px)').matches) bul('.gc-sonuc').scrollIntoView({ block: 'nearest' });
   }
 </script>

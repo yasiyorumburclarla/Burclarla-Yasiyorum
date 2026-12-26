@@ -12,7 +12,19 @@
 .gc-orta span { width: clamp(58px, 7vw, 86px); aspect-ratio: 1; border-radius: 50%; border: 4px solid #fff; display: grid; place-items: center; font: 900 2rem var(--baslik); } .gc-orta svg { width: 56%; height: auto; }
 .gc-ben { background: var(--mor); color: #fff; } .gc-o { background: var(--altin); } .gc-orta strong { padding: 2px 10px; border-radius: 8px; background: var(--acik-lila); font-size: .95rem; }
 .gc-sonuc { background: #fff; border-radius: 22px; padding: clamp(20px, 2.4vw, 30px); } .gc-ikili { color: var(--mor); } .gc-sonuc h2 { margin: 6px 0 8px; font-size: clamp(1.55rem, 2.6vw, 2.1rem); } .gc-sonuc p { margin: 0 0 16px; min-height: 3.2em; } .gc-sonuc .izle-bag { margin-top: 12px; }
-@media (max-width: 860px) { .giris-cark > .kap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "y" "c" "s"; } .gc-burc span { display: none; } .gc-burc svg { width: 56%; } }
+@media (max-width: 860px) { .giris-cark > .kap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "y" "c" "s"; } }
+.gc-orta strong span { all: unset; } .gc-orta strong .gc-kisa { display: none; }
+/* telefon: başlık, çark ve sonuç alt menünün üstüne sığsın */
+@media (max-width: 640px) {
+  .giris-cark { padding: 18px 0 24px; } .giris-cark > .kap { gap: 14px; }
+  .gc-yazi { text-align: center; } .gc-yazi h1 { font-size: clamp(1.65rem, 7.9vw, 2.3rem); } .gc-yazi p { margin-top: 6px; font-size: clamp(.86rem, 3.9vw, 1rem); line-height: 1.4; }
+  .gc-cark { width: min(100%, 380px, 100svh - 300px); min-width: min(100%, 300px); }
+  .gc-burc { width: 15.6%; min-width: 48px; gap: 0; background: none; font-size: clamp(.66rem, 3.1vw, .76rem); line-height: 1.15; } .gc-burc svg { width: 42%; }
+  .gc-orta strong { padding: 2px 8px; font: 800 1.12rem/1.2 var(--baslik); text-wrap: balance; } .gc-orta strong .gc-aci { display: none; } .gc-orta strong .gc-kisa { display: inline; }
+  .gc-orta span:is(.gc-ben, .gc-o) { width: 54px; }
+  .gc-sonuc { padding: 16px 18px; scroll-margin-bottom: calc(80px + env(safe-area-inset-bottom)); } .gc-sonuc h2 { margin: 2px 0 6px; font-size: 1.4rem; } .gc-sonuc p { margin-bottom: 14px; min-height: 0; line-height: 1.5; }
+  .gc-sonuc .dugmeler { gap: 8px; } .gc-sonuc .dugme { flex: 1 1 auto; }
+}
 
 .sayfa-ust { padding: 26px 0 44px; } .sayfa-yolu { font-size: .95rem; margin-bottom: 22px; }
 .sayfa-ust h1 { font-size: clamp(2.6rem, 5.6vw, 4.4rem); font-weight: 900; line-height: 1.05; margin: 0; } .sayfa-ust .slogan { font-size: 1.2rem; margin: 12px 0 18px; max-width: 620px; }
