@@ -3,6 +3,8 @@
 //   INSTAGRAM_TOKEN : Meta uygulama panelinde "Birleşik giriş ile API kurulumu" sayfasında üretilen erişim anahtarı (Secret)
 //   INSTAGRAM_KV    : KV namespace bağlantısı (son video listesi burada durur)
 
+import elleEklenenler from '../../admin-veri/instagram-elle.json';
+
 export interface InstagramEnv {
   INSTAGRAM_TOKEN?: string;
   INSTAGRAM_KV?: KVNamespace;
@@ -60,7 +62,20 @@ export const kuruluMu = (env: InstagramEnv) => Boolean(env.INSTAGRAM_KV && env.I
 
 /** Sitede gösterilecek son videolar. */
 export async function videolariAl(env: InstagramEnv): Promise<Video[]> {
-  return (await listeyiAl(env)).liste?.videolar ?? [];
+  return elleEklenenleriKat((await listeyiAl(env)).liste?.videolar ?? []);
+}
+
+const gonderiKodu = (link: string) => new URL(link).pathname.split('/').filter(Boolean).pop()!;
+
+/** Instagram bağlantısı çalışmazken elle eklenenleri listeye katar; bağlantıdan da gelen gönderide bağlantınınki kalır. */
+function elleEklenenleriKat(videolar: Video[]): Video[] {
+  const gelenler = new Set(videolar.map((v) => gonderiKodu(v.link)));
+  const elle = elleEklenenler
+    .map((v): Video => ({ ...v, id: gonderiKodu(v.link) }))
+    .filter((v) => !gelenler.has(v.id));
+  // Instagram tarihi "+0000" ile verir; Date yalnızca "+00:00" biçimini her yerde okur
+  const zaman = (v: Video) => Date.parse(v.tarih.replace(/([+-]\d\d)(\d\d)$/, '$1:$2'));
+  return [...videolar, ...elle].sort((a, b) => zaman(b) - zaman(a)).slice(0, ADET);
 }
 
 /** Liste saatte bir (zorla: hemen) tazelenir; Instagram'a ulaşılamazsa eldeki son liste ve hata döner. */
