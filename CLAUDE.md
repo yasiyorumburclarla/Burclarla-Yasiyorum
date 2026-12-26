@@ -41,7 +41,7 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 - Cloudflare: Secret `INSTAGRAM_TOKEN` + KV bağlantısı `INSTAGRAM_KV`. Anahtar Meta uygulama panelindeki "Birleşik giriş ile API kurulumu" sayfasında üretilir (graph.facebook.com; graph.instagram.com bu anahtarı kabul etmez).
 
 ## Görünüm ve astrolog vitrini
-- Ana sayfa sırası (kullanıcı belirledi): giriş (burç çarkı), astrologlar, reklamlar, dört adım, SSS, Instagram, satılık reklam alanı, haftalık yorum, blog, "Astrolog musun?".
+- Ana sayfa sırası (kullanıcı belirledi): giriş (burç çarkı), çark videosu, astrologlar, reklamlar, dört adım, SSS, Instagram, satılık reklam alanı, haftalık yorum, blog, "Astrolog musun?".
 - Tema: açık lila, mor ve altın; koyu/siyah zemin yok. Renkler `src/styles/global.css` ve `src/admin/admin.css` başındaki değişkenlerde. Yazı tipi: Red Hat Display (başlık) + Red Hat Text. İkon ve burç sembolleri: `src/data/ikonlar.ts` (`<Ikon ad="..." />`, `<Ikon burc="koc" />`); emoji kullanma.
 - Örnek astrologlar: `admin-veri/astrologlar.json`, görsel `public/images/astrologlar/<id>.jpg`. `goster: false` profili siteden kaldırır (panelde Astrologlar bölümü). `ornek: true` profiller etiketlidir, satın alınamaz; bunlara puan veya yorum yazma.
 
@@ -88,6 +88,7 @@ Astro 7 statik sitesi. Cloudflare Pages `main` dalından otomatik yayınlar (bui
 ## Tanıtım videoları
 - `src/components/TanitimVideo.astro` (`ad="danisan"` ya da `"astrolog"`), dosyalar `public/videolar/{danisan,astrolog}.{mp4,jpg}` (720x900, 30 sn). Ana sayfada `#nasil` ve `#astrolog-ol`, ayrıca `/astrolog-basvurusu/`. Komisyon, süre veya ödeme kuralı değişirse videolar da yenilenmeli.
 - Aynı bileşenle: `uygulama` (`/uygulama/` sayfasının altı) ve seslendirmeli reklam filmi `film-yatay` + `film-dikey` (ana sayfada astrologlardan önce; 640 pikselden dar ekranda dikey sürüm).
+- `cark` (720x1280, 29 sn): burç uyum çarkı videosu, ana sayfada çarkın hemen altında. `sessiz` özelliğiyle ekrana gelince sessiz oynar, düğme sesli başlatır.
 
 ## Burç, uyum ve hizmet sayfaları
 - Giriş çarkı: `src/components/UyumCarki.astro` (başlık ve açıklama panelden, `site-metinleri.json`). Stiller `src/styles/dolgun.css`.

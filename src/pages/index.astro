@@ -29,6 +29,22 @@ const adimlar = [
 <Ana genis aciklama="Haftalık burç yorumları, 12 burcun özellikleri, 78 burç uyumu ve astroloji rehberleri. Burcunu seç, bu haftanın aşk, kariyer ve sağlık yorumunu oku.">
   <UyumCarki />
 
+  <section class="bant" id="cark-videosu">
+    <div class="kap tanitim-duzen">
+      <TanitimVideo ad="cark" en={720} boy={1280} sessiz dugme="Sesli izle" etiket="Burç uyum çarkını anlatan 29 saniyelik video. Yazılı anlatım, konuşma yok." />
+      <div>
+        <h2>Çark nasıl oynanır?</h2>
+        <p class="giris-yazi">Aklından birini geçir, gerisi iki dokunuş.</p>
+        <ol class="adimlar ikili">
+          <li><h3>Burcuna dokun</h3><p>Çarkta önce kendi burcunu seç.</p></li>
+          <li><h3>Onunkine dokun</h3><p>Aranızdaki açı çizilir.</p></li>
+          <li><h3>Sonucu gör</h3><p>78 ikiliden sizinkinin yorumunu oku.</p></li>
+        </ol>
+        <a class="dugme" href="#cark">Çarkı dene</a>
+      </div>
+    </div>
+  </section>
+
   <section class="guvence" aria-label="Nasıl çalışıyoruz">
     <div class="kap">{guvence.map(([i, b, m]) => <div><span class="ikon-daire"><Ikon ad={i} /></span><div><h3>{b}</h3><p>{m}</p></div></div>)}</div>
   </section>
